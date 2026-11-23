@@ -1,0 +1,60 @@
+{
+  "name": "dsh-sao-ui",
+  "version": "1.4.0",
+  "description": "SAO 风格 DSH 界面皮肤：把左侧边栏接管为 SAO 主钮级联菜单，素材在运行时从本机 SAO Utils 主题目录读取（不随包分发）；可浏览并播放本机 Wallpaper Engine 壁纸库。",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "startup.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "theme",
+    "ui",
+    "sao",
+    "sao-utils",
+    "wallpaper-engine"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lurenjia-l/dsh-sao-ui.git"
+  },
+  "homepage": "https://github.com/lurenjia-l/dsh-sao-ui#readme",
+  "bugs": {
+    "url": "https://github.com/lurenjia-l/dsh-sao-ui/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none \"test/*.test.mjs\"",
+    "pack-check": "node test/pack-check.mjs ."
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "external": [
+        "react"
+      ],
+      "immediately": true
+    }
+  }
+}

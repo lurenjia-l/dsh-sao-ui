@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "policy": "dsh-plugin-naming/v1",
+  "plugin": {
+    "namespace": "lurenjia-l",
+    "name": "sao-ui",
+    "coordinate": "lurenjia-l/sao-ui",
+    "packageName": "dsh-sao-ui"
+  },
+  "names": {
+    "pluginNames": [
+      "dsh-sao-ui"
+    ],
+    "loaderIds": [
+      "dsh-sao-ui"
+    ],
+    "services": [],
+    "tools": [],
+    "commands": [],
+    "skills": [],
+    "skillProviders": [],
+    "events": [],
+    "settingsNamespaces": [],
+    "routes": [
+      {
+        "kind": "prefix",
+        "path": "/sao-ui-assets"
+      }
+    ]
+  }
+}

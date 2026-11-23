@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+*.tgz
+dist/
+
+# 本机配置 / 日志
+*.log
+.env
+.env.*
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 备份（开发时的临时快照）
+*.bak
+*.bak-*
+*.before-*

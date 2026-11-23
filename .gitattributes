@@ -1,0 +1,17 @@
+# 统一换行：仓库里一律 LF（Windows 上也不会写成 CRLF）
+* text=auto eol=lf
+
+# 二进制（真要加素材时也别让 git 去改字节）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.wav binary
+*.mp3 binary
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.tgz binary

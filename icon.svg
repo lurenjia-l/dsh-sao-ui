@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SAO interface skin">
+  <!-- 原创几何图形（非任何既有商标/角色美术）：六边环 + 中心点 -->
+  <rect width="64" height="64" rx="12" fill="#0a1220"/>
+  <polygon points="32,10 49,20 49,44 32,54 15,44 15,20" fill="none" stroke="#7fd0ff" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="4.5" fill="#7fd0ff"/>
+  <path d="M32 16v9M32 39v9M21 24l6.5 3.8M36.5 36.2L43 40M21 40l6.5-3.8M36.5 27.8L43 24"
+        stroke="#7fd0ff" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>
+</svg>

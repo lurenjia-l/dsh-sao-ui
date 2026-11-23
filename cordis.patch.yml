@@ -1,0 +1,38 @@
+- insert:
+    - id: dsh-sao-ui
+      name: 'dsh-sao-ui'
+      config:
+        # 留空 = 自动探测（E:\SteamLibrary\...\com.gpbeta.theme.sao）
+        # 也可填自定义路径，例如 D:\Games\SAO Utils 2\Packages\com.gpbeta.theme.sao
+        assetsDir: ''
+        # 第二个素材根：程序自带的 Sounds（通用名音效，如 PopupPanel.wav）。
+        # 留空 = 从 assetsDir 往上两级推导（…\SAO Utils 2\Sounds）
+        appSoundsDir: ''
+        # v37：Wallpaper Engine 创意工坊壁纸库。
+        # 留空 = 自动探测：默认 D:\SteamLibrary\steamapps\workshop\content\431960，
+        # 再不行就从 Steam 的 libraryfolders.vdf 里把所有库扒一遍（431960 = Wallpaper Engine）。
+        # 也可以在设置页「壁纸库」那一行直接改。
+        wallpaperEngineDir: ''
+        # v39：Wallpaper Engine 安装目录（`-control openWallpaper` 真渲染 scene 类时用）。
+        # 留空 = 从 Steam 库推导（…\steamapps\common\wallpaper_engine）。
+        # 也可以直接填 wallpaper64.exe 的完整路径。
+        wallpaperEnginePath: ''
+        # 单张图片壁纸（和壁纸库二选一；设置页里选库壁纸会清掉这个）。
+        # 留空 = 自动探测插件包同级的测试壁纸.png / prototype/assets/wallpaper.png
+        wallpaperPath: ''
+        # SAOUI-Regular.otf 的显式路径；留空 = 从主题包根往上两级找 Fonts/。
+        fontPath: ''
+        # v34 启动画面（Link Start）。脚本注入在 index.html 的 <head>，
+        # 早于界面加载；关掉就完全不注入。
+        startup: true
+        # 启动语音 id，对应素材目录 Sounds/LinkStart.<id>.wav
+        # 可用 id：SAO.Kirito / SAO.Asuna / ALO.Kirito / ALO.Asuna / ALO.Leafa /
+        #          GGO.Kirito / GGO.Kirito2 / GGO.Sinon / GGO.Sinon2 / none
+        startupVoice: 'SAO.Kirito'
+        # 加载音效（下潜声）id，对应 Sounds/Startup.<id>.wav
+        # 可用 id：SAO.NerveGear / ALO.NerveGear / ALO.AmuSphere / GGO.AmuSphere / none
+        startupSfx: 'SAO.NerveGear'
+        # 加载音效比动画起点晚多少毫秒起（默认 620ms：等「Link Start!」说完）
+        startupSfxDelay: 620
+        # 启动音量 0–1（语音与音效共用）
+        startupVolume: 0.7
