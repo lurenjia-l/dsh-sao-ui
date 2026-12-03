@@ -8,6 +8,12 @@ dist/
 .env
 .env.*
 
+# 开发临时目录（诊断导出、CSS 抽取、测试夹具）
+.work/
+.debug/
+.repo*/
+.repo-build*/
+
 # 编辑器与系统
 .vscode/
 .idea/

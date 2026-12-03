@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
      * ================================================================ */
     const ROUTE = '/sao-ui-assets'
     /** 客户端版本标记：右上角标题条与诊断里都会带上，用来确认页面跑的是哪一版。 */
-    const CLIENT_VERSION = 'v39'
+    const CLIENT_VERSION = 'v48.0'
     const STYLE_ID = 'dsh-sao-ui-style'
     const HIDE_ATTR = 'data-sao-hide'
     const PREF_KEY = 'dsh-sao-ui.prefs.v2'
@@ -162,6 +162,15 @@ window.__ModuleLoader__.load({
       'item/items.png': 'M7 3.5h6.5L18 8v12.5H7z M13.5 3.5V8H18',
       'item/file.png': 'M7 3.5h6.5L18 8v12.5H7z M13.5 3.5V8H18',
       'item/folder.png': 'M3.5 6.5h5.5l2 2.5h9.5v10.5h-17z',
+      /* v43.1：定时 / 自动化任务 —— 秒表（原来复用 item/skills.png 的太阳/齿轮，
+         和「设置」的 symbol/setting.png 撞成一个圆圈 + 放射线，菜单里分不出来） */
+      'item/timer.png': 'M12 7.2a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2'
+        + ' M12 9.8v3.4l2.4 1.5 M9.6 3.6h4.8 M12 3.6v1.8',
+      /* v43.1：设置 —— 三条滑杆 + 旋钮（和秒表一眼能分开） */
+      'symbol/sliders.png': 'M3.5 7.5h17 M3.5 12h17 M3.5 16.5h17'
+        + ' M9 5.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4'
+        + ' M15 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4'
+        + ' M8.5 14.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
       'symbol/setting.png': 'M12 9.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8z M12 3.2v2 M12 18.8v2 M3.2 12h2 M18.8 12h2 M5.8 5.8l1.4 1.4 M16.8 16.8l1.4 1.4 M5.8 18.2l1.4-1.4 M16.8 7.2l1.4-1.4',
       'symbol/info.png': 'M20 12a8 8 0 10-8 8 M12 12l5.6-5.6 M13.6 12a1.6 1.6 0 11-3.2 0 1.6 1.6 0 013.2 0z',
       'item/theme.png': 'M12 3.5c3.2 4 5.5 6.4 5.5 9.2a5.5 5.5 0 11-11 0c0-2.8 2.3-5.2 5.5-9.2z',
@@ -179,6 +188,22 @@ window.__ModuleLoader__.load({
       /* 顶部原生「应用 / 编辑」菜单，搬进左侧主菜单后的图标 */
       'app/application.png': 'M4 5h16v14H4z M4 9h16 M8 5v4',
       'app/edit.png': 'M4 20h4l11-11-4-4L4 16z M13.5 6.5l4 4',
+      /* v45：原生「编辑」菜单的 7 项 —— 撤销 / 重做 / 剪切 / 复制 / 粘贴 / 删除 / 全选 */
+      'app/undo.png': 'M9.5 6.5 5 11l4.5 4.5 M5 11h9a4.5 4.5 0 0 1 4.5 4.5V18',
+      'app/redo.png': 'M14.5 6.5 19 11l-4.5 4.5 M19 11h-9a4.5 4.5 0 0 0-4.5 4.5V18',
+      'app/cut.png': 'M6.6 6.2 17.2 16.8 M17.4 6.2 6.8 16.8'
+        + ' M4.6 19.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0'
+        + ' M16 19.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0',
+      'app/copy.png': 'M9 9h10.5v10.5H9z M15 9V4.5H4.5V15H9',
+      'app/paste.png': 'M9 4.8h6v2.4H9z M8.4 6H5.5v14h13V6h-2.9 M9 10.5h6 M9 14h6 M9 17.5h4',
+      'app/delete.png': 'M4.5 6.5h15 M9.5 6.5V4h5v2.5 M6.5 6.5l.9 13.5h9.2l.9-13.5'
+        + ' M10 10v6.5 M14 10v6.5',
+      'app/select-all.png': 'M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8 M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8'
+        + ' M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16 M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16'
+        + ' M8.5 12l2.4 2.4 4.6-4.6',
+      /* v45：原生「应用」菜单里能复刻的两项 + 收口用的「系统菜单」 */
+      'app/update.png': 'M19.6 12a7.6 7.6 0 1 1-3.3-6.2 M20 4.2v4.3h-4.3',
+      'app/terminal.png': 'M3.5 5.5h17v13h-17z M7.5 9.5l3 2.5-3 2.5 M12.8 15h4',
     }
     /** 找不到 key 时回退到 page 图标（与原型一致）。 */
     const ICON_FALLBACK = 'item/file.png'
@@ -218,6 +243,39 @@ window.__ModuleLoader__.load({
       + '<rect x="17" y="56" width="27" height="27" rx="3"/>'
       + '<rect x="56" y="56" width="27" height="27" rx="3"/></svg>'
 
+    /**
+     * v44：主钮图形按「主菜单形态」换（四格方块降级成其它形态之一）。
+     *   sao     罗盘指针（刀剑神域）
+     *   bracket 断框 + 锁点（赛博 HUD）—— 默认
+     *   octa    八边 + 内八边
+     *   rail    数据导轨（终端风）
+     * 旧值 strand / hex 由 MENU_FORM_ALIAS 迁到 bracket / octa。
+     */
+    const MAIN_GLYPHS = {
+      sao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"'
+        + ' stroke-linecap="round" aria-hidden="true">'
+        + '<circle cx="12" cy="12" r="9.1" opacity=".55"/>'
+        + '<path d="M12 3.4 13.7 10.3 20.6 12 13.7 13.7 12 20.6 10.3 13.7 3.4 12 10.3 10.3z"'
+        + ' fill="currentColor" stroke="none" opacity=".92"/></svg>',
+      bracket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"'
+        + ' stroke-linecap="square" aria-hidden="true">'
+        + '<path d="M3.4 8.8V3.4h5.4M15.2 3.4h5.4v5.4M20.6 15.2v5.4h-5.4M8.8 20.6H3.4v-5.4"/>'
+        + '<circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+      octa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"'
+        + ' stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M8.7 2.8h6.6l5.9 5.9v6.6l-5.9 5.9H8.7l-5.9-5.9V8.7z"/>'
+        + '<path d="M10.6 7.1h2.8l2.5 2.5v2.8l-2.5 2.5h-2.8L8.1 12.4V9.6z" opacity=".7"/>'
+        + '<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
+      rail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"'
+        + ' stroke-linecap="round" aria-hidden="true">'
+        + '<path d="M3.6 7h16.8M3.6 12h11.4M3.6 17h16.8"/>'
+        + '<circle cx="19" cy="12" r="1.35" fill="currentColor" stroke="none"/></svg>',
+    }
+
+    function mainGlyphFor(form) {
+      return MAIN_GLYPHS[normalizeMenuForm(form)] || MAIN_GLYPHS.bracket
+    }
+
     /* ================================================================ *
      * 原生面板标签 → 图标 key / 游戏化名
      * ================================================================ */
@@ -225,11 +283,13 @@ window.__ModuleLoader__.load({
       const s = String(label || '')
       if (/对话|聊天|会话|chat/i.test(s) && !/工作区/.test(s)) return 'symbol/msg.png'
       if (/插件|plugin/i.test(s)) return 'item/equipment.png'
-      if (/自动化|定时|任务|automation|schedule/i.test(s)) return 'item/skills.png'
+      /* v43.1：定时/自动化任务改成秒表，别再和「设置」共用太阳/齿轮图标 */
+      if (/自动化|定时|任务|automation|schedule/i.test(s)) return 'item/timer.png'
       if (/工作区|项目|workspace/i.test(s)) return 'item/folder.png'
       if (/文件|交付|files?/i.test(s)) return 'item/items.png'
       if (/洞察|context/i.test(s)) return 'item/graphics.png'
-      if (/设置|账号|偏好|settings?|account/i.test(s)) return 'symbol/setting.png'
+      /* v43.1：设置改成滑杆图标（原来 symbol/setting.png 是圆圈 + 放射线，像太阳） */
+      if (/设置|账号|偏好|settings?|account/i.test(s)) return 'symbol/sliders.png'
       if (/更多|more/i.test(s)) return 'item/add.png'
       return ICON_FALLBACK
     }
@@ -492,6 +552,31 @@ window.__ModuleLoader__.load({
           videoMode: document.documentElement.hasAttribute('data-sao-wall-video'),
           /* v39：网页壁纸（iframe 真渲染）是否挂上 */
           webMode: document.documentElement.hasAttribute('data-sao-wall-web'),
+          /* v48：Scene 实时渲染层与它自己的就绪态 */
+          sceneMode: document.documentElement.hasAttribute('data-sao-wall-scene'),
+          sceneReady: (() => {
+            const el = document.getElementById(WALL_SCENE_ID)
+            return el ? { ready: sceneReady, src: el.getAttribute('src') || '' } : null
+          })(),
+          /* v48：画面效果与播放状态（"为什么看着不对"先看这里） */
+          fx: {
+            brightness: store.prefs.wallBrightness,
+            contrast: store.prefs.wallContrast,
+            saturate: store.prefs.wallSaturate,
+            hue: store.prefs.wallHue,
+            blur: store.prefs.wallFxBlur,
+            opacity: store.prefs.wallOpacity,
+            scale: store.prefs.wallScale,
+            position: [store.prefs.wallX, store.prefs.wallY],
+            flip: store.prefs.wallFlip === true,
+            playing: store.prefs.wallPlaying !== false,
+          },
+          playback: {
+            rate: store.prefs.wallRate,
+            muted: store.prefs.wallMuted !== false,
+            volume: store.prefs.wallVolume,
+            sceneFps: store.prefs.sceneFps,
+          },
           webFrame: (() => {
             const el = document.getElementById(WALL_WEB_ID)
             if (!el) return null
@@ -569,7 +654,6 @@ window.__ModuleLoader__.load({
       scheme: 'native', // native|a|b|c|d
       naming: 'dsh',    // dsh|game
       theme: 'dark',    // dark|light
-      bar: 'cont',      // cont|seg
       blur: '8',        // 6|8|12|16（壁纸虚化，毛玻璃强度）
       danger: 'off',    // off|on
       sound: true,
@@ -579,8 +663,35 @@ window.__ModuleLoader__.load({
       weDir: '',        // v37：WP Engine 库根；留空 = Host 自动探测（含 Steam 库配置）
       wallFit: 'auto',  // v38：壁纸适配 —— auto|cover|contain|blur（auto：方图缩略图走模糊底）
       wallOn: true,     // 壁纸 + UI 透明开关
+      /* v48：壁纸画面效果（对齐社区壁纸插件那套「亮度/对比度/饱和度/模糊/构图」） */
+      wallBrightness: 100, // %
+      wallContrast: 100,   // %
+      wallSaturate: 100,   // %
+      wallHue: 0,          // deg（-180~180）
+      wallFxBlur: 0,       // px（只糊壁纸，不动 UI）
+      wallOpacity: 100,    // %
+      wallScale: 100,      // %
+      wallX: 50,           // 取景水平 0~100
+      wallY: 50,           // 取景垂直 0~100
+      wallFlip: false,     // 水平翻转
+      /* v48：播放控制 */
+      wallRate: 1,         // 视频倍速 0.25~2
+      wallMuted: true,     // 壁纸音轨（默认静音，和社区插件一致）
+      wallVolume: 60,      // %
+      wallPlaying: true,   // 暂停 / 播放（本次会话可随时切）
+      /* v48：Scene 实时渲染 */
+      sceneOn: true,       // 关掉 = 用作者预览图（省 GPU）
+      sceneFps: 30,        // 15|30|60
+      sceneAutoq: true,    // 帧率不足时自动降画质
+      /* v48：省电 */
+      pauseHidden: true,   // 页面切后台时暂停壁纸解码/渲染
       float: true,      // 浮窗模式：会话列 / 右栏做成窗口
       ui: 'frost',      // 界面材质：frost=磨砂半透明 / clear=透明
+      /* v43：形态开关（主菜单 / 浮窗切角）。只改 html 上的 data-sao-* 属性，
+         样式全在样式表里；键缺失/写错都会回落到默认形态（不会白屏）。
+         时钟按用户要求整段沿用 v42 的横版（不参与形态切换）。 */
+      menu: 'bracket',  // 主菜单形态：sao|bracket|octa|rail（v44；strand/hex 走别名迁移）
+      chamfer: 'notch', // 浮窗左下切角线条：clean|double|notch（用户选的是 C 刻度切）
       startup: true,    // v34：启动画面（Link Start）
       startupVoice: 'SAO.Kirito', // 启动语音：取自本机主题包 Sounds/LinkStart.<id>.wav
       startupSfx: 'SAO.NerveGear', // v34.1：下潜／加载音效：Sounds/Startup.<id>.wav
@@ -793,14 +904,22 @@ window.__ModuleLoader__.load({
     const WALL_IMAGE_ID = 'sao-wall-image'
     const WALL_BLUR_ID = 'sao-wall-blur'
     const WALL_WEB_ID = 'sao-wall-web'
+    /* v48：Scene 实时渲染（WebWallGL iframe）与幻灯片交叉淡化层 */
+    const WALL_SCENE_ID = 'sao-wall-scene'
+    const WALL_SLIDE_A = 'sao-wall-slide-a'
+    const WALL_SLIDE_B = 'sao-wall-slide-b'
     const WE_ROUTE = ROUTE + '/we'
 
     let wallpaper = {
       found: false,
-      kind: 'image',   // image | video | web（v39：Web 类壁纸在沙箱 iframe 里真跑）
+      kind: 'image',   // image | video | web | scene | picture
       path: null,
-      url: null,
+      url: null,       // 当前上屏的地址（scene = 渲染页 URL）
       poster: null,
+      fallbackUrl: null, // v48：预览图（任何一类失败都退回它，绝不留黑屏）
+      scene: null,     // v48：{ id, url } 场景渲染页
+      slides: [],      // v48：图片项目 / 幻灯片
+      slideMs: null,
       size: 0,
       width: null,     // v38：源头真实像素宽（视频=视频宽，静态=预览图宽）
       height: null,
@@ -880,7 +999,7 @@ window.__ModuleLoader__.load({
         items,
         counts: okData && okData.counts
           ? okData.counts
-          : { total: items.length, video: items.filter((i) => i.kind === 'video').length, image: 0 },
+          : { total: items.length, video: items.filter((i) => i.kind === 'video').length, image: 0, scene: 0, web: 0, picture: 0 },
         dir: dir || '',
         error: failed ? 'fetch' : null,
       }
@@ -888,29 +1007,61 @@ window.__ModuleLoader__.load({
       return weCatalog
     }
 
-    /** 把库里的一项变成当前壁纸（视频类走 <video>，其余用 preview 静帧）。 */
+    /**
+     * 把库里的一项变成当前壁纸（v48：video / web / scene / picture / image 五条路）。
+     *
+     * 每一条都必须带 `fallbackUrl`：Scene 引擎挂了、视频解不出来、网页白屏，
+     * 最终都退回作者预览图 —— 而不是留一块黑屏。
+     */
     async function loadWeWallpaper(item) {
       if (!item || !item.id) {
-        wallpaper = { found: false, kind: 'image', path: null, url: null, poster: null, size: 0, weId: null, title: '', error: 'missing' }
+        wallpaper = {
+          found: false, kind: 'image', path: null, url: null, poster: null, fallbackUrl: null,
+          scene: null, slides: [], slideMs: null, size: 0, weId: null, title: '', error: 'missing',
+        }
         notifyWallpaper()
         return wallpaper
       }
+      const id = String(item.id)
+      const fallback = typeof item.previewUrl === 'string' ? item.previewUrl : null
       const video = item.kind === 'video' && item.hasVideo !== false
-      /* v39：Web 类壁纸是 HTML/JS，Host 会单独起一个跨源回环服务，能真跑 */
       const web = typeof item.webUrl === 'string' && item.webUrl !== ''
-      const url = web ? item.webUrl : (video ? item.videoUrl : item.previewUrl)
+      const scene = !video && !web && item.kind === 'scene' && typeof item.sceneUrl === 'string'
+      const slides = Array.isArray(item.slides) ? item.slides : []
+      const picture = !video && !web && !scene && slides.length > 1
+      const imageUrl = typeof item.imageUrl === 'string' && item.imageUrl !== '' ? item.imageUrl : null
+
+      let kind = 'image'
+      if (video) kind = 'video'
+      else if (web) kind = 'web'
+      else if (scene) kind = 'scene'
+      else if (picture) kind = 'picture'
+
+      let url = fallback
+      if (video) url = item.videoUrl
+      else if (web) url = item.webUrl
+      else if (scene) url = item.sceneUrl
+      else if (picture) url = imageUrl || slides[0].url
+      else if (imageUrl) url = imageUrl
+
       wallpaper = {
-        found: Boolean(url),
-        kind: web ? 'web' : (video ? 'video' : 'image'),
+        found: Boolean(url || fallback),
+        kind,
         path: video ? item.videoPath || null : item.previewPath || null,
-        url: url || null,
-        poster: item.previewUrl || null,
-        size: Number(item.size) || 0,
+        url: url || fallback || null,
+        poster: fallback,
+        fallbackUrl: fallback,
+        scene: scene ? { id, url: item.sceneUrl } : null,
+        slides: picture ? slides : [],
+        slideMs: Number(item.slideIntervalMs) || null,
+        size: video
+          ? (Number(item.size) || 0)
+          : (Number(item.sceneBytes) || Number(item.size) || 0),
         width: video ? Number(item.videoWidth) || null : Number(item.previewWidth) || null,
         height: video ? Number(item.videoHeight) || null : Number(item.previewHeight) || null,
-        weId: String(item.id),
-        title: item.title || String(item.id),
-        error: url ? null : 'no-media',
+        weId: id,
+        title: item.title || id,
+        error: url ? null : (fallback ? null : 'no-media'),
       }
       notifyWallpaper()
       return wallpaper
@@ -941,6 +1092,47 @@ window.__ModuleLoader__.load({
 
     /* ---------------- 视频背景层 ---------------- */
 
+    /** 壁纸音轨的期望音量（0 = 静音）。总开关关掉时保留数值但不发声。 */
+    function wallAudioVolume() {
+      const prefs = store.prefs
+      if (prefs.wallMuted !== false) return 0
+      const value = Number(prefs.wallVolume)
+      return Number.isFinite(value) ? Math.max(0, Math.min(1, value / 100)) : 0
+    }
+
+    /** 音量与 muted 必须成对写：只写一个时，换源/seek 后仍可能出声或看起来失效。 */
+    function applyWallAudio(el) {
+      if (!el) return
+      const volume = wallAudioVolume()
+      try {
+        el.volume = volume
+        el.muted = volume <= 0
+      } catch { /* 元素已销毁 */ }
+    }
+
+    function applyWallRate(el) {
+      if (!el) return
+      const rate = Number(store.prefs.wallRate)
+      const safe = Number.isFinite(rate) ? Math.max(0.25, Math.min(4, rate)) : 1
+      try { el.playbackRate = safe } catch { /* 浏览器拒绝就保持原速 */ }
+    }
+
+    /** 视频解不出来时退回预览图（不黑屏）。 */
+    function wallFallback(reason) {
+      if (!wallpaper.fallbackUrl) return
+      if (wallpaper.kind === 'image') return
+      wallpaper = {
+        ...wallpaper,
+        kind: 'image',
+        url: wallpaper.fallbackUrl,
+        scene: null,
+        slides: [],
+        error: reason,
+      }
+      notifyWallpaper()
+      applyWallpaper()
+    }
+
     /** 挂/更新底层 <video>。同一个 URL 重复调用只补一次 play()，不重建元素。 */
     function mountWallVideo(url, poster) {
       let el = document.getElementById(WALL_VIDEO_ID)
@@ -957,16 +1149,20 @@ window.__ModuleLoader__.load({
         el.setAttribute('aria-hidden', 'true')
         el.setAttribute('disablepictureinpicture', '')
         el.preload = 'auto'
-        el.addEventListener('error', () => {
-          wallpaper = { ...wallpaper, error: 'video-error' }
-          notifyWallpaper()
-        })
+        el.addEventListener('error', () => wallFallback('video-error'))
         document.body.appendChild(el)
       }
       if (poster && el.getAttribute('poster') !== poster) el.setAttribute('poster', poster)
       if (el.getAttribute('data-src') !== url) {
         el.setAttribute('data-src', url)
         el.src = url
+      }
+      applyWallAudio(el)
+      applyWallRate(el)
+      /* 页面在后台或用户按了暂停：不要偷偷出声/偷偷解码。 */
+      if (store.prefs.wallPlaying === false || (store.prefs.pauseHidden !== false && document.hidden)) {
+        try { el.pause() } catch { /* 元素已脱离文档 */ }
+        return el
       }
       try {
         const p = el.play()
@@ -998,14 +1194,20 @@ window.__ModuleLoader__.load({
     function effectiveFit() {
       const pref = store.prefs.wallFit || 'auto'
       if (pref !== 'auto') return pref
-      if (wallpaper.kind === 'video') return 'cover'
+      /* Scene 关了实时渲染时，上屏的是方形预览图：按方图规则走，别硬切 */
+      const sceneStill = wallpaper.kind === 'scene'
+        && (store.prefs.sceneOn === false || !wallpaper.scene)
+      /* 实时渲染的 Scene / 视频 / 网页 / 图片项目都是「正常画幅」：默认铺满 */
+      if ((wallpaper.kind === 'scene' && !sceneStill)
+        || wallpaper.kind === 'video' || wallpaper.kind === 'web'
+        || wallpaper.kind === 'picture') return 'cover'
       const w = Number(wallpaper.width)
       const h = Number(wallpaper.height)
       if (Number.isFinite(w) && Number.isFinite(h) && w >= 16 && h >= 16) {
         const ratio = w / h
         if (ratio > 0.84 && ratio < 1.19) return 'blur'
       }
-      return 'cover'
+      return sceneStill ? 'blur' : 'cover'
     }
 
     /** 铺一层 fixed 背景（同一 id 复用元素，只换图）。 */
@@ -1067,6 +1269,288 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /* ---------------- Scene 实时渲染层（v48） ----------------
+     * Wallpaper Engine 的 Scene 是私有场景（scene.pkg：LZ4 + .tex + 私有 shader），
+     * 浏览器原生画不了。社区的做法是 WebWallGL：Host 起一个回环媒体源，
+     * iframe 加载渲染页，页里 fetch 整包、WebGL2 出帧。
+     *
+     * 隔离：iframe 与 DSH 页面**跨源**（回环端口 ≠ 页面端口），沙箱只给
+     * allow-scripts / allow-same-origin（跨源下 = 自己的源），碰不到父页面。
+     * 失败：渲染页 postMessage 报错 → 退回作者预览图（wallFallback）。
+     * ---------------------------------------------------------------- */
+    let sceneReady = false
+    let sceneWatchdog = 0
+    let lastSceneFit = ''
+    let lastSceneFps = 0
+
+    function sceneFpsOf() {
+      const value = Number(store.prefs.sceneFps)
+      return value === 15 || value === 60 ? value : 30
+    }
+
+    function sceneFitOf() {
+      const fit = effectiveFit()
+      return fit === 'contain' || fit === 'blur' ? 'contain' : 'cover'
+    }
+
+    function sceneUrlFor(scene, prefs) {
+      try {
+        const url = new URL(scene.url)
+        url.searchParams.set('fit', sceneFitOf())
+        url.searchParams.set('fps', String(sceneFpsOf()))
+        url.searchParams.set('muted', wallAudioVolume() > 0 ? '0' : '1')
+        url.searchParams.set('autoq', prefs.sceneAutoq === false ? '0' : '1')
+        return url.toString()
+      } catch {
+        return scene.url
+      }
+    }
+
+    function postScene(cmd, value) {
+      const el = document.getElementById(WALL_SCENE_ID)
+      if (!el || !el.contentWindow) return
+      try {
+        el.contentWindow.postMessage({ source: 'sao-host', cmd, value }, '*')
+      } catch { /* 窗口已销毁 */ }
+    }
+
+    function mountWallScene(scene) {
+      let el = document.getElementById(WALL_SCENE_ID)
+      const prefs = store.prefs
+      if (!el) {
+        el = document.createElement('iframe')
+        el.id = WALL_SCENE_ID
+        el.setAttribute('aria-hidden', 'true')
+        el.setAttribute('sandbox', 'allow-scripts allow-same-origin')
+        el.setAttribute('allow', 'autoplay')
+        el.setAttribute('referrerpolicy', 'no-referrer')
+        el.setAttribute('scrolling', 'no')
+        el.setAttribute('tabindex', '-1')
+        el.dataset.id = scene.id
+        document.body.appendChild(el)
+        sceneReady = false
+        lastSceneFit = sceneFitOf()
+        lastSceneFps = sceneFpsOf()
+        /* 渲染页自己 60s 会报超时；这里再兜一层「iframe 根本没加载出来」。 */
+        sceneWatchdog = window.setTimeout(() => {
+          if (!sceneReady) wallFallback('scene-timeout')
+        }, 75000)
+      }
+      const url = sceneUrlFor(scene, prefs)
+      if (el.getAttribute('src') !== url) el.setAttribute('src', url)
+      if (sceneReady) {
+        postScene('setFit', sceneFitOf())
+        postScene('setFps', sceneFpsOf())
+        postScene(prefs.wallPlaying === false ? 'pause' : 'resume')
+      }
+      return el
+    }
+
+    function removeWallScene() {
+      if (sceneWatchdog) { window.clearTimeout(sceneWatchdog); sceneWatchdog = 0 }
+      sceneReady = false
+      lastSceneFit = ''
+      const el = document.getElementById(WALL_SCENE_ID)
+      if (!el) return
+      try { el.contentWindow && el.contentWindow.postMessage({ source: 'sao-host', cmd: 'release' }, '*') } catch { /* 已销毁 */ }
+      el.remove()
+    }
+
+    /** 渲染页的回报：ready / error（error 一律退回预览图）。 */
+    function handleSceneMessage(event) {
+      const data = event && event.data
+      if (!data || data.source !== 'sao-scene') return
+      const el = document.getElementById(WALL_SCENE_ID)
+      if (!el || event.source !== el.contentWindow) return
+      if (data.state === 'ready') {
+        sceneReady = true
+        if (sceneWatchdog) { window.clearTimeout(sceneWatchdog); sceneWatchdog = 0 }
+        /* 就绪前改过的适配/帧率/音量在这里补齐（否则要等下次重建层）。 */
+        postScene('setFit', sceneFitOf())
+        postScene('setFps', sceneFpsOf())
+        postScene('setVolume', wallAudioVolume())
+        /* 已经出帧：撤掉垫底的预览图（避免场景半透明处透出方图） */
+        removeWallLayer(WALL_IMAGE_ID)
+        notifyWallpaper()
+        if (store.prefs.wallPlaying === false) postScene('pause')
+        return
+      }
+      if (data.state === 'error') {
+        wallFallback('scene-' + String(data.reason || 'error'))
+      }
+    }
+
+    /* ---------------- 图片 / 幻灯片（v48） ----------------
+     * WE 的图片项目（preset）可能是一整个目录：底层铺首图，上面两张
+     * 绝对定位的 img 交叉淡化，周期取 WE 项目里的 imageswitchtimes。
+     * ---------------------------------------------------------------- */
+    let wallSlideTimer = 0
+    let wallSlideIndex = 0
+
+    function stopSlideshow() {
+      if (wallSlideTimer) { window.clearInterval(wallSlideTimer); wallSlideTimer = 0 }
+      wallSlideIndex = 0
+      removeWallLayer(WALL_SLIDE_A)
+      removeWallLayer(WALL_SLIDE_B)
+    }
+
+    function startSlideshow(state) {
+      const slides = state.slides
+      if (!Array.isArray(slides) || slides.length < 2) return
+      if (wallSlideTimer) { window.clearInterval(wallSlideTimer); wallSlideTimer = 0 }
+      const ms = Math.max(5000, Math.min(3600000, Number(state.slideMs) || 30000))
+      const a = mountWallLayer(WALL_SLIDE_A, slides[0].url)
+      const b = mountWallLayer(WALL_SLIDE_B, slides[1 % slides.length].url)
+      a.style.opacity = '1'
+      b.style.opacity = '0'
+      wallSlideIndex = 0
+      wallSlideTimer = window.setInterval(() => {
+        if (document.hidden) return
+        wallSlideIndex = (wallSlideIndex + 1) % slides.length
+        const incoming = wallSlideIndex % 2 === 1 ? b : a
+        const outgoing = incoming === a ? b : a
+        incoming.style.backgroundImage = 'url("' + slides[wallSlideIndex].url + '")'
+        incoming.style.opacity = '1'
+        outgoing.style.opacity = '0'
+      }, ms)
+    }
+
+    /* ---------------- 画面效果（v48） ----------------
+     * 只作用在壁纸层自己身上：亮度 / 对比度 / 饱和度 / 色相 / 模糊 / 缩放 /
+     * 翻转 / 取景偏移 / 不透明度。恒等值一律不写 —— 常驻的 filter/transform
+     * 会把整屏 <video>/<iframe> 逼上合成层，反而更容易白闪。
+     * filter 顺序固定：blur → brightness → contrast → saturate → hue-rotate。
+     * ---------------------------------------------------------------- */
+    function fxNumbers(prefs) {
+      const num = (value, fallback, min, max) => {
+        const n = Number(value)
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback
+      }
+      return {
+        brightness: num(prefs.wallBrightness, 100, 20, 200),
+        contrast: num(prefs.wallContrast, 100, 20, 220),
+        saturate: num(prefs.wallSaturate, 100, 0, 250),
+        hue: num(prefs.wallHue, 0, -180, 180),
+        blur: num(prefs.wallFxBlur, 0, 0, 40),
+        opacity: num(prefs.wallOpacity, 100, 10, 100) / 100,
+        scale: num(prefs.wallScale, 100, 50, 200) / 100,
+        x: num(prefs.wallX, 50, 0, 100),
+        y: num(prefs.wallY, 50, 0, 100),
+        flip: prefs.wallFlip === true,
+      }
+    }
+
+    function wallFilterOf(fx) {
+      const terms = []
+      if (fx.blur > 0) terms.push('blur(' + fx.blur + 'px)')
+      if (fx.brightness !== 100) terms.push('brightness(' + fx.brightness + '%)')
+      if (fx.contrast !== 100) terms.push('contrast(' + fx.contrast + '%)')
+      if (fx.saturate !== 100) terms.push('saturate(' + fx.saturate + '%)')
+      if (fx.hue !== 0) terms.push('hue-rotate(' + fx.hue + 'deg)')
+      return terms.length > 0 ? terms.join(' ') : 'none'
+    }
+
+    function wallTransformOf(fx, withPosition) {
+      const zoom = fx.scale * (1 + fx.blur * 0.006)
+      const parts = []
+      if (withPosition && (fx.x !== 50 || fx.y !== 50)) {
+        parts.push('translate(' + (-(fx.x - 50) / 2).toFixed(2) + '%, '
+          + (-(fx.y - 50) / 2).toFixed(2) + '%)')
+      }
+      if (zoom !== 1) parts.push('scale(' + zoom.toFixed(4) + ')')
+      if (fx.flip) parts.push('scaleX(-1)')
+      return parts.length > 0 ? parts.join(' ') : 'none'
+    }
+
+    function applyWallpaperFx() {
+      const prefs = store.prefs
+      const fx = fxNumbers(prefs)
+      const filter = wallFilterOf(fx)
+      const fit = effectiveFit()
+
+      const video = document.getElementById(WALL_VIDEO_ID)
+      if (video) {
+        video.style.filter = filter
+        video.style.opacity = String(fx.opacity)
+        video.style.objectFit = fit === 'contain' || fit === 'blur' ? 'contain' : 'cover'
+        video.style.objectPosition = fx.x + '% ' + fx.y + '%'
+        video.style.transform = wallTransformOf(fx, false)
+        applyWallAudio(video)
+        applyWallRate(video)
+      }
+
+      const scene = document.getElementById(WALL_SCENE_ID)
+      if (scene) {
+        scene.style.filter = filter
+        scene.style.opacity = String(fx.opacity)
+        scene.style.transform = wallTransformOf(fx, true)
+        if (lastSceneFit !== sceneFitOf()) {
+          lastSceneFit = sceneFitOf()
+          postScene('setFit', lastSceneFit)
+        }
+        if (lastSceneFps !== sceneFpsOf()) {
+          lastSceneFps = sceneFpsOf()
+          postScene('setFps', lastSceneFps)
+        }
+        postScene('setVolume', wallAudioVolume())
+      }
+
+      const web = document.getElementById(WALL_WEB_ID)
+      if (web) {
+        web.style.filter = filter
+        web.style.opacity = String(fx.opacity)
+        web.style.transform = wallTransformOf(fx, true)
+      }
+
+      const image = document.getElementById(WALL_IMAGE_ID)
+      if (image) {
+        image.style.filter = filter
+        image.style.opacity = String(fx.opacity)
+        image.style.backgroundSize = fit === 'contain' || fit === 'blur' ? 'contain' : 'cover'
+        image.style.backgroundPosition = fx.x + '% ' + fx.y + '%'
+        image.style.transform = wallTransformOf(fx, false)
+      }
+
+      for (const id of [WALL_SLIDE_A, WALL_SLIDE_B]) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        el.style.filter = filter
+        el.style.backgroundSize = fit === 'contain' || fit === 'blur' ? 'contain' : 'cover'
+        el.style.backgroundPosition = fx.x + '% ' + fx.y + '%'
+        el.style.transform = wallTransformOf(fx, false)
+      }
+    }
+
+    /** 结构键：只有这些变了才需要重建层（其余偏好只改样式，不重载视频）。 */
+    function wallStructureKey() {
+      const p = store.prefs
+      return [
+        p.wallOn, p.wallFit, p.sceneOn === false ? 'off' : 'on',
+        wallpaper.kind, wallpaper.url || '', wallpaper.weId || '',
+      ].join('|')
+    }
+
+    /** 播放 / 暂停：视频与 Scene 渲染页走同一条判定。 */
+    function syncWallPlayback() {
+      const prefs = store.prefs
+      const playing = prefs.wallPlaying !== false
+        && !(prefs.pauseHidden !== false && document.hidden)
+      const video = document.getElementById(WALL_VIDEO_ID)
+      if (video) {
+        if (playing) {
+          if (video.paused) {
+            try {
+              const p = video.play()
+              if (p && typeof p.catch === 'function') p.catch(() => { /* 自动播放被策略拦截 */ })
+            } catch { /* 元素已销毁 */ }
+          }
+        } else if (!video.paused) {
+          try { video.pause() } catch { /* 元素已销毁 */ }
+        }
+      }
+      postScene(playing ? 'resume' : 'pause')
+    }
+
     function applyWallpaper() {
       const root = document.documentElement
       const prefs = store.prefs
@@ -1075,53 +1559,57 @@ window.__ModuleLoader__.load({
       const blur = Number(prefs.blur)
       root.style.setProperty('--sao-wall-blur', (Number.isFinite(blur) && blur > 0 ? blur : 12) + 'px')
 
-      /* 网页壁纸：整屏 iframe，不走 fit 逻辑 */
-      if (wallpaper.kind === 'web') {
-        root.setAttribute('data-sao-wall', '')
-        root.setAttribute('data-sao-wall-web', '')
-        root.removeAttribute('data-sao-wall-video')
-        root.removeAttribute('data-sao-fit')
-        root.style.removeProperty('--sao-wallpaper')
-        removeWallVideo()
-        removeWallLayer(WALL_IMAGE_ID)
-        removeWallLayer(WALL_BLUR_ID)
-        mountWallWeb(wallpaper.url)
-        return
-      }
-      root.removeAttribute('data-sao-wall-web')
-      removeWallWeb()
-
       const fit = effectiveFit()
       root.setAttribute('data-sao-wall', '')
       root.setAttribute('data-sao-fit', fit)
+      root.removeAttribute('data-sao-wall-video')
+      root.removeAttribute('data-sao-wall-web')
+      root.removeAttribute('data-sao-wall-scene')
 
-      /* 先清上一轮的层，再按当前 fit 重新摆（切壁纸/切模式都不会留残影） */
+      /* 先清上一轮的层，再按当前形态重新摆（切壁纸/切模式都不会留残影） */
+      removeWallVideo()
+      removeWallWeb()
+      removeWallScene()
+      stopSlideshow()
       removeWallLayer(WALL_IMAGE_ID)
       removeWallLayer(WALL_BLUR_ID)
+      root.style.removeProperty('--sao-wallpaper')
 
-      const isVideo = wallpaper.kind === 'video'
-      if (isVideo) {
-        /* 视频自己铺满整屏，html 上不再挂 background-image */
-        root.style.removeProperty('--sao-wallpaper')
+      /* 1) 网页壁纸：整屏 iframe */
+      if (wallpaper.kind === 'web') {
+        root.setAttribute('data-sao-wall-web', '')
+        mountWallWeb(wallpaper.url)
+        applyWallpaperFx()
+        return
+      }
+
+      /* 2) Scene：实时渲染（关掉或引擎缺失时用作者预览图） */
+      if (wallpaper.kind === 'scene' && wallpaper.scene && prefs.sceneOn !== false) {
+        root.setAttribute('data-sao-wall-scene', '')
+        /* 垫一张作者预览图：Scene 首帧出来之前（大包要传几秒）不会是黑屏 */
+        if (wallpaper.fallbackUrl) mountWallLayer(WALL_IMAGE_ID, wallpaper.fallbackUrl)
+        mountWallScene(wallpaper.scene)
+        applyWallpaperFx()
+        return
+      }
+
+      /* 3) 视频 */
+      if (wallpaper.kind === 'video') {
         root.setAttribute('data-sao-wall-video', '')
         mountWallVideo(wallpaper.url, wallpaper.poster)
-      } else {
-        removeWallVideo()
-        root.removeAttribute('data-sao-wall-video')
-        if (fit === 'cover') {
-          root.style.setProperty('--sao-wallpaper', 'url("' + wallpaper.url + '")')
-        } else {
-          /* contain / blur：走独立层，html 底色只留 #05090f */
-          root.style.removeProperty('--sao-wallpaper')
-          mountWallLayer(WALL_IMAGE_ID, wallpaper.url)
-        }
+        if (fit === 'blur' && wallpaper.poster) mountWallLayer(WALL_BLUR_ID, wallpaper.poster)
+        applyWallpaperFx()
+        return
       }
 
-      /* 模糊底：视频拿它的 preview 当底（不额外解码第二个视频），图片拿原图 */
-      if (fit === 'blur') {
-        const backdrop = isVideo ? wallpaper.poster : wallpaper.url
-        if (backdrop) mountWallLayer(WALL_BLUR_ID, backdrop)
-      }
+      /* 4) 静态图 / 图片项目（含 scene 的降级态） */
+      const src = wallpaper.kind === 'scene'
+        ? (wallpaper.fallbackUrl || wallpaper.poster || wallpaper.url)
+        : wallpaper.url
+      mountWallLayer(WALL_IMAGE_ID, src)
+      if (wallpaper.kind === 'picture' && wallpaper.slides.length > 1) startSlideshow(wallpaper)
+      if (fit === 'blur') mountWallLayer(WALL_BLUR_ID, src)
+      applyWallpaperFx()
     }
 
     function clearWallpaper() {
@@ -1129,11 +1617,14 @@ window.__ModuleLoader__.load({
       root.removeAttribute('data-sao-wall')
       root.removeAttribute('data-sao-wall-video')
       root.removeAttribute('data-sao-wall-web')
+      root.removeAttribute('data-sao-wall-scene')
       root.removeAttribute('data-sao-fit')
       root.style.removeProperty('--sao-wallpaper')
       root.style.removeProperty('--sao-wall-blur')
       removeWallVideo()
       removeWallWeb()
+      removeWallScene()
+      stopSlideshow()
       removeWallLayer(WALL_IMAGE_ID)
       removeWallLayer(WALL_BLUR_ID)
     }
@@ -1153,6 +1644,43 @@ window.__ModuleLoader__.load({
     }
 
     /* ================================================================ *
+     * 界面形态（v43）：主菜单 / 时钟 / 浮窗切角
+     *
+     * 每个键只有「合法值」才会写进 html 属性；写错或留空时属性被摘掉，
+     * 样式回落到基础形态（圆钮 / 单环圆盘 / 净切角），不会出现半套样式。
+     * 与 applyMaterial() 同一套路：只动 html 属性，样式表负责所有色值。
+     * ================================================================ */
+    const MENU_ATTR = 'data-sao-menu'
+    const CHAMFER_ATTR = 'data-sao-chamfer'
+    /** v44：strand → bracket（断框）、hex → octa（八边）。旧存档按别名迁过去。 */
+    const MENU_FORM_ALIAS = { strand: 'bracket', hex: 'octa' }
+    const MENU_FORMS = ['sao', 'bracket', 'octa', 'rail']
+    const CHAMFER_FORMS = ['clean', 'double', 'notch']
+
+    /** 旧值迁移：认不出的原样返回，交给 pickForm 兜底。 */
+    function normalizeMenuForm(value) {
+      const v = typeof value === 'string' ? value : ''
+      return MENU_FORM_ALIAS[v] || v
+    }
+
+    function pickForm(value, forms, fallback) {
+      const v = typeof value === 'string' ? value : ''
+      return forms.includes(v) ? v : fallback
+    }
+
+    function applySkin(prefs) {
+      const p = prefs || store.prefs
+      const root = document.documentElement
+      root.setAttribute(MENU_ATTR, pickForm(normalizeMenuForm(p.menu), MENU_FORMS, 'bracket'))
+      root.setAttribute(CHAMFER_ATTR, pickForm(p.chamfer, CHAMFER_FORMS, 'clean'))
+    }
+    function clearSkin() {
+      const root = document.documentElement
+      root.removeAttribute(MENU_ATTR)
+      root.removeAttribute(CHAMFER_ATTR)
+    }
+
+    /* ================================================================ *
      * 浮窗：真正的浮动窗口（对齐 prototype/compare-sao-utils.html 的 .win）
      *
      * 会话列不是 [data-slot="main"] 本身（它是 display:contents 的锚点），结构是
@@ -1168,6 +1696,8 @@ window.__ModuleLoader__.load({
     const NATIVE_SET_ATTR = 'data-sao-set-native'
     const ACCOUNT_SILENT_ATTR = 'data-sao-account-silent'
     const SIDEBAR_COL_ATTR = 'data-sao-sidebar-col'
+    /** v43：侧栏收起成导轨（≈56px）时打这个标记，压暗带跟着收窄。 */
+    const SIDEBAR_MIN_ATTR = 'data-sao-sidebar-min'
     const WIN_KEY = 'dsh-sao-ui.win.v2'
 
     const WIN_HEAD_H = 44    // 找不到会话头时最小化后的兜底高度
@@ -1212,7 +1742,7 @@ window.__ModuleLoader__.load({
 
     /** 浮窗几何 + 右栏位移 + 原生设置窗（localStorage；坏数据一律当没有）。 */
     function readWinGeom() {
-      const empty = { chat: null, settings: null, right: null, native: null }
+      const empty = { chat: null, settings: null, right: null, native: null, ws: null }
       try {
         const parsed = JSON.parse(window.localStorage.getItem(WIN_KEY) || 'null')
         if (!parsed || typeof parsed !== 'object') return empty
@@ -1229,6 +1759,8 @@ window.__ModuleLoader__.load({
           settings: rect(parsed.settings),
           right: rect(parsed.right),
           native: rect(parsed.native),
+          /* v46：工作区窗口（原二级级联菜单） */
+          ws: rect(parsed.ws),
         }
       } catch {
         return empty
@@ -1243,6 +1775,8 @@ window.__ModuleLoader__.load({
     let rightMinimized = false
     let settingsMinimized = false
     let nativeSetMinimized = false
+    /* v46：工作区窗口（原二级级联菜单）的收起状态 */
+    let wsWinMinimized = false
     let chatHeadH = WIN_HEAD_H
     let settingsWindowOpen = false
 
@@ -1360,6 +1894,25 @@ window.__ModuleLoader__.load({
       style.setProperty('--sao-set-h', out.h + 'px')
     }
 
+    /** 工作区窗口几何 → CSS 变量（收起时高度压到标题条 28px，内容整块不渲染）。 */
+    function writeWsVars(geom) {
+      if (!geom) return
+      const out = wsWinMinimized ? { ...geom, h: 28 } : geom
+      const style = document.documentElement.style
+      style.setProperty('--sao-ws-x', out.x + 'px')
+      style.setProperty('--sao-ws-y', out.y + 'px')
+      style.setProperty('--sao-ws-w', out.w + 'px')
+      style.setProperty('--sao-ws-h', out.h + 'px')
+    }
+
+    /** 工作区窗口默认位置：视口正中偏上一点（长按弹窗时会被面板位置覆盖）。 */
+    function wsDefaultRect() {
+      const vp = viewportSize()
+      const w = Math.min(460, Math.max(380, vp.w - 120))
+      const h = Math.min(380, Math.max(260, vp.h - 200))
+      return clampRect({ x: Math.round((vp.w - w) / 2), y: Math.round((vp.h - h) / 2 - 30), w, h })
+    }
+
     /** 设置窗默认位置：视口正中偏上。 */
     function settingsDefaultRect() {
       const vp = viewportSize()
@@ -1383,6 +1936,10 @@ window.__ModuleLoader__.load({
     function toggleWinMin() {
       playUiSound('windowMin')
       winMinimized = !winMinimized
+      // v42：收起到只剩标题条时不做左下切角（40px 的条子上切 26px 会很怪）
+      const root = document.documentElement
+      if (winMinimized) root.setAttribute('data-sao-chat-min', '')
+      else root.removeAttribute('data-sao-chat-min')
       if (winGeom.chat) writeChatVars(winGeom.chat, winMinimized)
       notifyWin()
     }
@@ -1403,6 +1960,14 @@ window.__ModuleLoader__.load({
       playUiSound('windowMin')
       settingsMinimized = !settingsMinimized
       if (winGeom.settings) writeSettingsVars(winGeom.settings)
+      notifyWin()
+    }
+
+    /** v46：工作区窗口：收起到只剩标题条（标题条上的按钮仍可点）。 */
+    function toggleWsMin() {
+      playUiSound('windowMin')
+      wsWinMinimized = !wsWinMinimized
+      if (winGeom.ws) writeWsVars(winGeom.ws)
       notifyWin()
     }
 
@@ -1491,6 +2056,7 @@ window.__ModuleLoader__.load({
       root.removeAttribute('data-sao-float')
       for (const name of ['--sao-win-x', '--sao-win-y', '--sao-win-w', '--sao-win-h',
         '--sao-rw-x', '--sao-rw-y', '--sao-rw-w', '--sao-rw-h',
+        '--sao-ws-x', '--sao-ws-y', '--sao-ws-w', '--sao-ws-h',
         '--sao-setn-x', '--sao-setn-y', '--sao-setn-w', '--sao-setn-h']) {
         root.style.removeProperty(name)
       }
@@ -1502,9 +2068,9 @@ window.__ModuleLoader__.load({
       document.documentElement.removeAttribute('data-sao-global')
     }
 
-    /** 全部恢复默认位置（会话窗 / 设置窗 / 右栏 / 原生设置窗）。 */
+    /** 全部恢复默认位置（会话窗 / 设置窗 / 右栏 / 原生设置窗 / 工作区窗）。 */
     function resetFloat() {
-      winGeom = { chat: null, settings: null, right: null, native: null }
+      winGeom = { chat: null, settings: null, right: null, native: null, ws: null }
       saveWinGeom()
       window.dispatchEvent(new Event('sao-ui:float-reset'))
     }
@@ -1975,6 +2541,69 @@ window.__ModuleLoader__.load({
       return ctxPressure
     }
 
+    /* ================================================================ *
+     * 账户余额（v41）
+     *
+     * 数据在 settings-account 插件提供的 `accountUi` 服务里：
+     *   getSnapshot() → { view, details:{ profile, balance }, ... }
+     *   details.balance = { status:'ready', value:[{balance,currency}], bonusWallets:[...] }
+     * 它没有订阅接口，所以覆盖层每 8s 读一次（顺手监听 account-ui/change 事件，有就更快）。
+     * 没登录 / 数据没到位时显示 `—`，tooltip 里写明原因，不编数字。
+     * ================================================================ */
+    let accountBalance = { text: '—', title: '账户余额：未登录或数据未就绪' }
+    const balanceListeners = new Set()
+
+    /** 12.3456 → ¥12.35；≥1000 → ¥1.23K（HUD 的格子很窄，不让金额撑破）。 */
+    function formatMoney(amount, currency) {
+      const value = Number(amount)
+      if (!Number.isFinite(value)) return null
+      const symbol = String(currency || 'CNY').toUpperCase() === 'CNY' ? '¥' : '$'
+      if (Math.abs(value) >= 1000) {
+        return symbol + (value / 1000).toFixed(2).replace(/\.?0+$/, '') + 'K'
+      }
+      return symbol + value.toFixed(2)
+    }
+
+    /** 从 accountUi 快照里取「充值余额」（优先 CNY），并拼一句 tooltip。 */
+    function balanceFromSnapshot(snapshot) {
+      if (!snapshot) return null
+      if (!snapshot.view || snapshot.view.status !== 'credential-stored') {
+        return { text: '—', title: '账户余额：未登录 DeepSeek 账号' }
+      }
+      const balance = snapshot.details ? snapshot.details.balance : undefined
+      if (!balance || balance.status !== 'ready') {
+        return { text: '—', title: '账户余额：正在加载…' }
+      }
+      const wallets = Array.isArray(balance.value) ? balance.value : []
+      const pick = wallets.find((w) => String(w && w.currency).toUpperCase() === 'CNY') || wallets[0]
+      if (!pick) return { text: '—', title: '账户余额：暂无数据' }
+      const text = formatMoney(pick.balance, pick.currency) || '—'
+      const bonus = Array.isArray(balance.bonusWallets)
+        ? balance.bonusWallets.filter((w) => Number(w && w.balance) > 0)
+        : []
+      const bonusText = bonus.length
+        ? '（另有赠金 ' + bonus.map((w) => formatMoney(w.balance, w.currency)).filter(Boolean).join(' / ') + '）'
+        : ''
+      return { text, title: '账户余额 ' + text + bonusText }
+    }
+
+    function publishBalance(next) {
+      if (!next) return
+      if (next.text === accountBalance.text && next.title === accountBalance.title) return
+      accountBalance = next
+      for (const fn of [...balanceListeners]) fn()
+    }
+
+    function useAccountBalance() {
+      const [, bump] = React.useState(0)
+      React.useEffect(() => {
+        const fn = () => bump((v) => v + 1)
+        balanceListeners.add(fn)
+        return () => { balanceListeners.delete(fn) }
+      }, [])
+      return accountBalance
+    }
+
     /** 紧凑 token 数：74200 → 74.2K，1280000 → 1.3M。 */
     function formatTokens(value) {
       if (!Number.isFinite(value)) return '—'
@@ -2081,28 +2710,91 @@ window.__ModuleLoader__.load({
      * 量出原生左栏列的右边界，写进 `--sao-left-fade`。
      *
      * 叠色渐变以这条边界为终点（v32）：DSH 的 SIDEBAR_DEFAULT = 280px，
-     * 用户拖过栏宽后就跟着变；折叠成 56px 图标栏时不用它（SAO 菜单仍在 168px 处），
-     * 退回 280px，避免渐变缩成一条。
+     * 用户拖过栏宽后就跟着变。
+     *
+     * v43 修 bug：以前「折叠成 56px 图标栏 / 关掉」时一律退回 280px，于是
+     * 侧栏关掉后左边仍留着一条 280px 宽的压暗带 —— 看起来就是侧栏的残影/
+     * 投影。现在按真实宽度收窄（最小 40px），并给 <html> 打 data-sao-sidebar-min，
+     * 让 .sao-scrim 一起变淡。列节点整个消失（抽屉完全关闭）时也按 56px 处理。
      * @returns {number} 实际写进变量的像素值
      */
     function measureSidebarEdge() {
+      const root = document.documentElement
       let width = 0
+      let collapsed = false
       const column = sidebarColumnNode()
       if (column && column !== document.body && typeof column.getBoundingClientRect === 'function') {
         const rect = column.getBoundingClientRect()
-        if (rect && Number.isFinite(rect.width) && rect.width > 0) {
+        if (rect && Number.isFinite(rect.width) && rect.width >= 0) {
           width = rect.left > 8 ? Math.round(rect.right) : Math.round(rect.width)
+          collapsed = width < 120
         }
+      } else {
+        // 列都不在 DOM 里了（抽屉式关闭）：按导轨宽度处理，不留宽暗带
+        collapsed = true
+        width = 56
       }
       const vp = viewportSize()
-      if (!(width >= 120) || width > vp.w) width = 280
-      width = Math.min(Math.max(width, 120), 480)
-      document.documentElement.style.setProperty('--sao-left-fade', width + 'px')
+      if (width > vp.w) { width = 280; collapsed = false }
+      if (width < 40) width = collapsed ? 56 : 280
+      width = Math.min(Math.max(width, 40), 480)
+      root.style.setProperty('--sao-left-fade', width + 'px')
+      if (collapsed) root.setAttribute(SIDEBAR_MIN_ATTR, '')
+      else root.removeAttribute(SIDEBAR_MIN_ATTR)
       return width
     }
 
+    /**
+     * v43：点开原生侧栏里的某个面板按钮（按 aria-label / 文本匹配）。
+     *
+     * 为什么需要它：`ctx.layout.selectPanel(id)` 的契约是「key 没注册就抛错、
+     * 保持当前选择」。插件以前只接这一个入口，抛错后静默什么都不做 ——
+     * 表现就是「点『自动化任务』没反应，屏幕上还是上一个设置窗」，看起来像
+     * 两个菜单项打开了同一份内容。现在按三级兜底：layout 服务 → 点宿主自己的
+     * 面板按钮 → 轻提示说明失败原因，不会再静默。
+     *
+     * @param {string} label 面板文案（槽位里的 label）
+     * @returns {boolean} 是否真的点到了一个按钮
+     */
+    function clickSidebarPanelButton(label) {
+      const root = findSidebarRoot()
+      const want = String(label || '').trim()
+      if (!root || want === '') return false
+      for (const button of root.querySelectorAll(SEL.panelButton)) {
+        if (button.getAttribute('aria-haspopup') === 'menu') continue
+        const aria = String(button.getAttribute('aria-label') || '').trim()
+        const text = String(button.textContent || '').trim()
+        const pool = [aria, text].filter(Boolean)
+        const hit = pool.some((s) => s === want || s.includes(want) || want.includes(s))
+        if (!hit) continue
+        try { button.click(); return true } catch { /* 元素已卸载 */ }
+      }
+      return false
+    }
+
+    /** 轻提示：看不到控制台时，用右下角一条短提示把失败原因说清楚。 */
+    let saoToastTimer = 0
+    function toastSao(text) {
+      try {
+        let el = document.getElementById('sao-ui-probe')
+        if (!el) {
+          el = document.createElement('div')
+          el.id = 'sao-ui-probe'
+          document.body.appendChild(el)
+        }
+        el.textContent = text
+        el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483647;'
+          + 'max-width:420px;padding:7px 11px;font:12px/1.55 system-ui;color:#dcecf8;'
+          + 'background:rgba(8,16,26,.94);border:1px solid rgba(127,208,255,.55);'
+          + 'border-radius:4px;pointer-events:none;white-space:pre-wrap'
+        window.clearTimeout(saoToastTimer)
+        saoToastTimer = window.setTimeout(() => { try { el.remove() } catch { /* 已移除 */ } }, 4200)
+      } catch { /* 没有 body：忽略 */ }
+    }
+
     let lastLogged = ''
-    function readPanels() {      const root = findSidebarRoot()
+    function readPanels() {
+      const root = findSidebarRoot()
       if (!root) {
         if (lastLogged !== '<missing>') {
           lastLogged = '<missing>'
@@ -2236,6 +2928,143 @@ window.__ModuleLoader__.load({
         window.setTimeout(() => {
           try { host.style.left = ''; host.style.top = '' } catch { /* host 已卸载 */ }
         }, 700)
+      }
+    }
+
+    /* ================================================================ *
+     * v45：把「应用 / 编辑」两个原生弹窗换成 SAO 面板
+     *
+     * 原生弹窗是 Electron 主进程的 Menu.popup（Win32 菜单窗口，纯原生绘制），
+     * 渲染进程既读不到条目也改不了样式。所以面板里的条目在这里重写一遍：
+     *   编辑 7 项  → document.execCommand（见下）
+     *   检查更新   → window.dshDesktop.updates.open()
+     *   关于       → 自绘的 SAO 关于卡
+     *   其余系统项（命令行工具 / 开发者工具 / 退出）只有主进程能调，
+     *   收口成面板末尾的「系统菜单（原生）」一行，点了才弹原生菜单。
+     * ================================================================ */
+
+    /** 原生「编辑」菜单的 7 项（label / 快捷键只用于展示，动作走 execCommand）。 */
+    const EDIT_ROWS = [
+      { key: 'undo', icon: 'app/undo.png', label: '撤销', hint: 'Ctrl+Z' },
+      { key: 'redo', icon: 'app/redo.png', label: '重做', hint: 'Ctrl+Y' },
+      { key: 'cut', icon: 'app/cut.png', label: '剪切', hint: 'Ctrl+X' },
+      { key: 'copy', icon: 'app/copy.png', label: '复制', hint: 'Ctrl+C' },
+      { key: 'paste', icon: 'app/paste.png', label: '粘贴', hint: 'Ctrl+V' },
+      { key: 'delete', icon: 'app/delete.png', label: '删除', hint: 'Del' },
+      { key: 'selectAll', icon: 'app/select-all.png', label: '全选', hint: 'Ctrl+A' },
+    ]
+
+    const EXEC_COMMAND = {
+      undo: 'undo', redo: 'redo', cut: 'cut', copy: 'copy',
+      delete: 'delete', selectAll: 'selectAll',
+    }
+
+    /** 焦点在可编辑区里吗？（execCommand 只对焦点所在的编辑区生效） */
+    function editableFocus() {
+      const el = document.activeElement
+      if (!el) return null
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable === true) return el
+      const host = el.closest ? el.closest('[contenteditable="true"]') : null
+      return host || null
+    }
+
+    /**
+     * 粘贴：execCommand('paste') 会被 Chromium 的剪贴板策略拦掉（返回 false），
+     * 退回 navigator.clipboard.readText() + insertText —— 后者会触发 beforeinput/input，
+     * React 受控输入框照常收到 onChange。两条都失败才提示用 Ctrl+V。
+     */
+    function runPasteCommand() {
+      try { if (document.execCommand('paste')) return true } catch { /* 被拦下 */ }
+      const clip = typeof navigator === 'undefined' ? null : navigator.clipboard
+      if (!clip || typeof clip.readText !== 'function') {
+        toastSao('粘贴被系统拦下了：请按 Ctrl+V')
+        return false
+      }
+      Promise.resolve()
+        .then(() => clip.readText())
+        .then((text) => {
+          if (typeof text !== 'string' || text === '') return
+          try {
+            if (!document.execCommand('insertText', false, text)) throw new Error('insertText 失败')
+          } catch {
+            toastSao('粘贴被系统拦下了：请按 Ctrl+V')
+          }
+        })
+        .catch(() => toastSao('粘贴被系统拦下了：请按 Ctrl+V'))
+      return true
+    }
+
+    /** 执行一条编辑命令；返回是否真的发出去了。 */
+    function runEditCommand(key) {
+      const row = EDIT_ROWS.find((item) => item.key === key) || { label: key, hint: '' }
+      if (!editableFocus()) {
+        toastSao('先把光标放进输入框，再用「' + row.label + '」')
+        return false
+      }
+      if (key === 'paste') return runPasteCommand()
+      let ok = false
+      try { ok = document.execCommand(EXEC_COMMAND[key] || key) } catch { ok = false }
+      if (!ok) {
+        // textarea / input 的撤销栈不受 execCommand 管：给个明确的退路，不要静默失败
+        toastSao('「' + row.label + '」在这个输入框里用不了：请按 ' + row.hint)
+      }
+      return ok
+    }
+
+    /** 「检查更新」：桌面端由 preload 暴露的 updates.open() 直接拉起更新弹窗。 */
+    function openUpdates() {
+      const api = typeof window === 'undefined' ? null : window.dshDesktop
+      const updates = api && api.updates
+      if (updates && typeof updates.open === 'function') {
+        Promise.resolve()
+          .then(() => updates.open())
+          .catch(() => toastSao('检查更新失败：主进程没有响应'))
+        return true
+      }
+      toastSao('这个环境没有「检查更新」入口（只有桌面版有）')
+      return false
+    }
+
+    /** 网页版 / 拿不到 deviceInfo 时的兜底环境串。 */
+    function platformSummary() {
+      try {
+        const ua = navigator.userAgent || ''
+        const bits = []
+        if (navigator.platform) bits.push(navigator.platform)
+        const electron = ua.match(/Electron\/([\d.]+)/)
+        if (electron) bits.push('Electron ' + electron[1])
+        const chrome = ua.match(/Chrome\/([\d.]+)/)
+        if (chrome) bits.push('Chromium ' + chrome[1].split('.')[0])
+        return bits.join(' · ')
+      } catch {
+        return ''
+      }
+    }
+
+    /** deviceInfo 是 `platform=win32; os=10.0.22631; app_arch=x64` 这种键值串，拍平成一行。 */
+    function formatDeviceInfo(text) {
+      if (typeof text !== 'string' || text === '') return platformSummary()
+      const map = Object.create(null)
+      for (const part of text.split(';')) {
+        const i = part.indexOf('=')
+        if (i > 0) map[part.slice(0, i).trim()] = part.slice(i + 1).trim()
+      }
+      const bits = [map.platform, map.os, map.app_arch].filter(Boolean)
+      return bits.length > 0 ? bits.join(' · ') : text
+    }
+
+    /** 关于卡最后一行：真正的渲染内核（Electron / Chromium 版本） */
+    function engineSummary() {
+      try {
+        const ua = navigator.userAgent || ''
+        const bits = []
+        const electron = ua.match(/Electron\/([\d.]+)/)
+        if (electron) bits.push('Electron ' + electron[1])
+        const chrome = ua.match(/Chrome\/([\d.]+)/)
+        if (chrome) bits.push('Chromium ' + chrome[1])
+        return bits.join(' · ')
+      } catch {
+        return ''
       }
     }
 
@@ -2401,6 +3230,33 @@ html[${HIDE_ATTR}],[${HIDE_ATTR}],
 [${HIDE_ATTR}] > *{opacity:0 !important;pointer-events:none !important}
 
 /* ================================================================ *
+   圆角形状：宿主强制 superellipse（v43.2 修「时钟永远是圆角方框」）
+
+   ui-theme 往页面里注入了一条全局规则（packages/client/ui-theme/src/styles/corner-shape.css）：
+     @supports (corner-shape:superellipse(1.5)){
+       :root{--dsw-corner-shape:superellipse(1.5)}
+       *,:before,:after{corner-shape:var(--dsw-corner-shape)}
+     }
+   也就是说**所有元素和伪元素**的 border-radius 都按超椭圆（squircle）来画 ——
+   border-radius:50% 在它下面画出来的是一个圆角方框，不是圆。
+   时钟表盘（.sao-clock::before）、主钮/一级圆钮（.sao-skin）、圆心、指示点
+   全都中招。这里在插件自己的范围内把 corner-shape 复位成 round。
+   （预览页原来没有这条宿主规则，所以一直没复现出来 —— v43.2 起预览页也照抄注入。）
+   ================================================================ */
+html[data-sao-ui] .sao-ui,
+html[data-sao-ui] .sao-ui *,
+html[data-sao-ui] .sao-ui *::before,
+html[data-sao-ui] .sao-ui *::after,
+html[data-sao-float] [data-sao-frame],
+html[data-sao-float] [data-sao-frame]::before,
+html[data-sao-float] [data-sidebar-right-panel],
+html[data-sao-float] [data-sidebar-right-panel]::before,
+html[data-sao-float] [data-sidebar-right-panel]::after,
+html[data-sao-float] [data-dockkit-float],
+html[data-sao-float] [data-sao-set-native]{
+  corner-shape:round}
+
+/* ================================================================ *
    壁纸 + UI 透明（html[data-sao-wall] 时生效，关掉即完全复原）
    - html：铺壁纸（fixed + cover）
    - body：只在**原生左栏那一条**压渐变压暗（v32）
@@ -2437,6 +3293,18 @@ html[data-sao-fit="blur"] #sao-wall-video{object-fit:contain}
 #sao-wall-web{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;
   pointer-events:none;background:#05090f}
 html[data-sao-wall-web]{background-image:none !important}
+/* v48：Scene 壁纸（WebWallGL 渲染页）。与视频同层；iframe 不吃鼠标。
+   transform-origin 居中：取景偏移与缩放都按画面中心算。 */
+#sao-wall-scene{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;
+  pointer-events:none;background:transparent;transform-origin:center center}
+html[data-sao-wall-scene]{background-image:none !important}
+/* v48：图片项目 / 幻灯片的交叉淡化层（叠加在 #sao-wall-image 之上） */
+#sao-wall-slide-a,#sao-wall-slide-b{position:fixed;inset:0;pointer-events:none;user-select:none;
+  z-index:-1;background-position:center center;background-repeat:no-repeat;background-size:cover;
+  opacity:0;transition:opacity .6s ease}
+@media (prefers-reduced-motion:reduce){
+  #sao-wall-slide-a,#sao-wall-slide-b{transition:none}
+}
 /* 左侧压暗带：0 → .25 → .5 → .75 → 1 的 alpha 依次是 .58/.33/.15/.04/0，
    每段的「每像素减幅」单调递减（约 0.0036 → 0.0026 → 0.0016 → 0.0006）。
    调参只改这五个 stops 与 --sao-left-fade 即可。 */
@@ -2493,13 +3361,23 @@ html[data-sao-wall] .sao-ui .sao-scrim{opacity:.55}
 
 /* ================================================================ *
    原生左栏的残留：列本身的底色与右边界去掉
-   （[${HIDE_ATTR}] 只让子元素透明，列自己的 background/border 还在，
-    看起来就是一条「DSH 原始边栏」的边界 —— JS 给列打标记后一起清掉）
+   （[HIDE_ATTR] 只让子元素透明，列自己的 background/border 还在，
+    看起来就是一条「DSH 原始边栏」的边界）
+
+   v43：不止靠 JS 打标。宿主在「收起 / 展开 / 换布局」时会重挂列节点，
+   标记跟着旧节点一起没了 —— 用户看到的就是「侧边栏关掉了，还留着一个
+   边框/投影框」。:has() 直接按结构命中「装着 sidebar 槽位的那一列」，
+   节点被换掉也照样命中，所以这条结构规则是主路径，JS 标记只是兜底。
    ================================================================ */
-[data-sao-sidebar-col]{
+[data-sao-sidebar-col],
+div:has(> [data-slot="sidebar"]){
   background:transparent !important;
   border-right:0 !important;
   box-shadow:none !important}
+/* 收起成 56px 导轨时：左缘压暗带（.sao-scrim）与壁纸渐变压暗都跟着收窄，
+   否则那条 280px 宽的暗带会一直留在界面上，看起来正好像侧栏的投影。 */
+html[data-sao-sidebar-min] .sao-ui .sao-scrim{opacity:.72}
+html[data-sao-sidebar-min] .sao-ui .sao-cap-blend{opacity:.5}
 
 /* ================================================================ *
    顶部 40px 标题栏（Windows caption row）
@@ -2548,7 +3426,28 @@ html{
   --sao-win-blur:12px;
   --sao-plate-bg:linear-gradient(180deg,rgba(10,26,44,.94),rgba(8,20,34,.70));
   --sao-plate-line:rgba(127,208,255,.16);
-  --sao-ease:cubic-bezier(.165,.84,.44,1)}
+  --sao-ease:cubic-bezier(.165,.84,.44,1);
+  /* ----------------------------------------------------------------
+     v43：浮窗左下切角的「线条」三方案（只换装饰层，底板色/投影不变）
+
+     旧做法是在 26×26 的方块里画一条 45° 粗线（42%~44.5%），落点比切边
+     往内偏 2~3px，再加上一条 26px 的横向短线 —— 看上去就像"一道飘在
+     切角里的多余笔画"。新版把线**压在切边本身**上（48.6%~51.4% 正好
+     是 1px 的斜边描边），切角从此像真正的倒角边框。
+
+       clean  净切：只有一条 1px 斜边线（默认）
+       double 双斜线：外侧 1px 暗线 + 内侧 1px 亮线 + 20px 底边短线
+       notch  刻度切：20px 切角，三条平行短斜线叠成"机加工切口"
+
+     --sao-cut-len 同时驱动 clip-path 的切角大小；
+     线条颜色用 currentColor（每块底板自己设 color），所以亮/暗主题
+     不需要各写一套渐变。
+     ---------------------------------------------------------------- */
+  --sao-cut-len:34px;
+  --sao-cut-a:linear-gradient(45deg,
+      transparent 0 48.4%,currentColor 48.4% 51.6%,transparent 51.6%)
+      left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat;
+  --sao-cut-b:none}
 html[data-sao-ui="clear"]{
   --sao-win-bg:rgba(7,16,28,.14);
   --sao-win-line:rgba(127,208,255,.42);
@@ -2559,6 +3458,48 @@ body:not([data-ds-dark-theme]){
   --sao-win-line:rgba(43,127,184,.32);
   --sao-plate-bg:linear-gradient(180deg,rgba(250,252,254,.94),rgba(232,240,247,.80));
   --sao-plate-line:rgba(43,127,184,.22)}
+/* ---- 切角线条：三方案（只覆盖装饰层变量，不碰色板） ----
+   45° 渐变的百分比按「装饰盒对角线长度」量：
+     50%   = 切边本身（切角把盒子左下角切掉，切边就是 x+y=L 那条对角线）
+     <50%  = 画到被 clip-path 裁掉的外面（看不见 / 只剩一点点余晖）
+     >50%  = 画在板子内侧（每 1% ≈ 向内 L×1.414/100 px）
+   v40~v42 用的是 42~44.5%，正好落在被裁掉的那一侧 —— 这就是那条
+   「飘着的切角线条」的真正原因。下面三套全部落在板子内侧。
+
+   v43.2（用户：切角不明显、可以多切掉一些）：
+     切角从 26px 加到 34px（notch 30px），线条从 1px 加粗到 1.2~1.6px，亮度也提上来；
+     notch 的三条线间距从 3px 加到 4px，远看也能看出是「三道切口」。 */
+html[data-sao-chamfer="clean"]{
+  --sao-cut-len:34px;
+  /* 一条 1.4px 净线，正好压在切边上 */
+  --sao-cut-a:linear-gradient(45deg,
+      transparent 0 48.4%,currentColor 48.4% 51.6%,transparent 51.6%)
+      left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat;
+  --sao-cut-b:none}
+html[data-sao-chamfer="double"]{
+  --sao-cut-len:34px;
+  /* 切边暗线（55%）+ 内侧亮线（内退约 4.5px，58.1%~60.6%）+ 26px 底边短线 */
+  --sao-cut-a:linear-gradient(45deg,
+      transparent 0 48.4%,color-mix(in srgb,currentColor 55%,transparent) 48.4% 51.6%,
+      transparent 51.6%) left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat;
+  --sao-cut-b:linear-gradient(45deg,
+      transparent 0 58.1%,currentColor 58.1% 60.8%,transparent 60.8%)
+      left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat,
+    linear-gradient(90deg,currentColor,transparent)
+      var(--sao-cut-len) bottom/26px 1px no-repeat}
+html[data-sao-chamfer="notch"]{
+  --sao-cut-len:30px;
+  /* 30px 切角：切边线（70%）+ 内退 4px 亮线 + 内退 8px 次亮线，叠成"机加工切口" */
+  --sao-cut-a:linear-gradient(45deg,
+      transparent 0 48.2%,color-mix(in srgb,currentColor 70%,transparent) 48.2% 51.8%,
+      transparent 51.8%) left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat;
+  --sao-cut-b:linear-gradient(45deg,
+      transparent 0 58.2%,currentColor 58.2% 60.8%,transparent 60.8%)
+      left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat,
+    linear-gradient(45deg,
+      transparent 0 67.4%,color-mix(in srgb,currentColor 62%,transparent) 67.4% 70%,
+      transparent 70%) left bottom/var(--sao-cut-len) var(--sao-cut-len) no-repeat}
+
 html[data-sao-ui="clear"] body:not([data-ds-dark-theme]){
   --sao-win-bg:rgba(250,252,255,.20);
   --sao-win-line:rgba(43,127,184,.44);
@@ -2584,18 +3525,94 @@ html[data-sao-float] [data-sao-frame]{
   flex-direction:column;
   box-sizing:border-box;
   margin:0;
+  border:0;
+  border-radius:4px;
+  background:none;
+  /* v43.1：外投影**不能再挂在元素上**。box-shadow 是「矩形」的投影，而左下角被
+     clip-path 切掉了 —— 在切角那个三角里就会露出一块直角的圆角阴影
+     （用户说的「切角之后左下角还有一个直角的边框/阴影」）。
+     改法：投影挪到底板层（::before 本身就是切角形状）用 filter:drop-shadow，
+     投影自然跟着切边走。元素本身仍然不带 clip-path / filter（v42 的教训：会弄坏
+     命中测试与拖动）。为了不让 overflow:hidden 把底板的投影裁掉，这里放开 overflow
+     v43.3（用户：磨砂模式下切角那个直角里还是磨砂的，像 bug）：
+   **backdrop-filter 不能挂在这个矩形元素上** —— 它模糊的是整个矩形，
+   切角切掉的那块三角里就留一块"磨砂的直角"。现在玻璃搬到 ::after 这一层，
+   跟底板一样带同样的 clip-path，磨砂只出现在切角里面；切角外面是干净的背景。
+   元素本身仍然不带 clip-path / filter / backdrop-filter（v42 的教训：会弄坏命中测试与拖动）。 */
+  overflow:visible;
+  text-shadow:0 1px 3px rgba(0,0,0,.50)}
+/* 玻璃层（毛玻璃）：同样是切角形状，磨砂不会漏到切角外面 */
+html[data-sao-float] [data-sao-frame]::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  border-radius:4px;
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)));
+  -webkit-backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
+  backdrop-filter:blur(var(--sao-win-blur)) saturate(112%)}
+/* 底板层：玻璃底 + 左下切角（金属倒角线按 --sao-cut-* 三方案之一绘制）
+   v43.1：窗口的外投影也画在这一层 —— 它已经是切角形状，drop-shadow 会顺着切边走，
+   左下角不会再露出一个直角的矩形投影。 */
+html[data-sao-float] [data-sao-frame]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  color:rgba(127,208,255,.92);
+  background:var(--sao-cut-a),var(--sao-cut-b),var(--sao-win-bg);
   border:1px solid var(--sao-win-line);
   border-radius:4px;
-  background:var(--sao-win-bg);
-  -webkit-backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
-  backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
-  box-shadow:0 30px 70px rgba(0,0,0,.46),inset 0 0 60px rgba(24,72,110,.14);
-  overflow:hidden;
-  text-shadow:0 1px 3px rgba(0,0,0,.50);
-  transition:border-color .2s,box-shadow .2s,background .2s}
+  box-shadow:inset 0 0 60px rgba(24,72,110,.14);
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)));
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.46))}
 html[data-sao-float] body:not([data-ds-dark-theme]) [data-sao-frame]{
-  box-shadow:0 24px 56px rgba(20,40,60,.28),inset 0 0 60px rgba(255,255,255,.35);
   text-shadow:none}
+/* v42：收起到只剩标题条 / 最小化时不做切角（几十像素高的条子上切 26px 会很怪） */
+html[data-sao-chat-min] [data-sao-frame]::before,
+html[data-sao-rw-min] [data-sidebar-right-panel]::before,
+html[data-sao-nset-min] [data-sao-set-native]{
+  clip-path:none}
+html[data-sao-chat-min] [data-sao-frame]::before,
+html[data-sao-rw-min] [data-sidebar-right-panel]::before{
+  background:var(--sao-win-bg)}
+/* v43.3：收起成标题条时玻璃层也不做切角（跟底板一致） */
+html[data-sao-chat-min] [data-sao-frame]::after,
+html[data-sao-rw-min] [data-sidebar-right-panel]::after{
+  clip-path:none}
+/* v43.2：只裁底板还不够 —— 宿主自己的内层背景是**矩形**，
+   切角那个三角里会露出它的填充，看上去就是「切了角，左下角还有个直角框」。
+   这里把窗口内容一起裁到切角里（底板/投影是 ::before，不受影响）。
+   dockkit 拖出来的浮签要能跑出窗口，有浮签时不裁。 */
+html[data-sao-float] [data-sao-frame] > *,
+html[data-sao-float] [data-sidebar-right-panel] > *{
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)))}
+html[data-sao-float] [data-sao-frame]:has([data-dockkit-float]) > *,
+html[data-sao-float] [data-sidebar-right-panel]:has([data-dockkit-float]) > *,
+html[data-sao-float] [data-dockkit-float]{
+  clip-path:none}
+/* 收起到只剩标题条时不做切角（几十像素高的条子上切 34px 会很怪） */
+html[data-sao-chat-min] [data-sao-frame] > *,
+html[data-sao-rw-min] [data-sidebar-right-panel] > *{clip-path:none}
+
+/* v43.2（用户：关掉壁纸后主对话框和背景一个色，像透明的）：
+   壁纸关掉后身下的宿主底色是不透明的深色，55% 的玻璃叠上去几乎看不出边界。
+   这里在没有壁纸时给会话窗 / 右栏一块**更实、略亮**的深蓝面板（和用户觉得
+   「没 bug」的 SAO 设置窗同一档），并加深描边 + 顶部高光。 */
+html:not([data-sao-wall]) [data-sao-frame]::before,
+html:not([data-sao-wall]) [data-sidebar-right-panel]::before{
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(9,23,39,.97);
+  border-color:rgba(127,208,255,.42);
+  box-shadow:inset 0 0 0 1px rgba(127,208,255,.05),inset 0 1px 0 rgba(200,240,255,.10),
+    inset 0 0 60px rgba(24,72,110,.16)}
+html:not([data-sao-wall]) body:not([data-ds-dark-theme]) [data-sao-frame]::before,
+html:not([data-sao-wall]) body:not([data-ds-dark-theme]) [data-sidebar-right-panel]::before{
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(250,252,254,.98);
+  border-color:rgba(43,127,184,.42);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 0 60px rgba(43,127,184,.06)}
+
+html[data-sao-float] body:not([data-ds-dark-theme]) [data-sao-frame]::before{
+  color:rgba(43,127,184,.88);
+  box-shadow:inset 0 0 60px rgba(255,255,255,.35);
+  filter:drop-shadow(0 14px 26px rgba(26,52,78,.30))}
+/* 亮色主题：窗框顶线换成深青，否则浅底上看不见 */
+body:not([data-ds-dark-theme]) .sao-ui .sao-win{
+  background:linear-gradient(90deg,transparent,rgba(43,127,184,.45) 9%,rgba(43,127,184,.30) 58%,transparent) left top/100% 1px no-repeat}
 
 /* 原生会话头 = 窗口标题栏：整条可拖，按钮/页签照常点 */
 html[data-sao-float] [data-sao-frame] header{
@@ -2671,6 +3688,12 @@ html[data-sao-rw-min] [data-sidebar-right-panel]{
 html[data-sao-rw-min] [data-sidebar-right-panel] > *{
   visibility:hidden !important;
   pointer-events:none !important}
+/* 右栏收成标题条时，从里面拖出去的浮签不该跟着消失（它是视口上的独立窗口） */
+html[data-sao-rw-min] [data-sidebar-right-panel] > *:has([data-dockkit-float]){
+  visibility:visible !important}
+html[data-sao-rw-min] [data-sidebar-right-panel] [data-dockkit-float]{
+  visibility:visible !important;
+  pointer-events:auto !important}
 html[data-sao-nset-min] [data-sao-set-native]{
   overflow:hidden !important;
   min-height:0 !important}
@@ -2712,20 +3735,49 @@ html[data-sao-float] [data-sidebar-right-panel]{
   /* 窗口不能被裁：dockkit 的浮动页签是面板子元素，宿主面板默认 overflow:clip
      会把它们裁在窗口边界内（表现为「浮窗只能在右栏范围内」）。 */
   overflow:visible !important;
+  border:0;
+  border-radius:4px;
+  /* v40：收起状态只藏「面板自己的窗框」，绝不能拿 opacity / visibility 藏整棵树 ——
+     dockkit 拖出来的浮动页签（[data-dockkit-float]）是面板的后代，
+     整棵树一藏，用户从右栏拉出来的「上下文」浮窗就会跟着一起消失（看起来像被关闭）。
+     宿主本来就把 dock 主体（[data-dockkit-host] 等）在收起时设成 visibility:hidden，
+     所以这里把面板设成透明 + 不吃事件就够了。
+     v42：投影也留在元素上，切角改由下面 pointer-events:none 的底板层画 ——
+     元素本身不带 clip-path / filter，浮签的命中测试与包含块都不受影响。
+
+     v43.1 修 bug（用户：「右侧栏关掉之后，还有一个框在」）：
+     投影原来无条件挂在元素上（box-shadow:0 24px 46px），面板关了、底板层和标题条
+     都淡出了，**这个矩形投影还留着** —— 屏幕上就是一块 440×N 的软阴影框。
+     现在元素本身不画投影，投影跟底板层一起淡出（底板是切角形状，drop-shadow 顺着切边走，
+     左下角也不会再出现直角投影）。v39 那条「关掉 = 整个面板 opacity:0」的思路在这里
+     不能直接用（会把 dockkit 浮签一起藏掉），所以只把「看得见的东西」逐个收掉。 */
+  background:none;
+  box-shadow:none;
+  pointer-events:none;
+  transition:none}
+html[data-sao-float] [data-sidebar-right-panel][data-sidebar-right-open]{
+  pointer-events:auto;
+  animation:saoRightDrop .26s var(--sao-ease) both}
+/* 底板层（玻璃 + 左下切角线 + 投影）：收起时整体淡出，浮签不受影响 */
+html[data-sao-float] [data-sidebar-right-panel]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  color:rgba(127,208,255,.92);
+  background:var(--sao-cut-a),var(--sao-cut-b),var(--sao-win-bg);
   border:1px solid var(--sao-win-line);
   border-radius:4px;
-  background:var(--sao-win-bg);
-  box-shadow:0 26px 60px rgba(0,0,0,.50),inset 0 0 40px rgba(24,72,110,.16);
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:opacity .16s ease,visibility 0s linear .16s}
-html[data-sao-float] [data-sidebar-right-panel][data-sidebar-right-open]{
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-  transition:opacity .18s var(--sao-ease),visibility 0s;
-  animation:saoRightDrop .26s var(--sao-ease) both}
+  box-shadow:inset 0 0 40px rgba(24,72,110,.16);
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)));
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.46));
+  opacity:0;transition:opacity .16s ease}
+html[data-sao-float] [data-sidebar-right-panel][data-sidebar-right-open]::before{opacity:1}
+html[data-sao-float] body:not([data-ds-dark-theme]) [data-sidebar-right-panel]::before{
+  color:rgba(43,127,184,.88);
+  box-shadow:inset 0 0 40px rgba(43,127,184,.10);
+  filter:drop-shadow(0 14px 26px rgba(26,52,78,.30))}
+/* 浮签不属于面板：面板收起 / 最小化时都得照常可见、可点 */
+html[data-sao-float] [data-sidebar-right-panel] [data-dockkit-float]{
+  visibility:visible !important;
+  pointer-events:auto !important}
 @keyframes saoRightDrop{
   /* 只动 opacity：transform / translate 会让面板变成 fixed 的包含块，
      从面板里拖出来的浮动页签就会被钉回右栏。 */
@@ -2750,11 +3802,18 @@ html[data-sao-float] [data-sidebar-right-panel] [data-dockkit-empty],
 html[data-sao-float] [data-sidebar-right-panel] [data-dockkit-divider]{
   transform:none !important;
   transition:none !important}
-/* 标题条底板（内容由覆盖层的 .sao-win-rbar 画） */
-html[data-sao-float] [data-sidebar-right-panel]::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;
-  z-index:2;pointer-events:none;border-radius:3px 3px 0 0;
-  background:var(--sao-plate-bg);
-  border-bottom:1px solid var(--sao-plate-line)}
+/* v43.3：玻璃（毛玻璃）层 —— 和底板一样的切角形状。
+   以前 backdrop-filter 挂在面板元素上，它模糊的是**整个矩形**，切角切掉的那块
+   三角里就留了一块"磨砂的直角"（用户：磨砂模式下那个角应该是透明的）。
+   现在磨砂只出现在切角里面；面板关掉时跟底板一起淡出。 */
+html[data-sao-float] [data-sidebar-right-panel]::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  border-radius:4px;
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)));
+  -webkit-backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
+  backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
+  opacity:0;transition:opacity .16s ease}
+html[data-sao-float] [data-sidebar-right-panel][data-sidebar-right-open]::after{opacity:1}
 
 /* dockkit 拖出来的浮动页签（context/文件/变更…）：同样套 SAO 窗框，
    它们本身就是 position:fixed 的独立窗口，拖动/缩放由 dockkit 自己管。 */
@@ -2780,12 +3839,58 @@ html[data-sao-float] [data-dockkit-float-resize]{
 .sao-ui .sao-win{position:fixed;z-index:6;pointer-events:none;box-sizing:border-box;
   left:var(--sao-win-x,48px);top:var(--sao-win-y,48px);
   width:var(--sao-win-w,900px);height:var(--sao-win-h,700px);
-  border-radius:4px}
+  border-radius:4px;
+  /* v41：窗口描边的设计感 —— 顶边一条渐隐高光线（左下切角的倒角高光画在底板自己的
+     ::after 上，跟着 clip-path 一起裁，贴着切边不会飘出去） */
+  background:
+    linear-gradient(90deg,transparent,rgba(127,208,255,.46) 9%,rgba(127,208,255,.34) 58%,transparent) left top/100% 1px no-repeat}
 .sao-ui .sao-win.sao-win-right{z-index:7;
   left:var(--sao-rw-x,calc(100vw - 450px));top:var(--sao-rw-y,44px);
   width:var(--sao-rw-w,440px);height:var(--sao-rw-h,calc(100vh - 60px))}
 .sao-ui .sao-win.sao-win-set{left:var(--sao-set-x,120px);top:var(--sao-set-y,90px);
   width:var(--sao-set-w,680px);height:var(--sao-set-h,580px);z-index:8}
+
+/* ---- v47：工作区浮动窗口（长按二级面板激活）----
+   外观就是 v45 的浅色面板：同一块 #eef3f7 板 + 同一套 .sao-item 行；
+   头部条从 22px 加高到 28px，右边放 ⟲ — ✕。可拖、可缩放、可收起。 */
+.sao-ui .sao-wswin{position:absolute;left:var(--sao-ws-x,140px);top:var(--sao-ws-y,110px);
+  width:var(--sao-ws-w,460px);height:var(--sao-ws-h,380px);z-index:8;
+  display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;
+  background:#eef3f7;border:1px solid rgba(255,255,255,.92);color:#1f2328;
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,150,175,.34)}
+.sao-ui .sao-wswin-cap{flex:0 0 auto;height:28px;display:flex;align-items:center;gap:6px;
+  padding:0 6px 0 10px;cursor:grab;user-select:none;white-space:nowrap;overflow:hidden;
+  background:linear-gradient(90deg,rgba(43,127,184,.16),rgba(43,127,184,0) 72%);
+  border-bottom:1px solid rgba(43,127,184,.20)}
+.sao-ui .sao-wswin-cap:active{cursor:grabbing}
+.sao-ui .sao-wswin-t{font-family:var(--latin);font-size:9.5px;letter-spacing:.20em;
+  color:#2b7fb8;text-transform:uppercase}
+.sao-ui .sao-wswin-sub{min-width:0;font-size:11px;color:#4c5560;overflow:hidden;text-overflow:ellipsis}
+.sao-ui .sao-wswin-sp{flex:1}
+.sao-ui .sao-wswin-btn{flex:0 0 auto;width:18px;height:18px;display:flex;align-items:center;
+  justify-content:center;padding:0;border:1px solid transparent;border-radius:2px;background:none;
+  color:#5b6b7a;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;line-height:1;cursor:pointer}
+.sao-ui .sao-wswin-btn:hover{color:#2b7fb8;border-color:rgba(43,127,184,.45);background:rgba(43,127,184,.12)}
+.sao-ui .sao-wswin-btn.close:hover{color:#c0392b;border-color:rgba(192,57,43,.45);background:rgba(192,57,43,.12)}
+.sao-ui .sao-wswin-btn svg{width:12px;height:12px;display:block}
+.sao-ui .sao-wswin-body{flex:1;min-height:0;display:flex}
+.sao-ui .sao-wswin-col{min-width:0;min-height:0;display:flex;flex-direction:column}
+.sao-ui .sao-wswin-col.list{flex:0 0 216px;border-right:1px solid rgba(43,80,110,.16)}
+.sao-ui .sao-wswin-col.sess{flex:1}
+.sao-ui .sao-wswin-col > .sao-lv2-cap{flex:0 0 auto}
+.sao-ui .sao-wswin-rows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sao-ui .sao-wswin-rows::-webkit-scrollbar{width:6px}
+.sao-ui .sao-wswin-rows::-webkit-scrollbar-thumb{background:rgba(43,127,184,.30)}
+.sao-ui .sao-wswin-rh{position:absolute;background:transparent;transition:background .12s;z-index:2}
+.sao-ui .sao-wswin-rh:hover{background:rgba(43,127,184,.18)}
+.sao-ui .sao-wswin-rh.e{right:-4px;top:34px;bottom:8px;width:8px;cursor:ew-resize}
+.sao-ui .sao-wswin-rh.s{bottom:-4px;left:8px;right:8px;height:8px;cursor:ns-resize}
+.sao-ui .sao-wswin-rh.se{right:-4px;bottom:-4px;width:16px;height:16px;cursor:nwse-resize;
+  border-right:2px solid rgba(43,127,184,.45);border-bottom:2px solid rgba(43,127,184,.45)}
+/* 二级面板头部条右侧的「长按弹出」提示 */
+.sao-ui .sao-lv2-cap-hint{margin-left:auto;font-family:inherit;font-weight:400;font-size:8.5px;
+  letter-spacing:.08em;color:#7b858f;text-transform:none}
+
 .sao-ui .sao-win::before,.sao-ui .sao-win::after{content:"";position:absolute;width:16px;height:16px;
   pointer-events:none;opacity:.7;transition:opacity .2s}
 .sao-ui .sao-win::before{left:-1px;top:-1px;border-left:2px solid var(--accent);border-top:2px solid var(--accent)}
@@ -2796,7 +3901,10 @@ html[data-sao-float] [data-dockkit-float-resize]{
    「浮窗拉不出去、也拖不动」。按钮单独恢复可点。 */
 .sao-ui .sao-win-rbar{position:absolute;left:1px;right:1px;top:1px;height:33px;
   display:flex;align-items:center;gap:8px;padding:0 8px 0 8px;
-  pointer-events:none;cursor:grab;user-select:none;border-radius:3px 3px 0 0}
+  pointer-events:none;cursor:grab;user-select:none;border-radius:3px 3px 0 0;
+  /* v43.3：右栏标题条的底板从宿主 ::after 挪到这一层（::after 让给「切角玻璃」） */
+  background:var(--sao-plate-bg);
+  border-bottom:1px solid var(--sao-plate-line)}
 .sao-ui .sao-win-rbar .sao-win-btn{pointer-events:auto}
 
 /* ================================================================ *
@@ -2820,12 +3928,14 @@ html[data-sao-float] [data-sao-set-native]{
   /* 设置页文字用的是宿主 token，底板必须够实，别让后面的对话透上来 */
   background:rgb(9,23,39) !important;
   background-image:none !important;
-  box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 60px rgba(24,72,110,.16);
+  /* v42：宿主 dialog 不做切角（它不是我们的 DOM，动背景/裁切风险太大），
+     只保留外投影；切角留给会话窗 / 右栏 / SAO 设置窗 */
+  box-shadow:0 24px 48px rgba(0,0,0,.52),inset 0 0 60px rgba(24,72,110,.16);
   overflow:hidden;
   pointer-events:auto !important}
 body:not([data-ds-dark-theme]) [data-sao-set-native]{
   background:rgb(250,252,254) !important;
-  box-shadow:0 24px 56px rgba(20,40,60,.28),inset 0 0 60px rgba(255,255,255,.35)}
+  box-shadow:0 20px 44px rgba(20,40,60,.26),inset 0 0 60px rgba(255,255,255,.35)}
 html[data-sao-float] div[role="presentation"]:has(> [data-sao-set-native]){
   background:none !important;
   display:block !important;
@@ -2887,22 +3997,36 @@ html[data-sao-account-silent] [role="menu"]{
 .sao-ui .sao-win-rh.se{right:-4px;bottom:-4px;width:16px;height:16px;cursor:nwse-resize;
   border-right:2px solid rgba(127,208,255,.45);border-bottom:2px solid rgba(127,208,255,.45)}
 
-/* 自绘窗口（SAO 设置）：底板 + 标题栏 + 可滚动内容 */
-.sao-ui .sao-win.sao-win-shell{pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;
+/* 自绘窗口（SAO 设置）：底板 + 标题栏 + 可滚动内容
+   v42：底板挪到 .sao-win-plate 这一层（pointer-events:none），窗口本身只留外投影 ——
+   元素上的 clip-path / filter 会参与命中测试，把标题栏拖动和按钮一起弄坏 */
+.sao-ui .sao-win.sao-win-shell{pointer-events:auto;display:flex;flex-direction:column;overflow:visible;
   color:var(--ink);
-  background:rgba(8,20,34,.94);
-  border:1px solid rgba(127,208,255,.30);
+  background:none;
+  border:0}
+/* v43.3：毛玻璃挪到底板层（切角形状），切角外面不会再有磨砂的直角 */
+.sao-ui .sao-win-shell > .sao-win-plate{position:absolute;inset:0;z-index:0;pointer-events:none;
+  color:rgba(127,208,255,.92);
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(8,20,34,.94);
   -webkit-backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
   backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
-  box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 60px rgba(24,72,110,.16);
-  transition:background .2s}
-html[data-sao-ui="clear"] .sao-ui .sao-win.sao-win-shell{
-  background:rgba(8,20,34,.62)}
-body:not([data-ds-dark-theme]) .sao-ui .sao-win.sao-win-shell{
-  background:rgba(250,252,254,.96);border-color:rgba(43,127,184,.32);
-  box-shadow:0 26px 60px rgba(20,40,60,.28)}
-html[data-sao-ui="clear"] body:not([data-ds-dark-theme]) .sao-ui .sao-win.sao-win-shell{
-  background:rgba(250,252,254,.66)}
+  border:1px solid rgba(127,208,255,.30);
+  border-radius:4px;
+  box-shadow:inset 0 0 60px rgba(24,72,110,.16);
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--sao-cut-len) 100%,0 calc(100% - var(--sao-cut-len)));
+  filter:drop-shadow(0 18px 32px rgba(0,0,0,.55))}
+.sao-ui .sao-win-shell > .sao-win-head,
+.sao-ui .sao-win-shell > .sao-win-body{position:relative;z-index:1}
+html[data-sao-ui="clear"] .sao-ui .sao-win-shell > .sao-win-plate{
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(8,20,34,.62)}
+body:not([data-ds-dark-theme]) .sao-ui .sao-win-shell > .sao-win-plate{
+  color:rgba(43,127,184,.88);
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(250,252,254,.96);
+  border-color:rgba(43,127,184,.32);
+  box-shadow:inset 0 0 60px rgba(255,255,255,.30);
+  filter:drop-shadow(0 14px 28px rgba(26,52,78,.30))}
+html[data-sao-ui="clear"] body:not([data-ds-dark-theme]) .sao-ui .sao-win-shell > .sao-win-plate{
+  background:var(--sao-cut-a),var(--sao-cut-b),rgba(250,252,254,.66)}
 .sao-ui .sao-win-head{position:relative;flex:0 0 auto;height:40px;
   display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;
   cursor:grab;user-select:none;
@@ -3090,98 +4214,362 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
   padding:10px 14px;font-size:12px;line-height:1.7;color:var(--ink-dim);
   background:rgba(5,14,24,.9);border-left:2px solid #ffd479;pointer-events:none}
 
-/* ---- 二级 / 三级级联：工作区 → 会话（182×46，图标 26，左内距 35） ---- */
-.sao-ui .sao-lv2,.sao-ui .sao-lv3{position:absolute;left:176px;display:flex;flex-direction:column;
-  width:182px;z-index:12;opacity:0;visibility:hidden;pointer-events:none;
-  max-height:calc(100vh - 120px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  transition:opacity .18s ease,visibility .18s}
-.sao-ui .sao-lv3{left:348px}
-.sao-ui .sao-lv2.on,.sao-ui .sao-lv3.on{opacity:1;visibility:visible;pointer-events:auto}
-.sao-ui .sao-lv2-cap{font-family:var(--latin);font-size:9.5px;letter-spacing:.20em;color:var(--menu);
-  padding:0 0 5px 5px;text-transform:uppercase;white-space:nowrap;opacity:.95}
+/* ---- 二级 / 三级级联（v44）：一整块浅色面板 + 一个楔形箭头 ----
+   形态：216 宽 / 行 48 / 头部条 22 / 1px 描边 / 行间只有一道发丝分割线。
+   选中行是整条 SAO 琥珀（#e9a13a）、字反白、图标徽章反色 —— 对应 SAO Utils 2。
+   楔形箭头 11×22 贴左边缘，中心落在「面板第一行」的中线上，
+   而第一行中线正好等于父钮中线（见 baseTop 的 -47），所以箭头正对父钮。
 
-.sao-ui .sao-item{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:46px;
-  margin-bottom:-2px;padding:0 24px 0 35px;border:0;text-align:left;cursor:pointer;
-  color:var(--ink);background:linear-gradient(150deg,var(--item-a),var(--item-b));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.16),0 4px 10px rgba(0,0,0,.22);
-  transition:background .16s,box-shadow .16s}
+   v44.2：left 是 202，不是 176。176 是原型里**相对 .sao-left** 的值，
+   而面板实际挂在 .sao-ui 下（和 .sao-left 平级），.sao-left 自己又 left:26
+   → 少了这 26px，面板就贴着圆钮列（168 → 176 只剩 8px 缝），
+   而箭头按「面板左边缘 - 11」算在 191，正好骑进面板里、压在第一行的图标上。
+   补上 26px 之后：圆钮列右边缘 168 → 面板左边缘 202 留出 34px，
+   191..202 的楔形箭头整根落在这段空隙里，根部贴住面板左边缘。 */
+.sao-ui .sao-lv2,.sao-ui .sao-lv3{position:absolute;left:202px;display:flex;flex-direction:column;
+  width:216px;z-index:12;opacity:0;visibility:hidden;pointer-events:none;
+  max-height:calc(100vh - 120px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  background:#eef3f7;border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,150,175,.34);
+  transition:opacity .18s ease,visibility .18s}
+.sao-ui .sao-lv3{left:431px}
+.sao-ui .sao-lv2.on,.sao-ui .sao-lv3.on{opacity:1;visibility:visible;pointer-events:auto}
+
+/* 楔形箭头：它是 .sao-ui 的直接子节点，**不是 .sao-left 的子节点** ——
+   面板和 .sao-left 在 JSX 里是分开 push 的，箭头跟着 children 走，只能落在 .sao-ui 下。
+   上一版写成 .sao-left> 导致规则一条都没命中：箭头没有宽高 → 落成 300×150 的默认 SVG，
+   于是二级菜单没箭头、屏幕左下角多出一个大三角。
+   left 直接写「面板左边缘 - 11」这个绝对量：二级 202-11=191、三级 431-11=420，
+   根部严丝合缝贴在面板左边缘上，tip 指向父钮。
+   三级那根之所以要 431：二级面板的**外沿**是 202+216+2=420，留 11px 缝正好塞下楔形，
+   tip 顶在二级面板右边缘上（不骑进去、也不悬空）—— 原来写 426 只留 6px，
+   11px 的楔形必然压进二级的选中行里。
+   top 上的 50% 也对得上：.sao-ui 是 fixed inset:0，.sao-left 是 absolute top:0/bottom:0，两者高度一样。
+   z-index 要比面板高一档：面板的 40px 投影会把箭头压灰。 */
+.sao-ui>.sao-lv2-wedge{position:absolute;left:191px;width:11px;height:22px;z-index:13;
+  pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .18s ease,visibility .18s}
+.sao-ui>.sao-lv2-wedge.sao-lv3-wedge{left:420px}
+.sao-ui>.sao-lv2-wedge.on{opacity:1;visibility:visible}
+.sao-ui .sao-lv2-wedge .sao-wf{fill:#eef3f7}
+.sao-ui .sao-lv2-wedge .sao-whi{stroke:rgba(255,255,255,.95);stroke-width:1;fill:none}
+.sao-ui .sao-lv2-wedge .sao-wlo{stroke:rgba(120,150,175,.55);stroke-width:1;fill:none}
+.sao-ui .sao-lv2-wedge .sao-wdot{fill:#0d1b26;stroke:rgba(120,150,175,.85);stroke-width:.7}
+
+.sao-ui .sao-lv2-cap{height:22px;display:flex;align-items:center;padding:0 10px;overflow:hidden;
+  font-family:var(--latin);font-size:9.5px;letter-spacing:.20em;color:#2b7fb8;text-transform:uppercase;
+  white-space:nowrap;text-overflow:ellipsis;flex:0 0 auto;
+  background:linear-gradient(90deg,rgba(43,127,184,.14),rgba(43,127,184,0) 72%);
+  border-bottom:1px solid rgba(43,127,184,.20)}
+
+/* ---- v45：SAO「关于」卡（原生 关于 对话框的自绘版）----
+   和二级面板同一套浅色板；背后压一层暗幕，点幕布 / Esc 关闭。 */
+.sao-ui .sao-about-scrim{position:absolute;inset:0;z-index:30;display:grid;place-items:center;
+  background:rgba(3,9,16,.46)}
+.sao-ui .sao-about{width:326px;max-width:calc(100vw - 48px);background:#eef3f7;
+  border:1px solid rgba(255,255,255,.92);color:#1f2328;font-size:12.5px;line-height:1.5;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(120,150,175,.34);overflow:hidden}
+.sao-ui .sao-about-cap{height:26px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  font-family:var(--latin);font-size:10px;letter-spacing:.20em;color:#2b7fb8;text-transform:uppercase;
+  background:linear-gradient(90deg,rgba(43,127,184,.16),rgba(43,127,184,0) 72%);
+  border-bottom:1px solid rgba(43,127,184,.20)}
+.sao-ui .sao-about-cap b{font-weight:600;letter-spacing:.10em;color:#1f2328;font-family:inherit}
+.sao-ui .sao-about-body{padding:4px 12px 0}
+.sao-ui .sao-about-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:8px 0;border-bottom:1px solid rgba(43,80,110,.13)}
+.sao-ui .sao-about-row:last-child{border-bottom:0}
+.sao-ui .sao-about-k{flex:0 0 auto;color:#4c5560;letter-spacing:.04em}
+.sao-ui .sao-about-v{min-width:0;text-align:right;word-break:break-word;
+  font-family:var(--latin);color:#1f2328}
+.sao-ui .sao-about-foot{display:flex;justify-content:flex-end;padding:8px 12px 12px}
+.sao-ui .sao-about-close{height:28px;padding:0 18px;border:0;cursor:pointer;color:#fff;
+  background:#e9a13a;font:600 12px/1 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  letter-spacing:.08em;transition:background .14s}
+.sao-ui .sao-about-close:hover{background:#f0b04f}
+.sao-ui .sao-about-close:focus-visible{outline:2px solid #2b7fb8;outline-offset:2px}
+
+.sao-ui .sao-item{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  width:100%;height:48px;margin:0;padding:0 11px 0 13px;border:0;border-bottom:1px solid rgba(43,80,110,.13);
+  text-align:left;cursor:pointer;color:#1f2328;background:transparent;box-shadow:none;
+  font-size:13.5px;transition:background .14s,color .14s}
+.sao-ui .sao-item:last-child{border-bottom:0}
+.sao-ui .sao-item.has-sub{padding-right:24px}
 .sao-ui .sao-item:hover,.sao-ui .sao-item.selected,.sao-ui .sao-item.active{
-  background:linear-gradient(150deg,var(--btn-hi),var(--item-a));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.45),0 4px 12px rgba(0,0,0,.24)}
-.sao-ui[data-theme="light"] .sao-item{
-  box-shadow:inset 0 0 0 1px rgba(43,127,184,.18),0 3px 8px rgba(20,40,60,.10)}
-.sao-ui[data-theme="light"] .sao-item:hover,
-.sao-ui[data-theme="light"] .sao-item.selected,
-.sao-ui[data-theme="light"] .sao-item.active{
-  background:linear-gradient(150deg,var(--btn-hi),var(--item-a));
-  box-shadow:inset 0 0 0 1px rgba(43,127,184,.45),0 3px 10px rgba(20,40,60,.12)}
-.sao-ui .sao-item-ico{width:24px;height:24px;flex:0 0 auto;display:flex;align-items:center;
-  justify-content:center;color:var(--ink-dim);opacity:.9}
-.sao-ui .sao-item-ico svg{width:22px;height:22px}
+  background:#e9a13a;color:#fff}
+.sao-ui .sao-item-ico{width:28px;height:28px;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;color:#eef3f7;background:#3c4a56;border:1px solid #2f3b46;border-radius:50%;
+  transition:background .14s,color .14s,border-color .14s}
+.sao-ui .sao-item-ico svg{width:15px;height:15px;display:block}
 .sao-ui .sao-item:hover .sao-item-ico,.sao-ui .sao-item.selected .sao-item-ico,
-.sao-ui .sao-item.active .sao-item-ico{color:#f2f9ff;opacity:1;transform:scale(1.05)}
-.sao-ui[data-theme="light"] .sao-item:hover .sao-item-ico,
-.sao-ui[data-theme="light"] .sao-item.selected .sao-item-ico,
-.sao-ui[data-theme="light"] .sao-item.active .sao-item-ico{color:#25303a}
+.sao-ui .sao-item.active .sao-item-ico{background:#fff;border-color:#fff;color:#c07a10}
 .sao-ui .sao-item-txt{flex:1;min-width:0;font-size:13.5px;line-height:1.15;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sao-ui .sao-item:hover .sao-item-txt,.sao-ui .sao-item.selected .sao-item-txt,
-.sao-ui .sao-item.active .sao-item-txt{color:var(--accent)}
+.sao-ui .sao-item.active .sao-item-txt{color:#fff}
 .sao-ui .sao-item-count{font-family:var(--latin);font-size:9.5px;letter-spacing:.08em;
-  color:var(--ink-faint);flex:0 0 auto}
+  color:#7b858f;flex:0 0 auto}
+.sao-ui .sao-item:hover .sao-item-count,.sao-ui .sao-item.selected .sao-item-count,
+.sao-ui .sao-item.active .sao-item-count{color:#fff6e2}
 .sao-ui .sao-item-arrow{position:absolute;right:9px;top:50%;margin-top:-4px;width:0;height:0;
-  border-left:4px solid var(--menu);border-top:4px solid transparent;border-bottom:4px solid transparent;
-  opacity:.85}
-.sao-ui .sao-item-run{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:#8ee6a8;
-  box-shadow:0 0 6px rgba(142,230,168,.9);animation:saoRunPulse 1.6s ease-in-out infinite}
+  border-left:4px solid #8fa3b4;border-top:4px solid transparent;border-bottom:4px solid transparent;
+  opacity:.9}
+.sao-ui .sao-item:hover .sao-item-arrow,.sao-ui .sao-item.selected .sao-item-arrow,
+.sao-ui .sao-item.active .sao-item-arrow{border-left-color:#fff}
+.sao-ui .sao-item-run{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:#2fa35f;
+  box-shadow:0 0 6px rgba(47,163,95,.8);animation:saoRunPulse 1.6s ease-in-out infinite}
 @keyframes saoRunPulse{50%{opacity:.35}}
 .sao-ui .sao-item-now{flex:0 0 auto;font-family:var(--latin);font-size:8.5px;letter-spacing:.14em;
-  color:var(--menu-ink);border:1px solid rgba(127,208,255,.5);padding:1px 4px;border-radius:1px}
-.sao-ui .sao-item-empty{pointer-events:none;opacity:.55;font-size:12px;justify-content:center;
+  color:#2b7fb8;border:1px solid rgba(43,127,184,.45);padding:1px 4px;border-radius:1px}
+.sao-ui .sao-item:hover .sao-item-now,.sao-ui .sao-item.active .sao-item-now{color:#fff;
+  border-color:rgba(255,255,255,.8)}
+.sao-ui .sao-item-empty{pointer-events:none;color:#7b858f;font-size:12px;justify-content:center;
   padding:0 12px;letter-spacing:.06em}
-.sao-ui .sao-item-new{color:var(--menu-ink)}
-.sao-ui .sao-item-new .sao-item-ico{color:var(--menu-ink);opacity:1}
+.sao-ui .sao-item-new{color:#2b7fb8}
+.sao-ui .sao-item-new .sao-item-ico{background:#2b7fb8;border-color:#2b7fb8;color:#fff}
+.sao-ui .sao-item-new:hover,.sao-ui .sao-item-new:focus-visible{color:#fff}
 
 /* 搜索模式：二级加宽成「输入框 + 命中列表」 */
 .sao-ui .sao-lv2.sao-search{width:300px}
-/* 设置二级菜单：条目带「DSH / 插件」尾注，比工作区宽一点 */
+/* 设置二级菜单：条目带「DSH / 插件」尾注 */
 .sao-ui .sao-lv2.sao-lv2-settings{width:222px}
-.sao-ui .sao-search-input{width:100%;box-sizing:border-box;margin:0 0 6px;padding:7px 9px;font-size:12px;
-  color:var(--ink);background:rgba(6,16,27,.82);border:1px solid rgba(127,208,255,.32);border-radius:2px;
+.sao-ui .sao-search-input{width:calc(100% - 20px);margin:10px 10px 4px;padding:7px 9px;font-size:12px;
+  color:#1f2328;background:#fff;border:1px solid rgba(43,127,184,.30);border-radius:2px;
   outline:0;transition:border-color .15s,box-shadow .15s}
-.sao-ui .sao-search-input:focus{border-color:rgba(127,208,255,.65);box-shadow:0 0 0 1px rgba(127,208,255,.20)}
-.sao-ui .sao-search-input::placeholder{color:var(--ink-faint)}
-.sao-ui .sao-search-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
-  height:auto;min-height:46px;padding:6px 10px 6px 12px}
-.sao-ui .sao-search-main{max-width:100%;font-size:13px;color:var(--ink);
+.sao-ui .sao-search-input:focus{border-color:rgba(43,127,184,.70);box-shadow:0 0 0 1px rgba(43,127,184,.18)}
+.sao-ui .sao-search-input::placeholder{color:#9aa8b4}
+.sao-ui .sao-search-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:2px;height:auto;min-height:48px;padding:6px 10px 6px 13px}
+.sao-ui .sao-search-main{max-width:100%;font-size:13px;color:#1f2328;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sao-ui .sao-search-sub{max-width:100%;font-size:11px;line-height:1.4;color:var(--ink-dim);
+.sao-ui .sao-search-sub{max-width:100%;font-size:11px;line-height:1.4;color:#6b7a87;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sao-ui .sao-search-item:hover .sao-search-main{color:var(--menu-ink)}
-.sao-ui .sao-search-note{font-size:10px;line-height:1.5;color:var(--menu-ink);opacity:.85;
-  padding:0 2px 6px;letter-spacing:.01em}
+.sao-ui .sao-search-item:hover .sao-search-main{color:#fff}
+.sao-ui .sao-search-item:hover .sao-search-sub{color:#fff6e2}
+.sao-ui .sao-search-note{font-size:10px;line-height:1.5;color:#2b7fb8;padding:6px 12px 8px;letter-spacing:.01em}
 /* 有子菜单的一级圆钮：右侧小三角提示 */
 .sao-ui .sao-btn.has-sub::before{content:"";position:absolute;right:-5px;top:50%;margin-top:-3px;
   width:0;height:0;border-left:4px solid var(--menu);border-top:3px solid transparent;
   border-bottom:3px solid transparent;opacity:.7}
 
 /* ================================================================
+   v44：主菜单形态（html[data-sao-menu]）—— 四套，同一套青蓝色相
+
+     sao     罗盘环   圆钮 + 双环描边 + 青色弧光（刀剑神域）
+     bracket 断框     4 个角括号、中间断开 + 左上亮边 + 核心光（赛博 HUD）—— 默认
+     octa    八边     切 17% 角 + 内层凹板 + 顶边亮线
+     rail    数据导轨 方钮 rx8 + 左侧 2px 强调条（终端风）
+
+   按钮外盒**始终 64×64**：一级列的定位、级联菜单的 70px 步长、
+   命中区都按 64 算，所以这里只换「皮肤」这一层（.sao-skin），
+   不动按钮盒子本身 —— 换形态不会让菜单错位。
+   描边做法：外皮下 1px 亮色 + ::before 内缩 1.2px 的暗色填充，
+   这样切角/八边形的边也有一圈实线（clip-path 会吃掉 border）。
+   断框不用 clip-path：8 条 background 渐变就是 4 个角括号，
+   「断」是它自己的形状，没必要再裁一次。
+   ================================================================ */
+html[data-sao-menu] .sao-ui .sao-main .sao-skin,
+html[data-sao-menu] .sao-ui .sao-btn .sao-skin{transition:border-color .16s,background .16s,box-shadow .16s,filter .16s}
+
+/* ---- sao：罗盘环（双环 + 弧光）
+   v44：色相跟另外几套统一 —— 原来是近白描边，在青蓝的四套里显得「不是一套」 */
+html[data-sao-menu="sao"] .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="sao"] .sao-ui .sao-btn .sao-skin{
+  inset:2px;border-radius:50%;
+  border:1px solid rgba(127,208,255,.55);
+  background:
+    radial-gradient(circle at 50% 32%,rgba(127,208,255,.16),transparent 62%),
+    linear-gradient(180deg,rgba(18,38,56,.94),rgba(6,14,24,.97));
+  box-shadow:
+    inset 0 0 0 3px rgba(4,10,18,.55),
+    inset 0 0 16px rgba(127,208,255,.10),
+    0 0 12px rgba(127,208,255,.10)}
+html[data-sao-menu="sao"] .sao-ui .sao-main .sao-skin::before,
+html[data-sao-menu="sao"] .sao-ui .sao-btn .sao-skin::before{
+  content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from -90deg,
+    rgba(127,208,255,.95) 0 46deg,transparent 46deg 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 calc(50% - 2px),#000 calc(50% - 2px) 50%);
+  mask:radial-gradient(circle,transparent 0 calc(50% - 2px),#000 calc(50% - 2px) 50%);
+  opacity:0;transition:opacity .2s}
+html[data-sao-menu="sao"] .sao-ui .sao-main:hover .sao-skin,
+html[data-sao-menu="sao"] .sao-ui .sao-main.open .sao-skin,
+html[data-sao-menu="sao"] .sao-ui .sao-btn:hover .sao-skin,
+html[data-sao-menu="sao"] .sao-ui .sao-btn.active .sao-skin{
+  border-color:rgba(127,208,255,.88);
+  background:linear-gradient(160deg,rgba(62,132,186,.94),rgba(12,40,66,.97));
+  box-shadow:inset 0 0 0 3px rgba(6,20,34,.5),0 0 24px rgba(127,208,255,.42),
+    inset 0 0 24px rgba(110,200,255,.40)}
+html[data-sao-menu="sao"] .sao-ui .sao-main:hover .sao-skin::before,
+html[data-sao-menu="sao"] .sao-ui .sao-main.open .sao-skin::before,
+html[data-sao-menu="sao"] .sao-ui .sao-btn:hover .sao-skin::before,
+html[data-sao-menu="sao"] .sao-ui .sao-btn.active .sao-skin::before{opacity:1}
+
+/* ---- bracket：HUD 断框（v44，替换原「切角块」）
+   四个角括号、中间断开。闭合轮廓 = 一个静止的图标；开口才有「正在瞄准 / 锁定」的动势。
+   8 个 background 层 = 4 个角 × (横 1px + 竖 1px)，左上那一对用亮色（光从左上）；
+   最后一层是底板（background 先写的画在上面，底板必须放最后）。
+   颜色走三个自定义属性，hover 只换属性值，不用把 9 层重写一遍。 */
+html[data-sao-menu="bracket"] .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="bracket"] .sao-ui .sao-btn .sao-skin{
+  --sao-brk-hi:#c8ecff;
+  --sao-brk:rgba(127,208,255,.42);
+  --sao-brk-fill:linear-gradient(180deg,rgba(9,24,38,.55),rgba(6,15,25,.68));
+  inset:5px;border:0;border-radius:0;
+  background:
+    linear-gradient(var(--sao-brk-hi),var(--sao-brk-hi)) 0 0/12px 1px no-repeat,
+    linear-gradient(var(--sao-brk-hi),var(--sao-brk-hi)) 0 0/1px 12px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 100% 0/12px 1px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 100% 0/1px 12px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 0 100%/12px 1px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 0 100%/1px 12px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 100% 100%/12px 1px no-repeat,
+    linear-gradient(var(--sao-brk),var(--sao-brk)) 100% 100%/1px 12px no-repeat,
+    var(--sao-brk-fill);
+  box-shadow:none}
+/* 框里再垫一层很淡的核心光，让「断框」里面有东西，不是空的 */
+html[data-sao-menu="bracket"] .sao-ui .sao-main .sao-skin::before,
+html[data-sao-menu="bracket"] .sao-ui .sao-btn .sao-skin::before{
+  content:"";position:absolute;inset:8px;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,rgba(58,130,186,.24),transparent 72%);
+  opacity:.9}
+html[data-sao-menu="bracket"] .sao-ui .sao-main:hover .sao-skin,
+html[data-sao-menu="bracket"] .sao-ui .sao-main.open .sao-skin,
+html[data-sao-menu="bracket"] .sao-ui .sao-btn:hover .sao-skin,
+html[data-sao-menu="bracket"] .sao-ui .sao-btn.active .sao-skin{
+  --sao-brk-hi:#f2fbff;
+  --sao-brk:rgba(190,235,255,.85);
+  --sao-brk-fill:linear-gradient(180deg,rgba(30,74,110,.72),rgba(8,28,46,.86));
+  filter:drop-shadow(0 0 10px rgba(127,208,255,.45))}
+
+/* ---- octa：八边（v44，替换原「六角核」）
+   六边形在 64 的方盒里必然被压扁（内角 53°/116° 交替），八边形没有这个问题：
+   横竖两条轴是直的，「有上下」的感觉比六边形强。切 17% 角 + 顶边一道亮线。 */
+html[data-sao-menu="octa"] .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="octa"] .sao-ui .sao-btn .sao-skin{
+  inset:4px;border:0;border-radius:0;
+  background:rgba(127,208,255,.48);
+  clip-path:polygon(17% 0,83% 0,100% 17%,100% 83%,83% 100%,17% 100%,0 83%,0 17%);
+  box-shadow:none}
+html[data-sao-menu="octa"] .sao-ui .sao-main .sao-skin::before,
+html[data-sao-menu="octa"] .sao-ui .sao-btn .sao-skin::before{
+  content:"";position:absolute;inset:1.2px;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 36%,rgba(150,225,255,.16),transparent 68%),
+    linear-gradient(170deg,rgba(19,44,68,.96),rgba(6,14,24,.99));
+  clip-path:polygon(17% 0,83% 0,100% 17%,100% 83%,83% 100%,17% 100%,0 83%,0 17%);
+  box-shadow:inset 0 0 22px rgba(70,170,230,.12)}
+/* 顶边那道亮线：正好落在八边形唯一水平的那条边上（光从上方来） */
+html[data-sao-menu="octa"] .sao-ui .sao-main .sao-skin::after,
+html[data-sao-menu="octa"] .sao-ui .sao-btn .sao-skin::after{
+  content:"";position:absolute;left:17%;right:17%;top:0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(210,242,255,.8) 22% 78%,transparent);
+  opacity:.9}
+html[data-sao-menu="octa"] .sao-ui .sao-main:hover .sao-skin,
+html[data-sao-menu="octa"] .sao-ui .sao-main.open .sao-skin,
+html[data-sao-menu="octa"] .sao-ui .sao-btn:hover .sao-skin,
+html[data-sao-menu="octa"] .sao-ui .sao-btn.active .sao-skin{
+  background:rgba(175,230,255,.98);
+  filter:drop-shadow(0 0 10px rgba(127,208,255,.6))}
+html[data-sao-menu="octa"] .sao-ui .sao-main:hover .sao-skin::before,
+html[data-sao-menu="octa"] .sao-ui .sao-main.open .sao-skin::before,
+html[data-sao-menu="octa"] .sao-ui .sao-btn:hover .sao-skin::before,
+html[data-sao-menu="octa"] .sao-ui .sao-btn.active .sao-skin::before{
+  background:linear-gradient(170deg,rgba(58,130,182,.96),rgba(10,36,58,.98));
+  box-shadow:inset 0 0 24px rgba(120,205,255,.42)}
+html[data-sao-menu="octa"] .sao-ui .sao-main:hover .sao-skin::after,
+html[data-sao-menu="octa"] .sao-ui .sao-main.open .sao-skin::after,
+html[data-sao-menu="octa"] .sao-ui .sao-btn:hover .sao-skin::after,
+html[data-sao-menu="octa"] .sao-ui .sao-btn.active .sao-skin::after{
+  background:linear-gradient(90deg,transparent,#f2fbff 18% 82%,transparent);opacity:1}
+
+/* ---- rail：数据导轨（终端风） ---- */
+html[data-sao-menu="rail"] .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="rail"] .sao-ui .sao-btn .sao-skin{
+  inset:2px;border-radius:8px;
+  border:1px solid rgba(127,208,255,.45);
+  background:linear-gradient(180deg,rgba(16,32,50,.94),rgba(6,14,24,.97));
+  box-shadow:inset 0 0 0 1px rgba(3,8,14,.55),0 0 12px rgba(127,208,255,.08)}
+html[data-sao-menu="rail"] .sao-ui .sao-main .sao-skin::before,
+html[data-sao-menu="rail"] .sao-ui .sao-btn .sao-skin::before{
+  content:"";position:absolute;left:4px;top:13px;bottom:13px;width:2px;pointer-events:none;
+  background:rgba(127,208,255,.55);
+  box-shadow:0 0 8px rgba(127,208,255,.5)}
+html[data-sao-menu="rail"] .sao-ui .sao-main:hover .sao-skin,
+html[data-sao-menu="rail"] .sao-ui .sao-main.open .sao-skin,
+html[data-sao-menu="rail"] .sao-ui .sao-btn:hover .sao-skin,
+html[data-sao-menu="rail"] .sao-ui .sao-btn.active .sao-skin{
+  border-color:rgba(127,208,255,.92);
+  background:linear-gradient(180deg,rgba(34,80,124,.96),rgba(8,26,44,.98));
+  box-shadow:inset 0 0 0 1px rgba(8,26,44,.9),0 0 20px rgba(127,208,255,.35)}
+html[data-sao-menu="rail"] .sao-ui .sao-main:hover .sao-skin::before,
+html[data-sao-menu="rail"] .sao-ui .sao-main.open .sao-skin::before,
+html[data-sao-menu="rail"] .sao-ui .sao-btn:hover .sao-skin::before,
+html[data-sao-menu="rail"] .sao-ui .sao-btn.active .sao-skin::before{
+  background:#dff4ff;box-shadow:0 0 10px rgba(223,244,255,.9)}
+
+/* 非圆形态：有子菜单的三角提示挪进按钮内侧，否则会被切角裁掉 */
+html[data-sao-menu="bracket"] .sao-ui .sao-btn.has-sub::before,
+html[data-sao-menu="octa"] .sao-ui .sao-btn.has-sub::before,
+html[data-sao-menu="rail"] .sao-ui .sao-btn.has-sub::before{right:4px;opacity:.9}
+/* 非圆形态：主钮开启时不再旋转 90°（方/八边形图形转起来会歪） */
+html[data-sao-menu="bracket"] .sao-ui .sao-main.open .sao-glyph,
+html[data-sao-menu="octa"] .sao-ui .sao-main.open .sao-glyph,
+html[data-sao-menu="rail"] .sao-ui .sao-main.open .sao-glyph{transform:scale(1.06)}
+/* 非圆形态：图标略小一点，框里留出呼吸位 */
+html[data-sao-menu="bracket"] .sao-ui .sao-glyph,
+html[data-sao-menu="bracket"] .sao-ui .sao-ico,
+html[data-sao-menu="octa"] .sao-ui .sao-glyph,
+html[data-sao-menu="octa"] .sao-ui .sao-ico{width:25px;height:25px}
+html[data-sao-menu="bracket"] .sao-ui .sao-glyph svg,
+html[data-sao-menu="bracket"] .sao-ui .sao-ico svg,
+html[data-sao-menu="octa"] .sao-ui .sao-glyph svg,
+html[data-sao-menu="octa"] .sao-ui .sao-ico svg{width:22px;height:22px}
+/* 亮色主题：四套形态的内描边都要压深 */
+html[data-sao-menu] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  border-color:rgba(60,70,80,.42)}
+html[data-sao-menu="bracket"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="bracket"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  --sao-brk:rgba(43,127,184,.62);
+  --sao-brk-hi:#1d5d88;
+  --sao-brk-fill:linear-gradient(180deg,rgba(252,254,255,.97),rgba(226,236,245,.98))}
+html[data-sao-menu="octa"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="octa"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  background:rgba(43,127,184,.50)}
+html[data-sao-menu="octa"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin::before,
+html[data-sao-menu="octa"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin::before{
+  background:linear-gradient(170deg,rgba(252,254,255,.97),rgba(224,234,243,.98));
+  box-shadow:inset 0 0 18px rgba(255,255,255,.4)}
+html[data-sao-menu="rail"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="rail"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  background:linear-gradient(180deg,rgba(252,254,255,.97),rgba(226,236,245,.98));
+  border-color:rgba(43,127,184,.45)}
+html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.92),transparent 62%),
+    linear-gradient(180deg,rgba(253,253,252,.96),rgba(226,229,233,.96))}
+
+/* ================================================================
    血条：两种形态（贴图 / 纯 CSS），由 data-hp 切换
+   v41 版式：
+   - 两条底板同宽（358），左右列对齐：标签 37 / 槽 78..336 / 数值列 205..297 / 右列 305..
+   - 第一行 = 剩余上下文 + 已用/窗口 + 轮次
+   - 第二行 = 缓存命中率 + 账户余额（余额跟 LV 同一列，命中率跟 token 数同一列）
+   - 原来第二条是 218 宽的 hp-extra 底板，放不下余额、数值也只能挤在左边
    ================================================================ */
 .sao-ui .sao-hp{position:absolute;left:26px;bottom:22px;filter:drop-shadow(0 6px 18px var(--shadow))}
 .sao-ui .sao-hp-main{position:relative;width:358px;height:62px}
-.sao-ui .sao-hp-extra{position:relative;width:218px;height:42px;margin-top:-8px}
+.sao-ui .sao-hp-extra{position:relative;width:358px;height:62px;margin-top:-8px}
 .sao-ui .sao-hp-label{position:absolute;font-family:var(--latin);letter-spacing:.10em;color:var(--ink)}
 
 /* --- 形态一：贴图（mask 上色，与原版 ColorOverlay 等价） --- */
-.sao-ui[data-hp="mask"] .sao-hp-main::before{content:"";position:absolute;inset:0;pointer-events:none;
+.sao-ui[data-hp="mask"] .sao-hp-main::before,
+.sao-ui[data-hp="mask"] .sao-hp-extra::before{content:"";position:absolute;inset:0;pointer-events:none;
   -webkit-mask:var(--sao-mask-hp-main,none) center/100% 100% no-repeat;
   mask:var(--sao-mask-hp-main,none) center/100% 100% no-repeat;
   background:linear-gradient(120deg,rgba(26,56,88,.95),rgba(5,13,23,.97));
   box-shadow:inset 0 0 0 1px rgba(127,208,255,.24)}
-.sao-ui[data-hp="mask"] .sao-hp-extra::before{content:"";position:absolute;inset:0;pointer-events:none;
-  -webkit-mask:var(--sao-mask-mp-main,none) center/100% 100% no-repeat;
-  mask:var(--sao-mask-mp-main,none) center/100% 100% no-repeat;
+.sao-ui[data-hp="mask"] .sao-hp-extra::before{
   background:linear-gradient(120deg,rgba(26,56,88,.92),rgba(5,13,23,.95));
   box-shadow:inset 0 0 0 1px rgba(127,208,255,.20)}
 .sao-ui[data-theme="light"][data-hp="mask"] .sao-hp-main::before{
@@ -3193,18 +4581,17 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
   mask:var(--sao-mask-hp-track,none) center/100% 100% no-repeat}
 .sao-ui[data-hp="mask"] .sao-hp-track img{width:258px;height:24px;
   transition:transform .5s var(--ease-out-quart)}
-.sao-ui[data-hp="mask"] .sao-hp-name{left:37px;top:16px;width:46px;color:var(--accent);
+.sao-ui[data-hp="mask"] .sao-hp-name{left:37px;top:16px;color:var(--accent);
   font-size:12px;letter-spacing:.02em;white-space:nowrap}
 .sao-ui[data-hp="mask"] .sao-hp-val{left:205px;top:37px;width:92px;text-align:right;font-size:13px}
 .sao-ui[data-hp="mask"] .sao-hp-lv{left:305px;top:37px;font-size:13px;color:var(--ink-dim)}
-.sao-ui[data-hp="mask"] .sao-hp-extra .sao-hp-track{left:82px;top:12px;width:125px;height:17px;
-  -webkit-mask:none;mask:none}
-.sao-ui[data-hp="mask"] .sao-hp-extra .sao-hp-track img{width:125px;height:17px}
-.sao-ui[data-hp="mask"] .sao-hp-extra .sao-hp-label{font-size:11px;top:8px;left:37px;width:46px;
+/* 第二行：缓存命中率的标签贴在槽左边，命中率 / 余额落在跟上面同一组列上 */
+.sao-ui[data-hp="mask"] .sao-hp-extra .sao-hp-label{font-size:11px;top:16px;left:37px;
   color:var(--accent);letter-spacing:.02em;white-space:nowrap}
-/* 缓存命中率的数值：贴在标签下方（不要压在副槽进度条上） */
-.sao-ui[data-hp="mask"] .sao-hp-extra .sao-mp-val{left:37px;top:22px;width:46px;text-align:left;
-  font-size:11px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
+.sao-ui[data-hp="mask"] .sao-hp-extra .sao-mp-val{top:37px;left:205px;width:92px;text-align:right;
+  font-size:12px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
+.sao-ui[data-hp="mask"] .sao-hp-extra .sao-bal{top:37px;left:305px;font-size:11px;
+  color:var(--accent);letter-spacing:.02em;white-space:nowrap}
 
 /* --- 形态二：纯 CSS（切角底板 + 斜头填充），素材缺失时启用 --- */
 .sao-ui[data-hp="css"] .sao-hp-main::before,.sao-ui[data-hp="css"] .sao-hp-extra::before{
@@ -3216,9 +4603,8 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
 .sao-ui[data-theme="light"][data-hp="css"] .sao-hp-extra::before{
   background:linear-gradient(120deg,rgba(252,254,255,.96),rgba(226,236,245,.97));
   box-shadow:inset 0 0 0 1px rgba(43,127,184,.28)}
-.sao-ui[data-hp="css"] .sao-hp-track{position:absolute;left:14px;top:30px;width:330px;height:16px;
+.sao-ui[data-hp="css"] .sao-hp-track{position:absolute;left:78px;top:14px;width:258px;height:18px;
   overflow:hidden}
-.sao-ui[data-hp="css"] .sao-hp-extra .sao-hp-track{left:14px;top:22px;width:190px;height:12px}
 .sao-ui[data-hp="css"] .sao-hp-fill{position:absolute;left:0;top:0;height:100%;
   width:calc(var(--fill,.58) * 100%);
   clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);
@@ -3226,53 +4612,105 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
   transition:width .5s var(--ease-out-quart),background .3s}
 .sao-ui[data-hp="css"] .sao-hp-fill[data-tone="warn"]{background:linear-gradient(180deg,#ffe89a,#e0a92a)}
 .sao-ui[data-hp="css"] .sao-hp-fill[data-tone="danger"]{background:linear-gradient(180deg,#ff9c8a,#d43a2a)}
-.sao-ui[data-hp="css"] .sao-hp-name{left:14px;top:9px;font-size:12px;letter-spacing:.14em;color:var(--accent)}
-.sao-ui[data-hp="css"] .sao-hp-val{left:150px;top:10px;font-size:11px;color:var(--ink)}
-.sao-ui[data-hp="css"] .sao-hp-lv{right:14px;top:10px;font-size:11px;color:var(--ink-dim)}
-.sao-ui[data-hp="css"] .sao-hp-extra .sao-hp-label{left:14px;top:5px;font-size:11px;
-  letter-spacing:.06em;color:var(--accent);white-space:nowrap}
-.sao-ui[data-hp="css"] .sao-hp-extra .sao-mp-val{left:auto;right:14px;top:5px;width:auto;
-  font-size:11px;color:var(--ink);letter-spacing:.02em}
-/* 分段样式（设置里可切）：两种形态都生效 */
-.sao-ui[data-segbar="1"] .sao-hp-track::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(90deg,transparent 0 20px,rgba(4,10,18,.55) 20px 22px)}
+.sao-ui[data-hp="css"] .sao-hp-name{left:37px;top:16px;font-size:12px;letter-spacing:.02em;color:var(--accent)}
+.sao-ui[data-hp="css"] .sao-hp-val{left:205px;top:37px;width:92px;text-align:right;font-size:13px;color:var(--ink)}
+.sao-ui[data-hp="css"] .sao-hp-lv{left:305px;top:37px;font-size:13px;color:var(--ink-dim)}
+.sao-ui[data-hp="css"] .sao-hp-extra .sao-hp-label{left:37px;top:16px;font-size:11px;
+  letter-spacing:.02em;color:var(--accent);white-space:nowrap}
+.sao-ui[data-hp="css"] .sao-hp-extra .sao-mp-val{left:205px;top:37px;width:92px;text-align:right;
+  font-size:12px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
+.sao-ui[data-hp="css"] .sao-hp-extra .sao-bal{left:305px;top:37px;font-size:11px;
+  color:var(--accent);letter-spacing:.02em;white-space:nowrap}
 
 /* ================================================================
-   时钟：两种形态（v31 改成 SAO HUD 风格）
-   - 底板仍用 clock-bg.png 的 mask（素材缺失时退回 CSS 切角板）
-   - 表盘外圈加一圈刻度（conic-gradient + 环形 mask）
-   - 时间/日期用 SAO UI 字体；上方一行 SYSTEM TIME 微标
-   - 左侧一条青蓝导轨 + 表盘与文字之间的竖线 + 极慢的扫描高光
+   时钟（v40）
+   - 底板改成一整块 CSS 面板，不再拿 clock-bg.png 当 mask：
+     那张素材是 304x80 的「46px 小方板 + 3px 全透明断缝 + 向右渐隐的长条」，
+     直接铺满当 mask 时，小方板的左边缘正好落在表盘圆心（x=29 ≈ 12→6 竖轴），
+     右边缘和断缝又在 x=74/77 处留一条硬边 —— 看上去就是「底板被截断在竖轴上」。
+   - 现在底板连续：渐变面板 + 右下切角 + 右端柔和渐隐；表盘圆环/刻度/指针全用 CSS，
+     圆心仍是实测的 (30, 40)、半径 28（见 docs/DOM-NOTES.md 9.4）。
+   - 不再有穿过表盘 8~10 点位置的装饰竖线（旧 .sao-clock-rail）。
+   - SYSTEM TIME / 日期 / 右侧 LINK:ON·NODE.07 整体放大一档（原来 8px 太小）。
    ================================================================ */
-.sao-ui .sao-clock{position:absolute;left:26px;top:22px;width:304px;height:80px;
+/* v41：底板整体往左多留 12px（左边界不再贴着表盘 9 点位置），左下角切角 + 斜边高光 */
+.sao-ui .sao-clock{position:absolute;left:14px;top:22px;width:316px;height:80px;
   filter:drop-shadow(0 6px 18px var(--shadow))}
-.sao-ui .sao-clock-skin, .sao-ui .sao-clock .sao-clock-skin{position:absolute;inset:0}
-.sao-ui[data-clk="mask"] .sao-clock-skin{
-  -webkit-mask:var(--sao-mask-clock,none) center/100% 100% no-repeat;
-  mask:var(--sao-mask-clock,none) center/100% 100% no-repeat;
-  background:linear-gradient(120deg,rgba(26,54,84,.93),rgba(5,13,23,.96));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.26),inset 0 0 22px rgba(70,170,230,.18)}
-.sao-ui[data-theme="light"][data-clk="mask"] .sao-clock-skin{
-  background:linear-gradient(120deg,rgba(250,252,254,.94),rgba(224,234,243,.96))}
-.sao-ui[data-clk="css"] .sao-clock-skin{
-  background:linear-gradient(120deg,rgba(16,38,62,.90),rgba(5,12,22,.94));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.26);
-  clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
-.sao-ui[data-theme="light"][data-clk="css"] .sao-clock-skin{
-  background:linear-gradient(120deg,rgba(252,254,255,.95),rgba(226,236,245,.96));
-  box-shadow:inset 0 0 0 1px rgba(43,127,184,.28)}
-/* 左导轨 + 表盘刻度 + 中缝竖线 + 扫描高光（都只是装饰层） */
-.sao-ui .sao-clock-rail{position:absolute;left:9px;top:14px;bottom:14px;width:2px;
-  background:linear-gradient(180deg,rgba(127,208,255,.05),var(--accent),rgba(127,208,255,.05));
-  box-shadow:0 0 8px rgba(127,208,255,.55);opacity:.85}
-.sao-ui .sao-clock-ticks{position:absolute;left:0;top:10px;width:60px;height:60px;pointer-events:none;
+.sao-ui .sao-clock-skin{position:absolute;inset:0;
+  -webkit-mask:linear-gradient(90deg,#000 0 46%,rgba(0,0,0,.86) 62%,rgba(0,0,0,.44) 80%,
+    rgba(0,0,0,.12) 92%,transparent 100%);
+  mask:linear-gradient(90deg,#000 0 46%,rgba(0,0,0,.86) 62%,rgba(0,0,0,.44) 80%,
+    rgba(0,0,0,.12) 92%,transparent 100%);
+  background:
+    radial-gradient(circle at 42px 40px,
+      rgba(112,194,248,.22) 0 25px,
+      rgba(70,150,212,.12) 30px,
+      rgba(30,82,132,.05) 37px,
+      transparent 46px),
+    linear-gradient(100deg,
+      rgba(24,54,88,.82) 0%,
+      rgba(16,40,66,.74) 34%,
+      rgba(11,28,48,.58) 62%,
+      rgba(9,22,38,.30) 84%,
+      rgba(8,18,32,.06) 100%);
+  box-shadow:inset 0 0 0 1px rgba(127,208,255,.18),inset 0 0 24px rgba(70,170,230,.10);
+  /* 左下角切角（10px）+ 右下角切角，和血条 / 窗口底板同一套语言 */
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px))}
+.sao-ui[data-theme="light"] .sao-clock-skin{
+  background:
+    radial-gradient(circle at 42px 40px,
+      rgba(43,127,184,.16) 0 25px,
+      rgba(43,127,184,.08) 30px,
+      rgba(43,127,184,.03) 37px,
+      transparent 46px),
+    linear-gradient(100deg,
+      rgba(250,252,254,.94) 0%,
+      rgba(236,243,249,.90) 34%,
+      rgba(226,236,245,.72) 62%,
+      rgba(224,234,243,.36) 84%,
+      rgba(224,234,243,.06) 100%);
+  box-shadow:inset 0 0 0 1px rgba(43,127,184,.26),inset 0 0 24px rgba(43,127,184,.08)}
+/* 左下切角上的斜边高光：一条 45° 的短亮线正好压在切边上（切成 2px 粗，外面那一半被
+   skin 的 clip-path 剪掉，留在板子里的正好 1px，看起来像切边的倒角高光） */
+.sao-ui .sao-clock-skin::before{content:"";position:absolute;left:0;bottom:10px;
+  width:18px;height:2px;transform-origin:left center;transform:rotate(45deg);
+  pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,rgba(127,208,255,.75) 18% 82%,transparent)}
+.sao-ui[data-theme="light"] .sao-clock-skin::before{
+  background:linear-gradient(90deg,transparent,rgba(43,127,184,.65) 18% 82%,transparent)}
+/* 表盘外圈：实心圆面 + 亮边（v42：恢复成一眼能看出「圆形」的玻璃盘） */
+.sao-ui .sao-clock::before{content:"";position:absolute;left:13px;top:11px;width:58px;height:58px;
+  border-radius:50%;
+  border:1px solid rgba(140,215,255,.58);
+  background:
+    radial-gradient(circle at 50% 38%,rgba(170,232,255,.20) 0%,transparent 54%),
+    radial-gradient(circle at 50% 50%,
+      rgba(34,96,150,.60) 0 56%,
+      rgba(20,58,94,.52) 72%,
+      rgba(10,28,48,.40) 86%,
+      rgba(8,20,34,.16) 95%);
+  box-shadow:0 0 22px rgba(70,170,230,.30),inset 0 0 24px rgba(70,170,230,.24);
+  z-index:1;pointer-events:none}
+.sao-ui[data-theme="light"] .sao-clock::before{
+  border-color:rgba(43,127,184,.55);
+  background:
+    radial-gradient(circle at 50% 38%,rgba(255,255,255,.85) 0%,transparent 54%),
+    radial-gradient(circle at 50% 50%,
+      rgba(214,234,247,.85) 0 56%,
+      rgba(198,222,240,.72) 72%,
+      rgba(226,238,248,.42) 86%,
+      rgba(240,246,252,.18) 95%);
+  box-shadow:0 0 18px rgba(43,127,184,.18),inset 0 0 16px rgba(43,127,184,.14)}
+/* 表盘刻度（conic-gradient + 环形 mask，圆心同 (30,40)） */
+.sao-ui .sao-clock-ticks{position:absolute;left:12px;top:10px;width:60px;height:60px;pointer-events:none;
   background:repeating-conic-gradient(from -1deg,
     rgba(127,208,255,.92) 0deg 1.4deg, transparent 1.4deg 30deg);
   -webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 21px,#000 21px 27px,transparent 27px);
   mask:radial-gradient(circle at 50% 50%,transparent 0 21px,#000 21px 27px,transparent 27px);
   filter:drop-shadow(0 0 4px rgba(127,208,255,.55));opacity:.8}
-.sao-ui .sao-clock-div{position:absolute;left:96px;top:15px;bottom:15px;width:1px;
-  background:linear-gradient(180deg,transparent,rgba(127,208,255,.42) 22%,rgba(127,208,255,.42) 78%,transparent)}
+/* 表盘与文字之间的分隔线 */
+.sao-ui .sao-clock-div{position:absolute;left:108px;top:15px;bottom:15px;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(127,208,255,.46) 22%,rgba(127,208,255,.46) 78%,transparent)}
 .sao-ui .sao-clock-scan{position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:2px;
   background:linear-gradient(105deg,transparent 38%,rgba(127,208,255,.10) 47%,rgba(190,240,255,.18) 50%,transparent 60%);
   animation:saoClockScan 9s linear infinite}
@@ -3280,51 +4718,42 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
   0%,72%{opacity:0;transform:translateX(-26%)}
   80%{opacity:1}
   100%{opacity:0;transform:translateX(26%)}}
-.sao-ui .sao-clock-ct{position:absolute;left:112px;top:50%;transform:translateY(-50%);
+.sao-ui .sao-clock-ct{position:absolute;left:124px;top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;gap:2px}
-.sao-ui .sao-clock-cap{font-family:var(--latin);font-size:8px;line-height:1;letter-spacing:.30em;
-  color:var(--accent);opacity:.72;text-transform:uppercase}
+.sao-ui .sao-clock-cap{font-family:var(--latin);font-size:9.5px;line-height:1;letter-spacing:.26em;
+  color:var(--accent);opacity:.82;text-transform:uppercase}
 .sao-ui .sao-clock-t{font-family:var(--latin);font-size:31px;font-weight:400;letter-spacing:.10em;
   color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums;
   text-shadow:0 0 14px rgba(127,208,255,.38),0 1px 2px rgba(0,0,0,.55)}
-.sao-ui .sao-clock-d{font-family:var(--latin);font-size:9.5px;letter-spacing:.22em;color:var(--ink-dim);line-height:1.1}
-.sao-ui .sao-clock-d em{font-style:normal;color:var(--accent);opacity:.86;margin-left:6px;font-size:8.5px;
-  letter-spacing:.18em}
+.sao-ui .sao-clock-d{font-family:var(--latin);font-size:10.5px;letter-spacing:.18em;
+  color:var(--ink-dim);line-height:1.1}
+.sao-ui .sao-clock-d em{font-style:normal;color:var(--accent);opacity:.9;margin-left:6px;font-size:9.5px;
+  letter-spacing:.16em}
 /* 右侧节点标记：把底板右半边的空档补成 SAO 终端的「在线状态」框 */
-.sao-ui .sao-clock-code{position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  font-family:var(--latin);font-size:8px;line-height:1.7;letter-spacing:.18em;
-  color:var(--accent);opacity:.55;text-align:right;white-space:nowrap;pointer-events:none}
-.sao-ui .sao-clock-code b{font-weight:400;color:var(--ink-dim);opacity:.9}
+.sao-ui .sao-clock-code{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-family:var(--latin);font-size:11px;line-height:1.55;letter-spacing:.12em;
+  color:var(--accent);opacity:.88;text-align:right;white-space:nowrap;pointer-events:none}
+.sao-ui .sao-clock-code b{font-weight:400;font-size:10px;letter-spacing:.14em;
+  color:var(--ink-dim);opacity:.95}
 .sao-ui .sao-hand{position:absolute;transform-origin:50% 100%;background:var(--accent);border-radius:1px;
   box-shadow:0 0 6px var(--accent);opacity:.9}
 /* 表盘圆心：clock-bg.png 的圆面中心在 (30,40)（实测亮环 x 2..57 / y 12..67）。
    原型注释写的 (55,38) 偏右 25px —— 按实测值放，指针才不会跑到圆外。 */
-.sao-ui .sao-hand.h{width:2px;height:16px;margin-left:-1px;left:30px;bottom:40px}
-.sao-ui .sao-hand.m{width:1.5px;height:22px;margin-left:-.75px;left:30px;bottom:40px;opacity:.75}
-.sao-ui .sao-pivot{position:absolute;left:28px;top:38px;width:4px;height:4px;border-radius:50%;
+.sao-ui .sao-hand.h{width:2px;height:16px;margin-left:-1px;left:42px;bottom:40px}
+.sao-ui .sao-hand.m{width:1.5px;height:22px;margin-left:-.75px;left:42px;bottom:40px;opacity:.75}
+.sao-ui .sao-pivot{position:absolute;left:40px;top:38px;width:4px;height:4px;border-radius:50%;
   background:var(--accent);box-shadow:0 0 8px var(--accent)}
-/* 纯 CSS 形态（素材缺失时）：自己画的圆环在 (40,40)，指针与刻度都跟着它 */
-.sao-ui[data-clk="css"] .sao-clock::before{content:"";position:absolute;left:14px;top:14px;width:52px;height:52px;
-  border-radius:50%;border:1px solid rgba(127,208,255,.42);
-  box-shadow:inset 0 0 14px rgba(127,208,255,.15);z-index:1}
-.sao-ui[data-theme="light"][data-clk="css"] .sao-clock::before{
-  border-color:rgba(43,127,184,.45);box-shadow:inset 0 0 14px rgba(43,127,184,.10)}
-.sao-ui[data-clk="css"] .sao-hand.h{left:40px;bottom:40px}
-.sao-ui[data-clk="css"] .sao-hand.m{left:40px;bottom:40px}
-.sao-ui[data-clk="css"] .sao-pivot{left:38px;top:38px}
-.sao-ui[data-clk="css"] .sao-clock-ticks{left:10px}
-/* 亮色主题：刻度/导轨/竖线加深，扫描更淡 */
-.sao-ui[data-theme="light"] .sao-clock-rail{
-  background:linear-gradient(180deg,rgba(43,127,184,.05),#2b7fb8,rgba(43,127,184,.05));
-  box-shadow:0 0 6px rgba(43,127,184,.45)}
+/* 亮色主题：刻度/竖线加深，扫描更淡 */
 .sao-ui[data-theme="light"] .sao-clock-ticks{
   background:repeating-conic-gradient(from -1deg,
     rgba(43,127,184,.85) 0deg 1.4deg, transparent 1.4deg 30deg);
   filter:none}
 .sao-ui[data-theme="light"] .sao-clock-div{
-  background:linear-gradient(180deg,transparent,rgba(43,127,184,.38) 22%,rgba(43,127,184,.38) 78%,transparent)}
+  background:linear-gradient(180deg,transparent,rgba(43,127,184,.42) 22%,rgba(43,127,184,.42) 78%,transparent)}
 .sao-ui[data-theme="light"] .sao-clock-t{text-shadow:0 1px 1px rgba(255,255,255,.7)}
 .sao-ui[data-theme="light"] .sao-clock-scan{opacity:0 !important;animation:none}
+
+
 
 
 /* ================================================================
@@ -3472,11 +4901,34 @@ body:not([data-ds-dark-theme]) [data-composer-card] > :last-child > :last-child 
   border-radius:2px;background:rgba(6,14,24,.82);border:1px solid rgba(127,208,255,.35);
   color:#bfe4ff;letter-spacing:.02em}
 .sao-we-badge.video{color:#8ee6a8;border-color:rgba(142,230,168,.45)}
+.sao-we-badge.scene{color:#c9a6ff;border-color:rgba(201,166,255,.5)}
 .sao-we-dims{position:absolute;right:4px;bottom:4px;font-size:10px;line-height:1.5;padding:0 4px;
   border-radius:2px;background:rgba(6,14,24,.82);border:1px solid rgba(127,208,255,.28);color:#bfe4ff}
 .sao-we-dims.low{color:#ffd479;border-color:rgba(255,212,121,.48)}
 .sao-we-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   padding:5px 6px 6px;font-size:11px;line-height:1.35}
+
+/* ---- v48：壁纸画面效果（滑块 + 折叠块） ---- */
+.sao-fx{margin:8px 0 2px;padding:2px 10px 8px;border:1px solid rgba(127,208,255,.22);
+  border-radius:2px;background:rgba(127,208,255,.035)}
+.sao-fx>summary{cursor:pointer;padding:9px 2px;font-size:12.5px;color:#9fd8ff;list-style:none}
+.sao-fx>summary::-webkit-details-marker{display:none}
+.sao-fx>summary::before{content:'▸';display:inline-block;width:14px;color:#7fd0ff;
+  transition:transform .15s}
+.sao-fx[open]>summary::before{transform:rotate(90deg)}
+.sao-fx .sao-set-row{padding:8px 0}
+.sao-fx .sao-set-label{width:96px;font-size:12px}
+.sao-range{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.sao-range input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:80px;height:3px;
+  border-radius:2px;background:linear-gradient(90deg,rgba(127,208,255,.7),rgba(127,208,255,.18));
+  outline:none;cursor:pointer}
+.sao-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:#7fd0ff;border:1px solid #cdeeff;
+  box-shadow:0 0 8px rgba(127,208,255,.65)}
+.sao-range input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.sao-range-val{flex:0 0 48px;text-align:right;font-size:11.5px;color:#9fd8ff;
+  font-variant-numeric:tabular-nums}
+.sao-fx-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
 
 @media (prefers-reduced-motion:reduce){
   .sao-lv1.on .sao-btn{animation:none;opacity:1;transform:none}
@@ -3698,18 +5150,26 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       const registryPanels = useSlotPanels()
       const [open, setOpen] = React.useState(false)
       const [hover, setHover] = React.useState(-1)
+      /* v47：工作区级联里选中的那一行（-1 = 没选、-2 = 已归档会话） */
       const [sub, setSub] = React.useState(-1)
       const [search, setSearch] = React.useState({ q: '', loading: false, items: [], error: '', notice: '' })
       const searchAbortRef = React.useRef(null)
       const layerRef = React.useRef(null)
       const now = useClock()
       const pressure = usePressure()
+      const balance = useAccountBalance()
       const [frameRect, setFrameRect] = React.useState(() => winGeom.chat)
       const [rightOpen, setRightOpen] = React.useState(false)
       const [rightFullscreen, setRightFullscreen] = React.useState(false)
       const [setWin, setSetWin] = React.useState(false)
       const [nativeSetOpen, setNativeSetOpen] = React.useState(false)
       const [captionReady, setCaptionReady] = React.useState(() => Boolean(captionMenuHost()))
+      const [aboutOpen, setAboutOpen] = React.useState(false)
+      const [aboutEnv, setAboutEnv] = React.useState('')
+      /* v46：工作区浮动窗口（原二级级联菜单）。wsSel = 选中的工作区下标，
+         ARCHIVED_ROW 表示左栏的「已归档会话」；-1 = 跟随当前会话所在的工作区。 */
+      const [wsWin, setWsWin] = React.useState(false)
+      const [wsSel, setWsSel] = React.useState(-1)
       const winMin = useWinState()
 
 
@@ -3782,6 +5242,31 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           document.removeEventListener('pointerdown', onDown, true)
         }
       }, [open])
+
+      /* v45：关于卡的运行环境 —— 桌面版由 preload 的 deviceInfo() 给（win32 · 10.0.x · x64），
+         网页版退回 navigator。打开时读一次就行，不挂常驻轮询。 */
+      React.useEffect(() => {
+        if (!aboutOpen) return undefined
+        let alive = true
+        const api = typeof window === 'undefined' ? null : window.dshDesktop
+        const read = api && typeof api.deviceInfo === 'function'
+          ? Promise.resolve().then(() => api.deviceInfo())
+          : Promise.resolve('')
+        read
+          .then((text) => {
+            if (!alive) return
+            setAboutEnv(formatDeviceInfo(typeof text === 'string' ? text : ''))
+          })
+          .catch(() => { if (alive) setAboutEnv(platformSummary()) })
+        return () => { alive = false }
+      }, [aboutOpen])
+
+      React.useEffect(() => {
+        if (!aboutOpen) return undefined
+        const onKey = (e) => { if (e.key === 'Escape') setAboutOpen(false) }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [aboutOpen])
 
       const hpMode = maskReady() ? 'mask' : 'css'
 
@@ -4059,7 +5544,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
 
       /** 一级「设置」的二级菜单（原生三样 + 本插件设置），和 demo 的「设置与账号」一致。 */
       const SETTINGS_ROWS = [
-        { key: 'native', icon: 'symbol/setting.png', hint: 'DSH', label: '设置', labelGame: '选项',
+        { key: 'native', icon: 'symbol/sliders.png', hint: 'DSH', label: '设置', labelGame: '选项',
           run: () => openNativeAccountItem('settings') },
         { key: 'contact', icon: 'item/help.png', hint: 'DSH', label: '意见反馈', labelGame: '求援',
           run: () => openNativeAccountItem('contact') },
@@ -4069,19 +5554,65 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           run: () => openSettingsWin() },
       ]
 
+      /**
+       * v45：「应用」面板。
+       * 原生那份菜单是 about / 检查更新 / 命令行工具 / 开发者工具 / 退出。
+       * 前两项渲染进程能自己办（自绘关于卡 / dshDesktop.updates.open）；
+       * 后三项（以及 macOS 的隐藏/显示）只有主进程能调，收口成最后一行「系统菜单（原生）」，
+       * 点它才把原生弹窗按这一行的位置弹出来 —— 面板本身保持 SAO 样式。
+       */
+      const CAPTION_APP_ROWS = [
+        { key: 'about', icon: 'symbol/info.png', hint: 'DSH', label: '关于',
+          run: () => setAboutOpen(true) },
+        { key: 'update', icon: 'app/update.png', hint: 'DSH', label: '检查更新',
+          run: () => { openUpdates() } },
+        { key: 'native', icon: 'app/terminal.png', hint: '原生', label: '系统菜单',
+          run: (rect) => { openCaptionMenu('application', rect) } },
+      ]
+
       const columnHeight = entries.length * 64 + Math.max(0, entries.length - 1) * 6
       const hoverEntry = hover >= 0 && hover < entries.length ? entries[hover] : null
+      /* v47：工作区恢复成 v45 的悬浮级联（二级工作区列表 + 三级会话）；
+         长按二级面板才「激活」成浮动窗口（见 wsWin 渲染块与长按计时器）。 */
       const showWorkspaces = open && hoverEntry !== null && hoverEntry.kind === 'workspaces'
       const showSettingsMenu = open && hoverEntry !== null && hoverEntry.kind === 'settings'
       const searchVisible = open && hoverEntry !== null && hoverEntry.kind === 'search'
-      /** 二级里「已归档会话」那一行的哨兵下标（真实工作区从 0 开始）。 */
+      /* v45：应用 / 编辑 —— 原生弹窗换成同款 SAO 面板 */
+      const showCaptionMenu = open && hoverEntry !== null && hoverEntry.kind === 'caption'
+      /** 级联里「已归档会话」那一行的哨兵下标（真实工作区从 0 开始）。 */
       const ARCHIVED_ROW = -2
       const showArchived = showWorkspaces && sub === ARCHIVED_ROW
       const subWorkspace = showWorkspaces && sub >= 0 ? cascade.workspaces[sub] : null
       const subRowIndex = sub === ARCHIVED_ROW ? cascade.workspaces.length : sub
-      const baseTop = '50% - ' + (columnHeight / 2) + 'px + ' + (hover * 70 + 32) + 'px - 23px'
+      /* v44：面板顶边 = 父钮中线 - 47（1px 描边 + 22 头部条 + 48 行高的一半），
+         这样「面板第一行」的中线正好落在父钮中线上，左侧楔形箭头也就对准了父钮。
+         三级同理：三级顶边 = 二级顶边 + 选中行 × 48。 */
+      const baseTop = '50% - ' + (columnHeight / 2) + 'px + ' + (hover * 70 + 32) + 'px - 47px'
       const lv2Top = 'calc(' + baseTop + ')'
-      const lv3Top = 'calc(' + baseTop + ' + ' + (subRowIndex * 44) + 'px)'
+      const lv3Top = 'calc(' + baseTop + ' + ' + (subRowIndex * 48) + 'px)'
+      const lv2ArrowTop = 'calc(' + baseTop + ' + 36px)'
+      const lv3ArrowTop = 'calc(' + baseTop + ' + ' + (subRowIndex * 48) + 'px + 36px)'
+
+      /**
+       * 面板左侧的楔形箭头（v44）。
+       * 必须挂在 .sao-left 下当**兄弟节点**：面板自己 overflow-y:auto，
+       * 箭头做成面板的子元素会被直接裁掉。三条边分开画，上面那条亮、
+       * 下面那条暗（光从左上），根部一颗锁点遮住箭头与面板描边的接缝。
+       */
+      const panelArrow = (variant, top) => h('svg', {
+        key: 'arrow-' + variant,
+        className: 'sao-lv2-wedge' + (variant === 'lv3' ? ' sao-lv3-wedge' : '') + ' on',
+        viewBox: '0 0 11 22',
+        width: '11',
+        height: '22',
+        style: { top },
+        'aria-hidden': 'true',
+        focusable: 'false',
+      },
+      h('path', { className: 'sao-wf', d: 'M0 11 11 0v22z' }),
+      h('path', { className: 'sao-whi', d: 'M0 11 11 0' }),
+      h('path', { className: 'sao-wlo', d: 'M0 11 11 22' }),
+      h('circle', { className: 'sao-wdot', cx: '6.5', cy: '11', r: '2.4' }))
 
       const closeMenu = () => { setOpen(false); setHover(-1); setSub(-1) }
 
@@ -4185,7 +5716,6 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           return next
         })
         setHover(-1)
-        setSub(-1)
       }
 
       const setStyleVar = (name, value) => document.documentElement.style.setProperty(name, value)
@@ -4525,6 +6055,138 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         setSetWin(false)
       }
 
+      /* ================================================================ *
+       * v47：工作区浮动窗口
+       *
+       * 主交互仍是 v45 的悬浮级联（工作区 → 会话）；**长按二级面板**才把它
+       * 「激活」成这个窗口 —— 窗口就开在面板原位，样式沿用同一套浅色面板/
+       * 行（.sao-item），顶部换成带 ⟲ — ✕ 的标题条，可拖、可缩放、可收起。
+       * ================================================================ */
+      const wsPressRef = React.useRef({ timer: 0, x: 0, y: 0 })
+
+      const cancelWsLongPress = () => {
+        const st = wsPressRef.current
+        if (st.timer) {
+          window.clearTimeout(st.timer)
+          st.timer = 0
+        }
+      }
+
+      /* 面板被卸掉（菜单关掉 / 换 hover 项）时别让计时器还活着，否则会在 (0,0) 开窗 */
+      React.useEffect(() => () => {
+        const st = wsPressRef.current
+        if (st.timer) window.clearTimeout(st.timer)
+      }, [])
+
+      /* 按住后面板会跟着鼠标动：移动超过 8px 就当拖拽，取消长按 */
+      const moveWsLongPress = (event) => {
+        const st = wsPressRef.current
+        if (!st.timer) return
+        if (Math.abs(event.clientX - st.x) > 8 || Math.abs(event.clientY - st.y) > 8) cancelWsLongPress()
+      }
+
+      const beginWsLongPress = (event) => {
+        if (typeof event.button === 'number' && event.button !== 0) return
+        cancelWsLongPress()
+        const panel = event.currentTarget
+        const st = wsPressRef.current
+        st.x = event.clientX
+        st.y = event.clientY
+        st.timer = window.setTimeout(() => {
+          st.timer = 0
+          let rect = null
+          try { rect = panel.getBoundingClientRect() } catch { rect = null }
+          const picked = sub
+          closeMenu()
+          openWsWin({ rect, sel: picked })
+        }, 520)
+      }
+
+      /**
+       * 打开工作区窗口。
+       * @param {{rect?:{left:number,top:number}, sel?:number}} [options]
+       *   rect = 长按那一刻面板的位置（窗口开在原地）；sel = 顺带选中的工作区
+       */
+      const openWsWin = (options) => {
+        playUiSound('panelOpen')
+        wsWinMinimized = false
+        const rect = options && options.rect
+        if (rect) {
+          const size = winGeom.ws || { w: 460, h: 380 }
+          winGeom.ws = clampRect({
+            x: Math.round(rect.left),
+            y: Math.round(rect.top),
+            w: size.w,
+            h: size.h,
+          })
+        } else {
+          winGeom.ws = winGeom.ws ? clampRect(winGeom.ws) : wsDefaultRect()
+        }
+        if (options && typeof options.sel === 'number') setWsSel(options.sel)
+        saveWinGeom()
+        writeWsVars(winGeom.ws)
+        setWsWin(true)
+      }
+
+      const closeWsWin = () => {
+        playUiSound('panelClose')
+        wsWinMinimized = false
+        setWsWin(false)
+      }
+
+      /* 拖动工作区窗口 */
+      const startWsDrag = (event) => {
+        if (typeof event.button === 'number' && event.button !== 0) return
+        const base = winGeom.ws
+        if (!base) return
+        event.preventDefault()
+        const startX = event.clientX
+        const startY = event.clientY
+        const vp = viewportSize()
+        const top = chromeTop()
+        const move = (ev) => {
+          const x = clampNum(base.x + ev.clientX - startX, -base.w + 160, vp.w - 120)
+          const y = clampNum(base.y + ev.clientY - startY, top, vp.h - WIN_HEAD_H - 4)
+          winGeom.ws = { ...base, x: Math.round(x), y: Math.round(y) }
+          writeWsVars(winGeom.ws)
+        }
+        const up = () => {
+          document.removeEventListener('pointermove', move)
+          document.removeEventListener('pointerup', up)
+          saveWinGeom()
+        }
+        document.addEventListener('pointermove', move)
+        document.addEventListener('pointerup', up)
+      }
+
+      /* 工作区窗口缩放：右边 / 下边 / 右下角 */
+      const startWsResize = (edge, event) => {
+        if (typeof event.button === 'number' && event.button !== 0) return
+        const base = winGeom.ws
+        if (!base) return
+        event.preventDefault()
+        event.stopPropagation()
+        const startX = event.clientX
+        const startY = event.clientY
+        const vp = viewportSize()
+        const move = (ev) => {
+          const deltaX = ev.clientX - startX
+          const deltaY = ev.clientY - startY
+          let { x, y, w, h } = base
+          if (edge.includes('e')) w = clampNum(base.w + deltaX, 420, Math.max(420, vp.w - base.x - 8))
+          if (edge.includes('s')) h = clampNum(base.h + deltaY, 260, Math.max(260, vp.h - base.y - 8))
+          winGeom.ws = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }
+          writeWsVars(winGeom.ws)
+        }
+        const up = () => {
+          document.removeEventListener('pointermove', move)
+          document.removeEventListener('pointerup', up)
+          saveWinGeom()
+        }
+        document.addEventListener('pointermove', move)
+        document.addEventListener('pointerup', up)
+      }
+
       /* 浮动页签清道夫：dockkit 把浮动页签渲染成 position:fixed，
          只要祖先链上有 transform/translate/will-change/contain 之类，它就会被
          钉进祖先坐标系并被 overflow:clip 裁掉（表现为「拉不出右栏」）。
@@ -4624,12 +6286,11 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       // 危险态红光
       if (prefs.danger === 'on') children.push(h('div', { className: 'sao-danger-vignette', key: 'danger' }))
 
-      // 时钟（v31：SAO HUD —— 刻度表盘 + 左导轨 + SYSTEM TIME 微标 + 扫描高光）
+      // 时钟（v42：横版底板 + 左边圆形表盘；v43.1 按要求整段退回，只保留圆形表盘）
       const WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
       children.push(h('div', { className: 'sao-clock', key: 'clock' },
         h('div', { className: 'sao-clock-skin' }),
         h('div', { className: 'sao-clock-scan' }),
-        h('div', { className: 'sao-clock-rail' }),
         h('div', { className: 'sao-clock-ticks' }),
         h('i', { className: 'sao-hand h', style: { transform: 'rotate(' + (hh * 30 + mm * 0.5) + 'deg)' } }),
         h('i', { className: 'sao-hand m', style: { transform: 'rotate(' + (mm * 6) + 'deg)' } }),
@@ -4643,7 +6304,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             h('em', null, WEEK[now.getDay()]))),
         h('div', { className: 'sao-clock-code' }, 'LINK:ON', h('br'), h('b', null, 'NODE.07'))))
 
-      // 血条：HP = 剩余上下文 / LV = 对话次数 / 余额槽 = 缓存命中率
+      // 血条：HP = 剩余上下文 / LV = 对话次数 / 第二行 = 缓存命中率 + 账户余额
       const hasPressure = pressure.percent !== null
       const hpValue = hasPressure ? Math.max(0, Math.min(1, 1 - pressure.percent / 100)) : DEMO.hpFill
       const hpValText = hasPressure
@@ -4656,10 +6317,16 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       const mpValue = cacheHit === null ? 0 : cacheHit
       const mpText = cacheHit === null ? '—' : Math.round(cacheHit * 100) + '%'
       const mpTone = toneOf(mpValue)
+      /* 两条槽同宽（258），所以都用 258 宽的 hp 系列填充图；命中率用同一套 tone 上色 */
       const hpFillSrc = assets.urls[hpTone === 'danger' ? 'hpRed' : hpTone === 'warn' ? 'hpYellow' : 'hpGreen']
-      const mpFillSrc = assets.urls[mpTone === 'danger' ? 'mpRed' : mpTone === 'warn' ? 'mpYellow' : 'mpGreen']
+      const mpFillSrc = assets.urls[mpTone === 'danger' ? 'hpRed' : mpTone === 'warn' ? 'hpYellow' : 'hpGreen']
       children.push(h('div', { className: 'sao-hp', key: 'hp' },
-        h('div', { className: 'sao-hp-main', title: hasPressure ? '上下文已用 ' + pressure.percent + '%' : DEMO.hpVal },
+        h('div', {
+          className: 'sao-hp-main',
+          title: hasPressure
+            ? '剩余上下文：' + hpValText + '（已用 ' + pressure.percent + '%）'
+            : '剩余上下文：暂无用量数据',
+        },
           h('div', { className: 'sao-hp-track' },
             hpMode === 'mask'
               ? h('img', {
@@ -4668,20 +6335,24 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 style: { transform: 'translateX(' + Math.round((hpValue - 1) * 258) + 'px)' },
               })
               : h('i', { className: 'sao-hp-fill', 'data-tone': hpTone, style: { '--fill': hpValue } })),
-          h('span', { className: 'sao-hp-label sao-hp-name' }, DEMO.hpName),
+          h('span', { className: 'sao-hp-label sao-hp-name' }, '上下文'),
           h('span', { className: 'sao-hp-label sao-hp-val' }, hpValText),
           h('span', { className: 'sao-hp-label sao-hp-lv' }, lvText)),
-        h('div', { className: 'sao-hp-extra', title: cacheHit === null ? '缓存命中率：暂无用量数据' : '缓存命中率 ' + mpText },
+        h('div', {
+          className: 'sao-hp-extra',
+          title: '缓存命中率 ' + mpText + ' · ' + balance.title,
+        },
           h('div', { className: 'sao-hp-track' },
             hpMode === 'mask'
               ? h('img', {
                 alt: '',
                 src: mpFillSrc,
-                style: { transform: 'translateX(' + Math.round((mpValue - 1) * 125 - 3) + 'px)' },
+                style: { transform: 'translateX(' + Math.round((mpValue - 1) * 258) + 'px)' },
               })
               : h('i', { className: 'sao-hp-fill', 'data-tone': mpTone, style: { '--fill': mpValue } })),
           h('span', { className: 'sao-hp-label' }, '缓存命中'),
-          h('span', { className: 'sao-hp-label sao-mp-val' }, mpText))))
+          h('span', { className: 'sao-hp-label sao-mp-val' }, mpText),
+          h('span', { className: 'sao-hp-label sao-bal', title: balance.title }, balance.text))))
 
 
       // 左栏菜单
@@ -4691,7 +6362,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         children.push(h('div', { className: 'sao-left', key: 'left' },
           h('button', { className: 'sao-main', type: 'button', 'aria-label': 'SAO 主菜单（不可用）', 'aria-disabled': 'true' },
             h('span', { className: 'sao-skin' }),
-            h('span', { className: 'sao-glyph', dangerouslySetInnerHTML: { __html: MAIN_GLYPH } }))))
+            h('span', { className: 'sao-glyph', dangerouslySetInnerHTML: { __html: mainGlyphFor(prefs.menu) } }))))
       } else {
         const ico = (key) => h('span', { className: 'sao-ico', dangerouslySetInnerHTML: { __html: iconMarkup(key) } })
         const itemIco = (key) => h('span', { className: 'sao-item-ico', dangerouslySetInnerHTML: { __html: iconMarkup(key) } })
@@ -4706,7 +6377,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             onClick: toggle,
           },
           h('span', { className: 'sao-skin' }),
-          h('span', { className: 'sao-glyph', dangerouslySetInnerHTML: { __html: MAIN_GLYPH } })),
+          h('span', { className: 'sao-glyph', dangerouslySetInnerHTML: { __html: mainGlyphFor(prefs.menu) } })),
           h('div', { className: 'sao-lv1' + (open ? ' on' : ''), role: 'menu', 'aria-label': 'SAO 菜单' },
             entries.map((entry, index) => {
               const delay = (Math.min(entries.length, 5) - index) * 100 + 'ms'
@@ -4718,12 +6389,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                   role: 'menuitem',
                   className: 'sao-btn has-sub' + (showWorkspaces || activeWorkspace ? ' active' : ''),
                   style: { '--sao-delay': delay },
-                  title: entry.label + ' · ' + cascade.workspaces.length + ' 个工作区',
+                  title: entry.label + ' · ' + cascade.workspaces.length + ' 个工作区（长按二级菜单弹出窗口）',
                   'aria-label': entry.label,
                   'aria-haspopup': 'menu',
                   'aria-expanded': showWorkspaces,
-                  onMouseEnter: () => { setHover(index); setSub(-1) },
-                  onFocus: () => { setHover(index); setSub(-1) },
+                  onMouseEnter: () => { setHover(index) },
+                  onFocus: () => { setHover(index) },
                   onClick: () => { playUiSound('tap'); setHover(index) },
                 },
                 h('span', { className: 'sao-skin' }),
@@ -4739,8 +6410,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                   style: { '--sao-delay': delay },
                   title: '搜索会话',
                   'aria-label': entry.label,
-                  onMouseEnter: () => { setHover(index); setSub(-1) },
-                  onFocus: () => { setHover(index); setSub(-1) },
+                  onMouseEnter: () => { setHover(index) },
+                  onFocus: () => { setHover(index) },
                   onClick: () => { playUiSound('tap'); setHover(index) },
                 },
                 h('span', { className: 'sao-skin' }),
@@ -4748,23 +6419,23 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               }
 
               if (entry.kind === 'caption') {
+                const captionOpen = showCaptionMenu && hover === index
                 return h('button', {
                   key: entry.key,
                   type: 'button',
                   role: 'menuitem',
-                  className: 'sao-btn',
+                  className: 'sao-btn has-sub' + (captionOpen ? ' active' : ''),
                   style: { '--sao-delay': delay },
-                  title: entry.label + ' · 原生菜单',
+                  title: entry.label + (entry.menuName === 'edit'
+                    ? ' · ' + EDIT_ROWS.length + ' 项' : ' · ' + CAPTION_APP_ROWS.length + ' 项'),
                   'aria-label': entry.label,
                   'aria-haspopup': 'menu',
-                  onMouseEnter: () => { setHover(index); setSub(-1) },
-                  onFocus: () => { setHover(index); setSub(-1) },
-                  onClick: (event) => {
-                    playUiSound('tapSoft')
-                    const rect = event.currentTarget.getBoundingClientRect()
-                    closeMenu()
-                    window.setTimeout(() => { openCaptionMenu(entry.menuName, rect) }, 0)
-                  },
+                  'aria-expanded': captionOpen,
+                  onMouseEnter: () => { setHover(index) },
+                  onFocus: () => { setHover(index) },
+                  /* 编辑面板的 撤销/复制/粘贴 作用在「当前焦点」上，按下按钮不能把焦点抢走 */
+                  onMouseDown: (event) => { event.preventDefault() },
+                  onClick: () => { playUiSound('tap'); setHover(index) },
                 },
                 h('span', { className: 'sao-skin' }),
                 ico(entry.menuName === 'edit' ? 'app/edit.png' : 'app/application.png'))
@@ -4781,12 +6452,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                   'aria-label': entry.label,
                   'aria-haspopup': 'menu',
                   'aria-expanded': showSettingsMenu,
-                  onMouseEnter: () => { setHover(index); setSub(-1) },
-                  onFocus: () => { setHover(index); setSub(-1) },
+                  onMouseEnter: () => { setHover(index) },
+                  onFocus: () => { setHover(index) },
                   onClick: () => { playUiSound('tap'); setHover(index) },
                 },
                 h('span', { className: 'sao-skin' }),
-                ico('symbol/setting.png'))
+                ico('symbol/sliders.png'))
               }
 
               const panel = entry.panel
@@ -4799,13 +6470,16 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 title: entry.label,
                 'aria-label': entry.label,
                 'aria-current': panel.active ? 'page' : undefined,
-                onMouseEnter: () => { setHover(index); setSub(-1) },
-                onFocus: () => { setHover(index); setSub(-1) },
+                onMouseEnter: () => { setHover(index) },
+                onFocus: () => { setHover(index) },
                 onClick: () => {
                   playUiSound('tap')
                   closeMenu()
+                  // v43：三级兜底（以前只走第一条，失败时静默 = 看起来「没反应／打开了同一个页面」）
                   if (panel.id && selectPanelById(panel.id)) return
-                  try { if (panel.button) panel.button.click() } catch { /* 元素已卸载 */ }
+                  if (clickSidebarPanelButton(panel.label)) return
+                  toastSao('打不开「' + panel.label + '」面板：宿主没有注册这个面板'
+                    + (panel.id ? '（id = ' + panel.id + '）' : '') + '。')
                 },
               },
               h('span', { className: 'sao-skin' }),
@@ -4821,17 +6495,25 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           }, hoverEntry.label))
         }
 
-        /* 二级：工作区 */
+        /* 二级：工作区（长按整块面板 → 激活成浮动窗口，见 wsWin） */
         if (showWorkspaces) {
+          children.push(panelArrow('lv2', lv2ArrowTop))
           children.push(h('div', {
             className: 'sao-lv2 on',
             key: 'lv2',
             role: 'menu',
             'aria-label': '工作区',
+            title: '长按面板可弹出浮动窗口',
             style: { top: lv2Top },
+            onPointerDown: beginWsLongPress,
+            onPointerUp: cancelWsLongPress,
+            onPointerLeave: cancelWsLongPress,
+            onPointerMove: moveWsLongPress,
+            onPointerCancel: cancelWsLongPress,
           },
           h('div', { className: 'sao-lv2-cap' },
-            prefs.naming === 'game' ? '通讯 ／ 好友与队伍' : '工作区 ／ 工作区与会话'),
+            prefs.naming === 'game' ? '通讯 ／ 好友与队伍' : '工作区 ／ 工作区与会话',
+            h('b', { className: 'sao-lv2-cap-hint' }, '长按弹出')),
           cascade.workspaces.length === 0 && cascade.archivedSessions.length === 0
             ? h('div', { className: 'sao-item sao-item-empty', key: 'ws-empty' }, '暂无工作区')
             : [
@@ -4872,6 +6554,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
 
         /* 三级：该工作区的会话 + 新建会话 */
         if (subWorkspace) {
+          children.push(panelArrow('lv3', lv3ArrowTop))
           children.push(h('div', {
             className: 'sao-lv3 on',
             key: 'lv3',
@@ -4879,6 +6562,10 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             'aria-label': subWorkspace.title,
             style: { top: lv3Top },
           },
+          /* v44.2：三级补回 22px 头部条。lv3Top 的公式（= baseTop + 选中行 × 48）
+             本来就是按「上面有一条 22px 头」推的 —— 缺了它，三级的每一行都比
+             二级的选中行高 22px，楔形箭头（面板顶 + 47）就落在两行之间的分割线上。 */
+          h('div', { className: 'sao-lv2-cap' }, '会话 ／ ' + subWorkspace.sessions.length + ' 个'),
           h('button', {
             type: 'button',
             className: 'sao-item sao-item-new',
@@ -4913,6 +6600,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         /* 二级：设置（原生设置 / 意见反馈 / 退出登录 / SAO 界面皮肤） */
         if (showSettingsMenu) {
           const game = prefs.naming === 'game'
+          children.push(panelArrow('lv2', lv2ArrowTop))
           children.push(h('div', {
             className: 'sao-lv2 sao-lv2-settings on',
             key: 'lv2-settings',
@@ -4939,6 +6627,55 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           h('span', { className: 'sao-item-count' }, row.hint)))))
         }
 
+        /* 二级：应用 / 编辑（v45）—— 原生弹窗换成同款 SAO 面板。
+           编辑 7 项走 document.execCommand，动作作用在当前焦点的输入区上：
+           所以面板行要 preventDefault 掉 mousedown，别把焦点从输入框抢走。
+
+           高度是确定的（1px 描边 + 22 头部条 + 行×48 + 1px 描边），而这两颗钮往往排在
+           一级列的下半段 —— 直接沿用 baseTop 的话，7 行的编辑面板会有两行掉出视口。
+           所以按 innerHeight 算一遍：放不下就整块上移，箭头跟着夹在面板可见范围内。 */
+        if (showCaptionMenu) {
+          const editing = hoverEntry.menuName === 'edit'
+          const rows = editing ? EDIT_ROWS : CAPTION_APP_ROWS
+          const viewportH = (typeof window !== 'undefined' && window.innerHeight) || 800
+          const panelH = 24 + rows.length * 48
+          const parentCenterY = viewportH / 2 - columnHeight / 2 + (hover * 70 + 32)
+          const captionTop = Math.max(12, Math.min(parentCenterY - 47, viewportH - panelH - 12))
+          const captionArrowTop = Math.max(
+            captionTop + 13,
+            Math.min(parentCenterY - 11, captionTop + panelH - 35),
+          )
+          children.push(panelArrow('lv2', captionArrowTop + 'px'))
+          children.push(h('div', {
+            className: 'sao-lv2 sao-lv2-caption on',
+            key: 'lv2-caption',
+            role: 'menu',
+            'aria-label': hoverEntry.label,
+            style: { top: captionTop + 'px' },
+          },
+          h('div', { className: 'sao-lv2-cap' },
+            editing ? '编辑 ／ 剪贴板与撤销' : '应用 ／ 系统与更新'),
+          rows.map((row) => h('button', {
+            key: row.key,
+            type: 'button',
+            role: 'menuitem',
+            className: 'sao-item',
+            title: row.label + (row.hint ? '（' + row.hint + '）' : ''),
+            'aria-label': row.label,
+            onMouseDown: (event) => { event.preventDefault() },
+            onClick: (event) => {
+              playUiSound('tap')
+              const rect = event.currentTarget.getBoundingClientRect()
+              closeMenu()
+              if (editing) runEditCommand(row.key)
+              else row.run(rect)
+            },
+          },
+          itemIco(row.icon),
+          h('span', { className: 'sao-item-txt' }, row.label),
+          h('span', { className: 'sao-item-count' }, row.hint)))))
+        }
+
         /* 二级（搜索模式）：输入框 + 命中会话 */
         if (searchVisible) {
           const results = search.items.map((item) => {
@@ -4956,6 +6693,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             h('span', { className: 'sao-search-main' }, title),
             h('span', { className: 'sao-search-sub' }, String(item.snippet || '')))
           })
+          children.push(panelArrow('lv2', lv2ArrowTop))
           children.push(h('div', {
             className: 'sao-lv2 sao-search on',
             key: 'search',
@@ -4989,6 +6727,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
 
         /* 三级（归档模式）：列出已归档会话，点一下就恢复 */
         if (showArchived) {
+          children.push(panelArrow('lv3', lv3ArrowTop))
           children.push(h('div', {
             className: 'sao-lv3 on',
             key: 'lv3-archived',
@@ -5136,6 +6875,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           className: 'sao-win sao-win-set sao-win-shell',
           key: 'setwin',
         },
+        h('i', { className: 'sao-win-plate', key: 'plate' }),
         h('div', {
           className: 'sao-win-head',
           title: '拖动移动设置窗口',
@@ -5189,6 +6929,155 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             h('span', { className: 'sao-set-note' }, '意见反馈 / 退出登录 也可从左栏「设置」的二级菜单直接进。')))))
       }
 
+      /* v47：工作区浮动窗口 —— 长按二级面板才激活。
+         外观沿用 v45 的浅色面板 + .sao-item 行（不是另起一套窗口皮肤）：
+         顶条就是原来的头部条（加高到 28px），右边放 ⟲ — ✕；下面两栏。 */
+      if (wsWin) {
+        const game = prefs.naming === 'game'
+        const activeIndex = cascade.workspaces.findIndex((ws) => ws.active)
+        const archivedOn = wsSel === ARCHIVED_ROW
+        const selected = archivedOn
+          ? ARCHIVED_ROW
+          : (wsSel >= 0 && wsSel < cascade.workspaces.length
+            ? wsSel
+            : (activeIndex >= 0 ? activeIndex : 0))
+        const picked = selected >= 0 ? cascade.workspaces[selected] : null
+        /* 窗口在 .sao-left 分支之外，itemIco 取不到，这里自己造一个同款图标徽章 */
+        const wsIco = (key) => h('span', {
+          className: 'sao-item-ico',
+          dangerouslySetInnerHTML: { __html: iconMarkup(key) },
+        })
+        const wsList = cascade.workspaces.length === 0
+          ? [h('div', { className: 'sao-item sao-item-empty', key: 'ws-none' }, '暂无工作区')]
+          : cascade.workspaces.map((ws, index) => h('button', {
+            key: ws.id,
+            type: 'button',
+            className: 'sao-item' + (index === selected ? ' selected' : '') + (ws.active ? ' active' : ''),
+            title: ws.title,
+            onMouseEnter: () => setWsSel(index),
+            onFocus: () => setWsSel(index),
+            onClick: () => setWsSel(index),
+          },
+          wsIco('item/folder.png'),
+          h('span', { className: 'sao-item-txt' }, ws.title),
+          h('span', { className: 'sao-item-count' }, String(ws.sessions.length))))
+        const archivedEntry = cascade.archivedSessions.length === 0 ? null : h('button', {
+          key: '__archived__',
+          type: 'button',
+          className: 'sao-item sao-item-archived' + (archivedOn ? ' selected' : ''),
+          title: '已归档会话（点开可恢复）',
+          onMouseEnter: () => setWsSel(ARCHIVED_ROW),
+          onFocus: () => setWsSel(ARCHIVED_ROW),
+          onClick: () => setWsSel(ARCHIVED_ROW),
+        },
+        wsIco('item/items.png'),
+        h('span', { className: 'sao-item-txt' }, '已归档会话'),
+        h('span', { className: 'sao-item-count' }, String(cascade.archivedSessions.length)))
+        const sessionList = archivedOn
+          ? (cascade.archivedSessions.length === 0
+            ? [h('div', { className: 'sao-item sao-item-empty', key: 'arch-none' }, '暂无归档')]
+            : cascade.archivedSessions.map((session) => h('button', {
+              key: session.id,
+              type: 'button',
+              className: 'sao-item',
+              title: '恢复：' + session.title,
+              onClick: () => { playUiSound('unarchive'); unarchiveSessionById(session.id) },
+            },
+            wsIco('item/items.png'),
+            h('span', { className: 'sao-item-txt' }, session.title),
+            h('span', { className: 'sao-item-now' }, '恢复'))))
+          : picked
+            ? [
+              h('button', {
+                key: '__new__',
+                type: 'button',
+                className: 'sao-item sao-item-new',
+                title: '在「' + picked.title + '」新建会话',
+                onClick: () => {
+                  playUiSound('newSession')
+                  startSessionFor(picked.id)
+                  closeWsWin()
+                },
+              },
+              wsIco('item/add.png'),
+              h('span', { className: 'sao-item-txt' }, '新建会话')),
+              picked.sessions.length === 0
+                ? h('div', { className: 'sao-item sao-item-empty', key: 'ses-none' }, '暂无会话')
+                : picked.sessions.map((session) => h('button', {
+                  key: session.id,
+                  type: 'button',
+                  className: 'sao-item' + (session.active ? ' active' : '') + (session.running ? ' running' : ''),
+                  title: session.title + '（右键归档）',
+                  onClick: () => {
+                    playUiSound('tap')
+                    openSessionById(session.id)
+                    closeWsWin()
+                  },
+                  onContextMenu: (event) => {
+                    event.preventDefault()
+                    playUiSound('archive')
+                    archiveSessionById(session.id)
+                  },
+                },
+                wsIco('symbol/msg.png'),
+                h('span', { className: 'sao-item-txt' }, session.title),
+                session.running
+                  ? h('span', { className: 'sao-item-run', title: '进行中' })
+                  : (session.active ? h('span', { className: 'sao-item-now' }, '当前') : null))),
+            ]
+            : []
+
+        children.push(h('div', {
+          className: 'sao-wswin',
+          key: 'wswin',
+        },
+        h('div', {
+          className: 'sao-wswin-cap',
+          title: '拖动移动工作区窗口',
+          onPointerDown: startWsDrag,
+        },
+        h('span', { className: 'sao-wswin-t' }, '工作区'),
+        h('span', { className: 'sao-wswin-sub' },
+          (game ? '／ 好友与队伍' : '／ 工作区与会话') + ' · ' + cascade.workspaces.length + ' 个'),
+        h('span', { className: 'sao-wswin-sp' }),
+        /* v47.1：按用户要求去掉「还原窗口尺寸与位置」那颗 ⟲，只留 收起 / 关闭 */
+        h('button', {
+          type: 'button',
+          className: 'sao-wswin-btn',
+          title: wsWinMinimized ? '展开工作区窗口' : '收起工作区窗口（只留标题条）',
+          'aria-label': wsWinMinimized ? '展开工作区窗口' : '收起工作区窗口',
+          onPointerDown: (e) => { e.stopPropagation() },
+          onClick: (e) => { e.stopPropagation(); toggleWsMin() },
+        }, wsWinMinimized ? '▢' : '—'),
+        h('button', {
+          type: 'button',
+          className: 'sao-wswin-btn close',
+          title: '关闭工作区窗口（再长按工作区二级菜单可打开）',
+          'aria-label': '关闭工作区窗口',
+          onPointerDown: (e) => { e.stopPropagation() },
+          onClick: closeWsWin,
+        }, '✕')),
+        wsWinMinimized ? null : h('div', { className: 'sao-wswin-body' },
+          h('div', { className: 'sao-wswin-col list' },
+            h('div', { className: 'sao-lv2-cap' },
+              '工作区 ／ ' + cascade.workspaces.length + ' 个'),
+            h('div', { className: 'sao-wswin-rows' }, wsList, archivedEntry)),
+          h('div', { className: 'sao-wswin-col sess' },
+            h('div', { className: 'sao-lv2-cap' },
+              (archivedOn ? '已归档 ／ ' : '会话 ／ ')
+              + String(archivedOn ? cascade.archivedSessions.length : (picked ? picked.sessions.length : 0))
+              + ' 个'),
+            h('div', { className: 'sao-wswin-rows' }, sessionList))),
+        [
+          h('div', { key: 'wse', className: 'sao-wswin-rh e', title: '拖动调整宽度',
+            onPointerDown: (e) => startWsResize('e', e) }),
+          h('div', { key: 'wss', className: 'sao-wswin-rh s', title: '拖动调整高度',
+            onPointerDown: (e) => startWsResize('s', e) }),
+          h('div', { key: 'wsse', className: 'sao-wswin-rh se', title: '拖动调整大小',
+            onPointerDown: (e) => startWsResize('se', e) }),
+        ]))
+      }
+
       /* 原生设置窗的 SAO 窗框：四角括号 + ⟲ + 右/下缩放手柄。
          标题与 ✕ 仍归宿主自己的设置页（不抢它的按钮）。 */
       if (prefs.float !== false && nativeSetOpen) {
@@ -5227,13 +7116,47 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           ]))
       }
 
+      /* v45：SAO「关于」卡（原生 关于 对话框的自绘版）。压在最上面一层，
+         点幕布 / Esc / 关闭按钮都退出；不含任何需要主进程的信息。 */
+      if (aboutOpen) {
+        const engine = engineSummary()
+        const aboutRow = (k, v) => h('div', { className: 'sao-about-row', key: k },
+          h('span', { className: 'sao-about-k' }, k),
+          h('span', { className: 'sao-about-v' }, v))
+        children.push(h('div', {
+          className: 'sao-about-scrim',
+          key: 'sao-about',
+          role: 'presentation',
+          onClick: () => setAboutOpen(false),
+        },
+        h('div', {
+          className: 'sao-about',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': '关于 SAO 界面皮肤',
+          onClick: (event) => { event.stopPropagation() },
+        },
+        h('div', { className: 'sao-about-cap' }, h('b', null, 'SAO UI'),
+          h('span', null, '／ SAO Utils 2 界面皮肤')),
+        h('div', { className: 'sao-about-body' },
+          aboutRow('皮肤版本', CLIENT_VERSION),
+          aboutRow('运行环境', aboutEnv || '读取中…'),
+          engine ? aboutRow('渲染内核', engine) : null,
+          aboutRow('宿主', 'DeepSeek Harness')),
+        h('div', { className: 'sao-about-foot' },
+          h('button', {
+            type: 'button',
+            className: 'sao-about-close',
+            onClick: () => setAboutOpen(false),
+          }, '关闭')))))
+      }
+
       return h('div', {
         className: 'sao-ui',
         ref: layerRef,
         'data-theme': prefs.theme,
         'data-hp': hpMode,
         'data-clk': hpMode === 'mask' ? 'mask' : 'css',
-        'data-segbar': prefs.bar === 'seg' ? '1' : '0',
         'data-danger': prefs.danger,
       }, children)
     }
@@ -5298,6 +7221,39 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         }, label)))
     }
 
+    /* v48：壁纸画面效果的滑块（拖动即生效，抬手也只多一次重渲染）。 */
+    function FxSlider({ value, min, max, step = 1, unit = '', onChange, disabled = false }) {
+      const current = Number.isFinite(Number(value)) ? Number(value) : min
+      return h('div', { className: 'sao-range' },
+        h('input', {
+          type: 'range', min, max, step, value: current, disabled,
+          onChange: (event) => onChange(Number(event.target.value)),
+        }),
+        h('span', { className: 'sao-range-val' }, Math.round(current) + unit))
+    }
+
+    /** 画面效果预设：一键回到「原图 / 柔和 / 鲜明 / 夜间」。 */
+    const FX_PRESETS = {
+      original: { wallBrightness: 100, wallContrast: 100, wallSaturate: 100, wallHue: 0, wallFxBlur: 0, wallOpacity: 100 },
+      soft: { wallBrightness: 104, wallContrast: 94, wallSaturate: 108, wallHue: 0, wallFxBlur: 1, wallOpacity: 96 },
+      vivid: { wallBrightness: 108, wallContrast: 112, wallSaturate: 138, wallHue: 0, wallFxBlur: 0, wallOpacity: 100 },
+      night: { wallBrightness: 72, wallContrast: 108, wallSaturate: 92, wallHue: -6, wallFxBlur: 0, wallOpacity: 100 },
+    }
+    const FX_DEFAULTS = {
+      wallBrightness: 100, wallContrast: 100, wallSaturate: 100, wallHue: 0, wallFxBlur: 0,
+      wallOpacity: 100, wallScale: 100, wallX: 50, wallY: 50, wallFlip: false,
+      wallRate: 1, wallMuted: true, wallVolume: 60, wallPlaying: true,
+      sceneOn: true, sceneFps: 30, sceneAutoq: true, pauseHidden: true,
+    }
+
+    /** 当前值命中哪个预设（都不命中 = custom）。 */
+    function fxPresetOf(prefs) {
+      for (const [name, values] of Object.entries(FX_PRESETS)) {
+        if (Object.keys(values).every((key) => Number(prefs[key]) === values[key])) return name
+      }
+      return 'custom'
+    }
+
     /* ---------------------------------------------------------------- *
      * Wallpaper Engine 壁纸库选择器（v37）
      *
@@ -5307,14 +7263,14 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
      * ---------------------------------------------------------------- */
     const WE_PAGE = 120
 
-    function WePicker({ prefs }) {
+    const WePicker = React.memo(function WePicker({ wallId, dir }) {
       const cat = useWeCatalog()
       const [filter, setFilter] = React.useState('')
-      const [dirDraft, setDirDraft] = React.useState(prefs.weDir || '')
+      const [dirDraft, setDirDraft] = React.useState(dir || '')
 
       React.useEffect(() => {
-        if (!weCatalog.loaded && !weCatalog.loading) void loadWeLibrary(prefs.weDir)
-      }, [prefs.weDir])
+        if (!weCatalog.loaded && !weCatalog.loading) void loadWeLibrary(dir)
+      }, [dir])
 
       const keyword = filter.trim().toLowerCase()
       const matched = keyword === ''
@@ -5331,7 +7287,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       const clear = () => {
         playUiSound('apply')
         store.set({ weWall: '' })
-        void loadWallpaper(prefs.wallpaper).then(() => applyWallpaper())
+        void loadWallpaper(store.prefs.wallpaper).then(() => applyWallpaper())
       }
 
       const status = cat.loading
@@ -5344,7 +7300,10 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             + '也可以写在插件配置的 wallpaperEngineDir 里。')
           : h('div', { className: 'sao-we-head' },
             h('div', { className: 'sao-we-count' },
-              '共 ' + cat.counts.total + ' 项 · 动态 ' + cat.counts.video + ' / 静态 ' + cat.counts.image),
+              '共 ' + cat.counts.total + ' 项 · 视频 ' + cat.counts.video
+              + ' / 场景 ' + (cat.counts.scene || 0)
+              + ' / 网页 ' + (cat.counts.web || 0)
+              + ' / 图片 ' + cat.counts.image),
             h('div', { className: 'sao-we-root', title: cat.root || '' }, cat.root || ''))
 
       return h('div', { className: 'sao-we' },
@@ -5358,36 +7317,60 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           }),
           h('button', {
             type: 'button', className: 'sao-dir-btn',
-            onClick: () => { playUiSound('apply'); void loadWeLibrary(prefs.weDir, true) },
+            onClick: () => { playUiSound('apply'); void loadWeLibrary(dir, true) },
           }, cat.loading ? '扫描中…' : '重新扫描'),
           h('button', {
             type: 'button', className: 'sao-dir-btn',
-            disabled: !prefs.weWall,
+            disabled: !wallId,
             onClick: clear,
           }, '不用库壁纸')),
         status,
         cat.found && shown.length > 0
           ? h('div', { className: 'sao-we-grid' }, shown.map((item) => {
-            const on = String(item.id) === String(prefs.weWall)
+            const on = String(item.id) === String(wallId)
             const vw = Number(item.videoWidth) || 0
             const vh = Number(item.videoHeight) || 0
             const pw = Number(item.previewWidth) || 0
             const ph = Number(item.previewHeight) || 0
+            const slideCount = Array.isArray(item.slides) ? item.slides.length : 0
+            /* 老 Host 没有 kind 字段 / 给错时按 URL 兜：网页 > 场景 > 类型 > 视频/图片 */
+            const kindOf = item.kind === 'scene' || item.kind === 'web' ? item.kind
+              : (typeof item.webUrl === 'string' && item.webUrl !== '') ? 'web'
+                : (typeof item.sceneUrl === 'string' && item.sceneUrl !== '') ? 'scene'
+                  : item.kind || (item.hasVideo ? 'video' : 'image')
             const dimText = item.hasVideo
               ? (vw && vh ? vw + '×' + vh : '')
               : (pw && ph ? pw + '×' + ph : '')
-            /* 低清判据：视频 < 720p，或静态缩略图长边 < 1280（创意工坊常见的方图都在这档） */
-            const low = item.hasVideo
-              ? (vh > 0 && vh < 720)
-              : (Math.max(pw, ph) > 0 && Math.max(pw, ph) < 1280)
+            /* 低清判据只对「真的拿这张图当画面」的类别成立：
+               视频 < 720p，或图片长边 < 1280。Scene 是实时渲染的，缩略图方不影响。 */
+            const low = kindOf === 'scene' || kindOf === 'web'
+              ? false
+              : item.hasVideo
+                ? (vh > 0 && vh < 720)
+                : (Math.max(pw, ph) > 0 && Math.max(pw, ph) < 1280)
+            const badge = item.hasVideo
+              ? '动态'
+              : kindOf === 'scene'
+                ? (item.sceneUrl ? '场景' : '场景·静帧')
+                : kindOf === 'web'
+                  ? '网页'
+                  : slideCount > 1
+                    ? '幻灯片 ' + slideCount
+                    : '图片'
+            const detail = item.hasVideo
+              ? '\n视频壁纸（本机 mp4，' + (dimText || '尺寸未知') + '，可播放、可调倍速）'
+              : kindOf === 'scene'
+                ? (item.sceneUrl
+                  ? '\nScene 实时渲染（WebWallGL，' + Math.max(1, Math.round((Number(item.sceneBytes) || 0) / 1048576)) + ' MB，可调帧率）'
+                  : '\nScene 壁纸：渲染引擎不可用，只有作者预览图')
+                : kindOf === 'web'
+                  ? '\n网页壁纸（跨源沙箱 iframe，真跑）'
+                  : '\n图片项目（' + slideCount + ' 张）' + (item.slideIntervalMs ? '，每 ' + Math.round(item.slideIntervalMs / 1000) + 's 轮播' : '')
             return h('button', {
               key: item.id,
               type: 'button',
               className: 'sao-we-card' + (on ? ' on' : ''),
-              title: item.title + '\n' + item.id
-                + (item.hasVideo
-                  ? '\n动态壁纸（本机 mp4，' + (dimText || '尺寸未知') + '，可播放）'
-                  : '\n静态：创意工坊缩略图 ' + (dimText || '尺寸未知') + '（scene/web 类只有这张方图）')
+              title: item.title + '\n' + item.id + detail
                 + (low ? '\n源分辨率偏低，铺满会放大；建议「壁纸适配 → 完整+模糊底」' : ''),
               onClick: () => pick(item),
             },
@@ -5395,8 +7378,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 item.hasPreview
                   ? h('img', { className: 'sao-we-thumb', src: item.previewUrl, loading: 'lazy', alt: '' })
                   : h('span', { className: 'sao-we-thumb sao-we-thumb-empty' }, '无预览'),
-                h('span', { className: 'sao-we-badge' + (item.hasVideo ? ' video' : '') },
-                  item.hasVideo ? '动态' : (item.type === 'web' ? '网页' : '静态')),
+                h('span', { className: 'sao-we-badge' + (item.hasVideo ? ' video' : '')
+                  + (kindOf === 'scene' && item.sceneUrl ? ' scene' : '') }, badge),
                 dimText
                   ? h('span', { className: 'sao-we-dims' + (low ? ' low' : '') }, dimText)
                   : null),
@@ -5408,10 +7391,11 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             '只画前 ' + shown.length + ' 项（共 ' + matched.length + ' 项匹配），输入过滤词可缩小范围。')
           : null,
         h('div', { className: 'sao-set-note' },
-          '动态壁纸用你本机的 mp4 直接播（1080p~4K）；**网页类（Web）在跨源沙箱里真跑**；'
-          + 'scene 类是 Wallpaper Engine 的私有 3D 场景，里面没有成图，只能拿创意工坊的'
-          + '**方形缩略图**当静帧 —— 这类图右下角标着真实尺寸（150²~1200²），铺满会放大并裁切，'
-          + '用「壁纸适配 → 完整+模糊底」不裁也不空；要看它真的动，点下面的「用 Wallpaper Engine 播放这张」。'),
+          '视频壁纸用你本机的 mp4 直接播（可调倍速 / 音量 / 画面效果）；'
+          + '**Scene 类由随包的 WebWallGL 实时渲染**（WebGL2，不需要 WE 在后台跑），'
+          + '渲染失败或引擎缺失时自动退回作者预览图；'
+          + '**网页类（Web）在跨源沙箱 iframe 里真跑**；图片项目按 WE 里设的间隔交叉淡化轮播。'
+          + '极少数 Scene 用到 WE 官方公共贴图，效果是程序化近似 —— 要逐像素一致可点下面的「用 Wallpaper Engine 播放这张」。'),
         h('div', { className: 'sao-we-dir' },
           h('input', {
             className: 'sao-dir-input', value: dirDraft,
@@ -5427,6 +7411,130 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               void loadWeLibrary(next, true)
             },
           }, '换路径')))
+    })
+
+    /* ---------------------------------------------------------------- *
+     * 壁纸画面与播放（v48）
+     *
+     * 对齐社区壁纸插件那套：亮度 / 对比度 / 饱和度 / 模糊 / 不透明度 /
+     * 缩放 / 取景 / 翻转 / 倍速 / 音轨 / 场景帧率 / 后台暂停。
+     * 所有改动即时生效（只改壁纸层的样式，不重建 <video>）。
+     * ---------------------------------------------------------------- */
+    function WallFxPanel({ prefs }) {
+      const row = (label, hint, control) => h('div', { className: 'sao-set-row' },
+        h('div', { className: 'sao-set-label' }, label, hint ? h('small', null, hint) : null),
+        control)
+
+      const preset = fxPresetOf(prefs)
+      const muted = prefs.wallMuted !== false
+      const sceneOn = prefs.sceneOn !== false
+
+      return h('details', { className: 'sao-fx' },
+        h('summary', null, '壁纸画面与播放 · 亮度 / 对比度 / 模糊 / 倍速 / 构图'),
+        row('画面预设', null, h(Seg, {
+          value: preset,
+          options: [['original', '原图'], ['soft', '柔和'], ['vivid', '鲜明'], ['night', '夜间'], ['custom', '自定义']],
+          onChange: (name) => {
+            const values = FX_PRESETS[name]
+            if (!values) return
+            playUiSound('apply')
+            store.set({ ...values })
+          },
+        })),
+        row('亮度', null, h(FxSlider, {
+          value: prefs.wallBrightness, min: 40, max: 160, step: 5, unit: '%',
+          onChange: (v) => store.set({ wallBrightness: v }),
+        })),
+        row('对比度', null, h(FxSlider, {
+          value: prefs.wallContrast, min: 40, max: 200, step: 5, unit: '%',
+          onChange: (v) => store.set({ wallContrast: v }),
+        })),
+        row('饱和度', null, h(FxSlider, {
+          value: prefs.wallSaturate, min: 0, max: 200, step: 5, unit: '%',
+          onChange: (v) => store.set({ wallSaturate: v }),
+        })),
+        row('色相', null, h(FxSlider, {
+          value: prefs.wallHue, min: -180, max: 180, step: 5, unit: '°',
+          onChange: (v) => store.set({ wallHue: v }),
+        })),
+        row('画面模糊', h('small', null, '只糊壁纸'), h(FxSlider, {
+          value: prefs.wallFxBlur, min: 0, max: 30, step: 1, unit: 'px',
+          onChange: (v) => store.set({ wallFxBlur: v }),
+        })),
+        row('不透明度', null, h(FxSlider, {
+          value: prefs.wallOpacity, min: 20, max: 100, step: 5, unit: '%',
+          onChange: (v) => store.set({ wallOpacity: v }),
+        })),
+        row('缩放', null, h(FxSlider, {
+          value: prefs.wallScale, min: 50, max: 150, step: 5, unit: '%',
+          onChange: (v) => store.set({ wallScale: v }),
+        })),
+        row('取景水平', null, h(FxSlider, {
+          value: prefs.wallX, min: 0, max: 100, step: 5, unit: '',
+          onChange: (v) => store.set({ wallX: v }),
+        })),
+        row('取景垂直', null, h(FxSlider, {
+          value: prefs.wallY, min: 0, max: 100, step: 5, unit: '',
+          onChange: (v) => store.set({ wallY: v }),
+        })),
+        row('水平翻转', null, h(Seg, {
+          value: prefs.wallFlip === true ? 'on' : 'off',
+          options: [['off', '关'], ['on', '开']],
+          onChange: (v) => store.set({ wallFlip: v === 'on' }),
+        })),
+        row('视频倍速', null, h(Seg, {
+          value: String(Number(prefs.wallRate) || 1),
+          options: [['0.5', '0.5×'], ['0.75', '0.75×'], ['1', '1×'], ['1.25', '1.25×'], ['1.5', '1.5×'], ['2', '2×']],
+          onChange: (v) => store.set({ wallRate: Number(v) }),
+        })),
+        row('壁纸声音', muted ? h('small', null, '已静音') : null, h(Seg, {
+          value: muted ? 'mute' : 'on',
+          options: [['mute', '静音'], ['on', '有声']],
+          onChange: (v) => store.set({ wallMuted: v === 'mute' }),
+        })),
+        row('音量', null, h(FxSlider, {
+          value: prefs.wallVolume, min: 0, max: 100, step: 5, unit: '%', disabled: muted,
+          onChange: (v) => store.set({ wallVolume: v }),
+        })),
+        row('场景实时渲染', h('small', null, 'Scene / 需要 WebGL2'), h(Seg, {
+          value: sceneOn ? 'on' : 'off',
+          options: [['on', '开（真渲染）'], ['off', '关（静帧省电）']],
+          onChange: (v) => {
+            playUiSound('apply')
+            store.set({ sceneOn: v === 'on' })
+          },
+        })),
+        row('场景帧率', sceneOn ? null : h('small', null, '实时渲染关闭时无效'), h(Seg, {
+          value: String(sceneFpsOf()),
+          options: [['15', '15'], ['30', '30'], ['60', '60']],
+          onChange: (v) => store.set({ sceneFps: Number(v) }),
+        })),
+        row('后台暂停', h('small', null, '切页 / 最小化'), h(Seg, {
+          value: prefs.pauseHidden !== false ? 'on' : 'off',
+          options: [['on', '开'], ['off', '关']],
+          onChange: (v) => store.set({ pauseHidden: v === 'on' }),
+        })),
+        row('播放状态', null, h(Seg, {
+          value: prefs.wallPlaying === false ? 'pause' : 'play',
+          options: [['play', '播放中'], ['pause', '已暂停']],
+          onChange: (v) => {
+            playUiSound('apply')
+            store.set({ wallPlaying: v === 'play' })
+          },
+        })),
+        h('div', { className: 'sao-fx-actions' },
+          h('button', {
+            type: 'button', className: 'sao-dir-btn',
+            onClick: () => { playUiSound('apply'); store.set({ ...FX_DEFAULTS }) },
+          }, '画面恢复默认'),
+          h('button', {
+            type: 'button', className: 'sao-dir-btn',
+            onClick: () => { playUiSound('apply'); store.set({ wallX: 50, wallY: 50, wallScale: 100 }) },
+          }, '取景回到中心')),
+        h('div', { className: 'sao-set-note' },
+          '效果只作用在壁纸层：亮度/对比度/饱和度/色相/模糊走 CSS filter，'
+          + '缩放/取景/翻转走 transform，不改 UI 的毛玻璃；视频的倍速与音量是原生属性，改完立刻生效、不重载视频。'
+          + 'Scene 实时渲染由随包的 WebWallGL 提供，失败时自动退回作者预览图。'))
     }
 
     function SaoSettings() {
@@ -5447,7 +7555,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             .then((res) => res.json())
             .then((data) => {
               if (!alive) return
-              setWeEngine({ state: 'done', found: Boolean(data && data.found), exe: (data && data.exe) || null })
+              setWeEngine({
+                state: 'done',
+                found: Boolean(data && data.found),
+                exe: (data && data.exe) || null,
+                scene: (data && data.sceneEngine) || null,
+              })
             })
             .catch(() => { if (alive) setWeEngine({ state: 'done', found: false, exe: null }) })
         } catch { /* 非浏览器环境 / 旧版 Host 没有这个端点 */ }
@@ -5478,19 +7591,32 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         ? h('div', { className: 'sao-dir-status' },
           h('span', { className: 'sao-ok' },
             wall.kind === 'video'
-              ? '动态壁纸已加载：视频铺满整屏 + UI 半透明已生效'
-              : wall.kind === 'web'
-                ? '网页壁纸已加载：在跨源沙箱 iframe 里真跑（不是截图）'
-                : '壁纸已加载：UI 半透明 + 毛玻璃已生效'),
+              ? '视频壁纸已加载：铺满整屏 + UI 半透明已生效'
+              : wall.kind === 'scene'
+                ? 'Scene 壁纸已加载：WebWallGL 实时渲染中'
+                : wall.kind === 'picture'
+                  ? '图片项目已加载：' + wall.slides.length + ' 张交叉淡化轮播'
+                  : wall.kind === 'web'
+                    ? '网页壁纸已加载：在跨源沙箱 iframe 里真跑（不是截图）'
+                    : '壁纸已加载：UI 半透明 + 毛玻璃已生效'),
           h('br'),
           wall.weId ? (wall.title + '（Wallpaper Engine ' + wall.weId + '）') : wall.path,
           h('br'),
-          wall.kind === 'web'
-            ? '网页 · 不裁不缩放，按你自己的布局铺满'
-            : (wall.width && wall.height ? '源头 ' + wall.width + '×' + wall.height + ' · ' : '')
-              + (wall.kind === 'video'
-                ? '视频 ' + Math.max(1, Math.round(wall.size / 1048576)) + ' MB，静音循环播放'
-                : '大小 ' + Math.max(1, Math.round(wall.size / 1024)) + ' KB'))
+          wall.kind === 'scene'
+            ? '场景包 ' + Math.max(1, Math.round((Number(wall.size) || 0) / 1048576)) + ' MB · 帧率 ' + sceneFpsOf()
+              + ' · 倍速/音量只对视频生效'
+            : wall.kind === 'web'
+              ? '网页 · 不裁不缩放，按你自己的布局铺满'
+              : (wall.width && wall.height ? '源头 ' + wall.width + '×' + wall.height + ' · ' : '')
+                + (wall.kind === 'video'
+                  ? '视频 ' + Math.max(1, Math.round(wall.size / 1048576)) + ' MB · '
+                    + (prefs.wallPlaying === false ? '已暂停' : '播放中 ' + (Number(prefs.wallRate) || 1) + '×')
+                    + (prefs.wallMuted !== false ? ' · 静音' : ' · 音量 ' + Math.round(Number(prefs.wallVolume) || 0) + '%')
+                  : '大小 ' + Math.max(1, Math.round(wall.size / 1024)) + ' KB'),
+          wall.error
+            ? h('div', null, h('span', { className: 'sao-warn' },
+              '已降级：' + String(wall.error) + '（显示作者预览图）'))
+            : null)
         : h('div', { className: 'sao-dir-status' },
           h('span', { className: 'sao-warn' }, '没有找到壁纸：只保留 SAO 覆盖层，其他功能不受影响'),
           h('br'), '从上面的壁纸库挑一张，或填一个图片绝对路径（也可以放到插件包同级的测试壁纸.png）。')
@@ -5619,13 +7745,6 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             onChange: (v) => store.set({ theme: v }),
           })),
         h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '血条样式'),
-          h(Seg, {
-            value: prefs.bar,
-            options: [['cont', '连续'], ['seg', '分段']],
-            onChange: (v) => store.set({ bar: v }),
-          })),
-        h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '壁纸'),
           h(Seg, {
             value: prefs.wallOn === false ? 'off' : 'on',
@@ -5639,9 +7758,10 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             options: [['auto', '自动'], ['cover', '铺满裁切'], ['contain', '完整留边'], ['blur', '完整+模糊底']],
             onChange: (v) => store.set({ wallFit: v }),
           })),
+        h(WallFxPanel, { prefs }),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '壁纸库', h('small', null, 'Wallpaper Engine')),
-          h(WePicker, { prefs })),
+          h(WePicker, { wallId: prefs.weWall, dir: prefs.weDir })),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '壁纸虚化'),
           h(Seg, {
@@ -5655,6 +7775,21 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             value: prefs.ui === 'clear' ? 'clear' : 'frost',
             options: [['frost', '磨砂半透明'], ['clear', '透明']],
             onChange: (v) => store.set({ ui: v }),
+          })),
+        /* v44：形态四选一（立刻生效；对比见 docs/v44-02-icon-forms.png） */
+        h('div', { className: 'sao-set-row' },
+          h('div', { className: 'sao-set-label' }, '主菜单形态', h('small', null, '圆环/断框/八边/导轨')),
+          h(Seg, {
+            value: normalizeMenuForm(prefs.menu) || 'bracket',
+            options: [['sao', '罗盘环'], ['bracket', '断框'], ['octa', '八边'], ['rail', '导轨']],
+            onChange: (v) => store.set({ menu: v }),
+          })),
+        h('div', { className: 'sao-set-row' },
+          h('div', { className: 'sao-set-label' }, '浮窗切角', h('small', null, '左下角线条')),
+          h(Seg, {
+            value: prefs.chamfer || 'clean',
+            options: [['clean', '净切'], ['double', '双斜线'], ['notch', '刻度切']],
+            onChange: (v) => store.set({ chamfer: v }),
           })),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '壁纸文件'),
@@ -5700,7 +7835,15 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 title: weEngine.exe || '',
               }, weEngine.state === 'loading'
                 ? '正在查找 WE…'
-                : weEngine.found ? '已找到 WE' : '未找到 WE'),),
+                : weEngine.found ? '已找到 WE' : '未找到 WE'),
+              h('span', {
+                className: weEngine.scene && weEngine.scene.found ? 'sao-ok' : 'sao-warn',
+                title: (weEngine.scene && weEngine.scene.path) || '',
+              }, weEngine.state === 'loading'
+                ? ''
+                : (weEngine.scene && weEngine.scene.found
+                  ? '场景引擎：' + (weEngine.scene.source === 'vendor' ? '随包' : '已安装')
+                  : '场景引擎：缺失（Scene 用静帧）')),),
             h('div', { className: 'sao-set-note' },
               '浏览器里没有 Wallpaper Engine 的渲染器（scene 是私有场景图 + .tex 贴图 + 私有 shader），'
               + '所以「动态」和「网页」类能在 DSH 里真跑，而 scene / application 类必须交给 WE 本体画 —— '
@@ -5909,6 +8052,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               try { observer.disconnect() } catch { /* 已释放 */ }
             }
             document.documentElement.style.removeProperty('--sao-left-fade')
+            document.documentElement.removeAttribute(SIDEBAR_MIN_ATTR)
           }
         })
 
@@ -5925,10 +8069,16 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           return () => { cancelled = true; unsubscribe() }
         })
 
-        // 2.5) 壁纸 + UI 透明：加载元信息 → 写 html 属性/CSS 变量；偏好变化重载；停用复原
+        // 2.5) 壁纸 + UI 透明：加载元信息 → 写 html 属性/CSS 变量；停用复原
+        //      v48：只有「来源 / 适配 / 开关」变了才重建层；亮度、倍速之类的
+        //      效果偏好只走 applyWallpaperFx()，否则拖一次滑块视频就重启一次。
         ctx.effect(() => {
           let cancelled = false
-          const run = async () => {
+          let lastSource = null
+          let lastStructure = null
+          let runSeq = 0
+
+          const loadSource = async () => {
             const prefs = store.prefs
             /* v37：选过 Wallpaper Engine 壁纸就优先用它；找不到（库没了/条目被删）退回图片 */
             if (prefs.weWall) {
@@ -5940,32 +8090,49 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             } else {
               await loadWallpaper(prefs.wallpaper)
             }
-            if (cancelled) return
-            applyWallpaper()
           }
-          void run()
-          const unsubscribe = store.subscribe(() => { void run() })
+
+          const run = async (first) => {
+            const seq = ++runSeq
+            const prefs = store.prefs
+            const sourceKey = [prefs.weWall, prefs.wallpaper, prefs.weDir].join('|')
+            if (first || sourceKey !== lastSource) {
+              lastSource = sourceKey
+              await loadSource()
+              /* 连点两张壁纸时，慢的那次不要覆盖快的那次 */
+              if (cancelled || seq !== runSeq) return
+              lastStructure = null
+            }
+            if (cancelled || seq !== runSeq) return
+            const structure = wallStructureKey()
+            if (structure !== lastStructure) {
+              lastStructure = structure
+              applyWallpaper()
+            } else {
+              applyWallpaperFx()
+              syncWallPlayback()
+            }
+          }
+
+          void run(true)
+          const unsubscribe = store.subscribe(() => { void run(false) })
           return () => {
             cancelled = true
             unsubscribe()
+            if (wallSlideTimer) { window.clearInterval(wallSlideTimer); wallSlideTimer = 0 }
             clearWallpaper()
           }
         })
 
-        // 2.55) 视频壁纸：页面在后台时暂停解码，回到前台继续
+        // 2.52) Scene 渲染页的回报（ready / error）—— error 退回作者预览图
         ctx.effect(() => {
-          const onVisibility = () => {
-            const el = document.getElementById(WALL_VIDEO_ID)
-            if (!el) return
-            if (document.hidden) {
-              try { el.pause() } catch { /* 已销毁 */ }
-            } else {
-              try {
-                const p = el.play()
-                if (p && typeof p.catch === 'function') p.catch(() => {})
-              } catch { /* 浏览器不支持 */ }
-            }
-          }
+          window.addEventListener('message', handleSceneMessage)
+          return () => window.removeEventListener('message', handleSceneMessage)
+        })
+
+        // 2.55) 壁纸省电：页面在后台时暂停视频解码 / Scene 渲染，回到前台继续
+        ctx.effect(() => {
+          const onVisibility = () => { syncWallPlayback() }
           document.addEventListener('visibilitychange', onVisibility)
           return () => document.removeEventListener('visibilitychange', onVisibility)
         })
@@ -6098,6 +8265,17 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           return () => {
             unsubscribe()
             applyScheme('native')
+          }
+        })
+
+        // 3.5) v43：界面形态（主菜单 / 时钟 / 浮窗切角）—— 同样是 html 属性，
+        //      改设置即时生效，卸载时三个属性一起摘掉，外观零残留。
+        ctx.effect(() => {
+          applySkin(store.prefs)
+          const unsubscribe = store.subscribe((prefs) => applySkin(prefs))
+          return () => {
+            unsubscribe()
+            clearSkin()
           }
         })
 
@@ -6234,7 +8412,32 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           label: 'SAO 界面皮肤',
         }, SaoSettings))
 
-        // 8) 真实 HP：会话作用域里的不可见探针，读 contextPressure 投影
+        // 8) 账户余额：读 settings-account 插件提供的 accountUi 快照（每 8s 一次 + 变更事件）
+        ctx.effect(() => {
+          const read = () => {
+            let service
+            try { service = ctx.get('accountUi') } catch { service = undefined }
+            if (!service || typeof service.getSnapshot !== 'function') {
+              publishBalance({ text: '—', title: '账户余额：账号插件未启用' })
+              return
+            }
+            let snapshot
+            try { snapshot = service.getSnapshot() } catch { snapshot = undefined }
+            publishBalance(balanceFromSnapshot(snapshot) || { text: '—', title: '账户余额：数据未就绪' })
+          }
+          read()
+          const timer = window.setInterval(read, 8000)
+          let off = null
+          try {
+            if (typeof ctx.on === 'function') off = ctx.on('account-ui/change', read)
+          } catch { /* 老版本宿主没有这个事件，靠轮询 */ }
+          return () => {
+            window.clearInterval(timer)
+            if (typeof off === 'function') { try { off() } catch { /* 已释放 */ } }
+          }
+        }, 'sao-ui: account balance')
+
+        // 9) 真实 HP：会话作用域里的不可见探针，读 contextPressure 投影
         //    放 loose list 槽位（utilities），渲染 null，不影响宿主 UI。
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities',

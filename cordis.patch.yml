@@ -17,6 +17,10 @@
         # 留空 = 从 Steam 库推导（…\steamapps\common\wallpaper_engine）。
         # 也可以直接填 wallpaper64.exe 的完整路径。
         wallpaperEnginePath: ''
+        # v48：Scene 实时渲染引擎（WebWallGL）。
+        # 留空 = 随包副本（vendor/webwallgl）→ 已安装的 webwallgl npm 包。
+        # 想换新版就填「引擎 .js 文件」或「webwallgl 包目录」的绝对路径。
+        webwallglPath: ''
         # 单张图片壁纸（和壁纸库二选一；设置页里选库壁纸会清掉这个）。
         # 留空 = 自动探测插件包同级的测试壁纸.png / prototype/assets/wallpaper.png
         wallpaperPath: ''

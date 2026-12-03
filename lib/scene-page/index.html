@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAO 场景壁纸</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05090f}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block}
+  #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    font:13px/1.6 system-ui,sans-serif;color:#9fc7e8;text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="msg"></div>
+<!-- 引擎是经典脚本（UMD）：必须在 renderer.js 之前加载 -->
+<script src="/engine/webwallgl.global.min.js"></script>
+<script src="./renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SAO UI v43 · 方案对照</title>
+<style>
+  :root{color-scheme:dark}
+  html,body{margin:0;background:#05090f;color:#dcecf8;
+    font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+  body{padding:30px 34px 60px}
+  h1{font-size:19px;font-weight:600;letter-spacing:.04em;margin:0 0 6px}
+  h1 em{font-style:normal;color:#7fd0ff}
+  .lead{font-size:12.5px;line-height:1.9;color:#93b0c7;margin:0 0 26px;max-width:900px}
+  h2{font-size:13.5px;letter-spacing:.16em;color:#7fd0ff;margin:34px 0 14px;
+    padding-bottom:8px;border-bottom:1px solid rgba(127,208,255,.22)}
+  h2 small{color:#5f7c92;letter-spacing:.06em;font-size:11px;margin-left:8px}
+  .grid{display:flex;flex-wrap:wrap;gap:18px}
+  .card{margin:0;width:max-content;border:1px solid rgba(127,208,255,.18);
+    background:rgba(8,18,30,.55);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .shot{overflow:hidden;line-height:0;border-bottom:1px solid rgba(127,208,255,.14)}
+  iframe{border:0;display:block;background:transparent}
+  figcaption{padding:9px 12px 11px;font-size:12px;color:#cfe8f8}
+  figcaption b{display:inline-block;min-width:16px;color:#7fd0ff;font-weight:600;margin-right:6px}
+  figcaption span{display:block;margin-top:3px;font-size:11px;line-height:1.6;color:#7fa8c4}
+  .note{margin-top:36px;font-size:11.5px;line-height:1.9;color:#5f7c92;max-width:900px}
+  .note code{color:#9fd2ef}
+</style>
+</head>
+<body>
+<h1>SAO UI <em>v43.2</em> · 形态方案对照</h1>
+<p class="lead">主菜单 / 浮窗切角两组是「同一份样式表 + html 属性」实现的，插件里可以在
+「设置 → 主菜单形态 / 浮窗切角」随时切换（即时生效）。时钟按你的要求整段退回 v42 的横版（表盘已复位成真圆）：
+一条横板 + 左边圆形表盘 + SYSTEM TIME / 日期 / LINK:ON。</p>
+
+<h2>一、主菜单形态 <small>四套都保留；B 的切角改成「切左下 + 右上」，C 的六角转 30°（上下边水平）</small></h2>
+<div class="grid">
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?menu=sao&view=menu" width="330" height="420" loading="eager" title="罗盘环"></iframe></div>
+    <figcaption><b>A</b> 罗盘环<span>SAO 风：双环描边 + 扫过的弧光；主钮换罗盘指针</span></figcaption>
+  </figure>
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?menu=strand&view=menu" width="330" height="420" loading="eager" title="切角块"></iframe></div>
+    <figcaption><b>B</b> 切角块<span>死亡搁浅风：58px 方钮、切左下+右上、切口亮边</span></figcaption>
+  </figure>
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?menu=hex&view=menu" width="330" height="420" loading="eager" title="六角核"></iframe></div>
+    <figcaption><b>C</b> 六角核<span>赛博 HUD：56px 正六边形（上下边水平）+ 内描边</span></figcaption>
+  </figure>
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?menu=rail&view=menu" width="330" height="420" loading="eager" title="数据导轨"></iframe></div>
+    <figcaption><b>D</b> 数据导轨<span>终端风：圆角方钮 + 左侧 2px 强调条</span></figcaption>
+  </figure>
+</div>
+
+<h2>二、时钟 <small>已退回上一版横版（表盘仍是圆），不再有形态切换</small></h2>
+<div class="grid">
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?view=clock" width="470" height="130" loading="eager" title="横版圆表盘"></iframe></div>
+    <figcaption><b>A</b> 横版圆表盘<span>按你的要求退回上一版：一条横板 + 左边圆形表盘 + SYSTEM TIME / 日期 / LINK:ON（不再有形态切换）</span></figcaption>
+  </figure>
+</div>
+
+<h2>三、浮窗左下切角线条 <small>默认已切到 C；三组底板（会话窗 / 右栏 / SAO 设置窗）共用一套变量</small></h2>
+<div class="grid">
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?chamfer=clean&view=window" width="440" height="330" loading="eager" title="净切"></iframe></div>
+    <figcaption><b>A</b> 净切<span>34px 切角，一条 1.4px 斜线正好压在切边上</span></figcaption>
+  </figure>
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?chamfer=double&view=window" width="440" height="330" loading="eager" title="双斜线"></iframe></div>
+    <figcaption><b>B</b> 双斜线<span>34px 切角 + 内侧亮线（内退 4.5px）+ 26px 底边短线</span></figcaption>
+  </figure>
+
+  <figure class="card">
+    <div class="shot"><iframe src="preview-v43.html?chamfer=notch&view=window" width="440" height="330" loading="eager" title="刻度切"></iframe></div>
+    <figcaption><b>C</b> 刻度切<span>30px 切角 + 三层平行短斜线（已选为默认）</span></figcaption>
+  </figure>
+</div>
+
+<p class="note">卡片里是 iframe，会各自按自己的参数渲染。真插件里切角同时作用于「会话浮窗 / 右栏 / SAO 设置窗」，
+右下角还有一对角标括号（卡片的 <code>.sao-win</code> 层就是那对角标）。
+v43.1 起窗口的投影画在底板层上（跟着切角走），所以左下角不会再有那个直角投影；
+右栏关掉后也不会再留一个阴影框。</p>
+</body>
+</html>

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import {
   createWallpaperEngineApi,
@@ -93,6 +94,16 @@ async function makeLibrary() {
   await write('1007/app.js', Buffer.from('console.log(1)'))
   await write('1007/preview.jpg', JPG)
 
+  // 1008：WE 图片项目（preset）—— 目录幻灯片 + 切换间隔（2 = 5 分钟）
+  await write('1008/project.json', project({
+    type: 'image',
+    preview: 'preview.jpg',
+    title: '图片项目',
+    preset: { wallpapermode: 2, customdirectory: 'images', imageswitchtimes: 2 },
+  }))
+  await write('1008/preview.jpg', JPG)
+  for (const name of ['1.jpg', '2.jpg', '10.jpg']) await write('1008/images/' + name, JPG)
+
   // 非数字目录：不是工坊条目，忽略
   await write('README.txt', Buffer.from('not a wallpaper', 'utf8'))
 
@@ -104,9 +115,9 @@ const itemRoot = join(root, '1001')
 
 /* ---------------- 扫库 ---------------- */
 
-await t('扫库：列出 4 项（Asset / 空目录 / 非数字目录都不列）', async () => {
+await t('扫库：列出 6 项（Asset / 空目录 / 非数字目录都不列）', async () => {
   const items = await scanWeLibrary(root)
-  assert.deepEqual(items.map((i) => i.id).sort(), ['1001', '1002', '1004', '1005', '1007'])
+  assert.deepEqual(items.map((i) => i.id).sort(), ['1001', '1002', '1004', '1005', '1007', '1008'])
 })
 
 await t('扫库：video 类 → kind=video + 有 videoPath', async () => {
@@ -119,11 +130,13 @@ await t('扫库：video 类 → kind=video + 有 videoPath', async () => {
   assert.equal(video.videoPath, join(itemRoot, 'scene.mp4'))
 })
 
-await t('扫库：scene 类 → kind=image（只有预览图）', async () => {
+await t('扫库：scene 类 → kind=scene，主容器解析到 scene.pkg', async () => {
   const items = await scanWeLibrary(root)
   const scene = items.find((i) => i.id === '1002')
-  assert.equal(scene.kind, 'image')
+  assert.equal(scene.kind, 'scene')
   assert.equal(scene.hasVideo, false)
+  assert.equal(scene.sceneEntry, 'scene.pkg')
+  assert.equal(scene.mainPath, join(root, '1002', 'scene.pkg'))
   assert.equal(scene.previewPath, join(root, '1002', 'preview.jpg'))
 })
 
@@ -180,10 +193,12 @@ await t('库根：显式 dir 优先，source=request', async () => {
   assert.equal(data.found, true)
   assert.equal(data.source, 'request')
   assert.equal(data.root, root)
-  assert.equal(data.counts.total, 5)
+  assert.equal(data.counts.total, 6)
   assert.equal(data.counts.video, 1)
-  assert.equal(data.counts.image, 4)
+  assert.equal(data.counts.image, 3)
   assert.equal(data.counts.web, 1)
+  assert.equal(data.counts.scene, 1)
+  assert.equal(data.counts.picture, 1)
 })
 
 await t('库根：给 `…/workshop/content` 父级也认（自动补 431960）', async () => {
@@ -316,6 +331,97 @@ await t('媒体：库根缺失 → 404 no-library', async () => {
   assert.equal((await res.json()).reason, 'no-library')
 })
 
+/* ---------------- v48：Scene / 图片项目 / 回环媒体源 ---------------- */
+
+const PLUGIN_DIR = fileURLToPath(new URL('..', import.meta.url))
+
+await t('扫库 v48：图片项目 → preset 目录 + 自然序 + 切换间隔', async () => {
+  const items = await scanWeLibrary(root)
+  const picture = items.find((i) => i.id === '1008')
+  assert.equal(picture.kind, 'image')
+  assert.deepEqual(picture.slides, ['images/1.jpg', 'images/2.jpg', 'images/10.jpg'])
+  assert.equal(picture.slideIntervalMs, 300000)
+  assert.equal(picture.imageEntry, 'images/1.jpg')
+})
+
+const sceneApi = mkApi({
+  configured: root,
+  defaults: [],
+  steam: false,
+  weExecutables: [],
+  sceneEngineCandidates: [join(PLUGIN_DIR, 'vendor', 'webwallgl', 'webwallgl.global.min.js')],
+})
+
+await t('/we 清单 v48：scene 给渲染页 URL，图片项目给 slides', async () => {
+  const data = await (await sceneApi.handleList(new URL('http://x/we'))).json()
+  const scene = data.items.find((i) => i.id === '1002')
+  assert.match(scene.sceneUrl, /\/scene\/index\.html\?id=1002/)
+  assert.equal(scene.sceneBytes, 64)
+  assert.equal(data.sceneEngine.found, true)
+  const picture = data.items.find((i) => i.id === '1008')
+  assert.equal(picture.slides.length, 3)
+  assert.match(picture.slides[0].url, /kind=slide&p=images%2F1\.jpg/)
+})
+
+await t('回环源：Scene 渲染页 / 引擎 / 渲染脚本都能取到', async () => {
+  const data = await (await sceneApi.handleList(new URL('http://x/we'))).json()
+  const origin = data.webOrigin
+  const page = await fetch(origin + '/scene/index.html')
+  assert.equal(page.status, 200)
+  assert.match(await page.text(), /webwallgl/i)
+  const engine = await fetch(origin + '/engine/webwallgl.global.min.js', { method: 'HEAD' })
+  assert.equal(engine.status, 200)
+  assert.ok(Number(engine.headers.get('content-length')) > 100000)
+  const renderer = await fetch(origin + '/scene/renderer.js')
+  assert.equal(renderer.status, 200)
+})
+
+await t('回环源：/wall/<id>/<file> 支持 Range（scene.pkg 靠它流式读）', async () => {
+  const data = await (await sceneApi.handleList(new URL('http://x/we'))).json()
+  const res = await fetch(data.webOrigin + '/wall/1002/scene.pkg', { headers: { range: 'bytes=0-7' } })
+  assert.equal(res.status, 206)
+  assert.equal(res.headers.get('content-range'), 'bytes 0-7/64')
+  assert.equal(res.headers.get('content-type'), 'application/octet-stream')
+  assert.equal((await res.arrayBuffer()).byteLength, 8)
+})
+
+await t('回环源：非白名单扩展名 / 路径穿越 / 未知 id 全部拒绝', async () => {
+  const data = await (await sceneApi.handleList(new URL('http://x/we'))).json()
+  const origin = data.webOrigin
+  const exe = await fetch(origin + '/wall/1002/app.exe')
+  assert.equal(exe.status, 403)
+  for (const path of [
+    '/wall/1002/../../etc/passwd',
+    '/wall/1002/%2e%2e%2fsecret',
+    '/wall/999999/scene.pkg',
+  ]) {
+    const res = await fetch(origin + path)
+    assert.ok([403, 404].includes(res.status), path + ' → ' + res.status)
+  }
+})
+
+await t('媒体 v48：image / slide（幻灯片只认扫描白名单）', async () => {
+  const image = await sceneApi.handleMedia(
+    new URL('http://x/we/media?id=1008&kind=image'),
+    new Request('http://x/we/media'),
+  )
+  assert.equal(image.status, 200)
+  assert.equal(image.headers.get('content-type'), 'image/jpeg')
+
+  const slide = await sceneApi.handleMedia(
+    new URL('http://x/we/media?id=1008&kind=slide&p=' + encodeURIComponent('images/2.jpg')),
+    new Request('http://x/we/media'),
+  )
+  assert.equal(slide.status, 200)
+
+  const bad = await sceneApi.handleMedia(
+    new URL('http://x/we/media?id=1008&kind=slide&p=' + encodeURIComponent('images/9.jpg')),
+    new Request('http://x/we/media'),
+  )
+  assert.equal(bad.status, 404)
+  assert.equal((await bad.json()).reason, 'no-slide')
+})
+
 /* ---------------- Range 解析（纯函数） ---------------- */
 
 await t('parseRange：没带 Range → null', async () => {
@@ -341,7 +447,7 @@ await t('index.js：/we 与 /we/media 都挂到同一个前缀路由下', async 
   const list = await host.handle(new Request('http://127.0.0.1:1' + ROUTE_PREFIX + '/we'))
   const data = await list.json()
   assert.equal(data.found, true)
-  assert.equal(data.items.length, 5)
+  assert.equal(data.items.length, 6)
 
   const media = await host.handle(new Request(
     'http://127.0.0.1:1' + ROUTE_PREFIX + '/we/media?id=1001&kind=video',

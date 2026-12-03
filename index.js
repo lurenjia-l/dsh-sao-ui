@@ -4,9 +4,10 @@
  * 职责很窄：把用户本机 SAO Utils 主题目录里的**白名单素材**通过一个 HTTP 前缀路由
  * 暴露给同源的 Web 客户端。所有 UI 都在 client.js。
  *
- * v37 起同一个前缀下还挂了**Wallpaper Engine 壁纸库**（`/we`、`/we/media`）：
- * 扫 Steam 创意工坊目录，把动态壁纸的 mp4 以支持 Range 的流下发，scene 类给 preview 静帧。
- * 素材仍然一个字节都不打包（见 lib/wallpaper-engine.js）。
+ * v37 起同一个前缀下还挂了**Wallpaper Engine 壁纸库**（`/we`、`/we/media`）。
+ * v48 起 Host 额外起一个只监听回环的**媒体源**：Scene 渲染页、WebWallGL 引擎与整份壁纸
+ * 目录（`scene.pkg` 走 Range/206），客户端据此把 Scene 实时渲染出来；视频 / 图片 /
+ * 幻灯片仍走应用源。素材仍然一个字节都不打包（见 lib/wallpaper-engine.js）。
  *
  * 之所以用 HTTP 路由而不是包内 RPC：本版本的打包插件没有可用的
  * `harness.handle` / `host.call`（那是动态插件求值器的 builtin），
@@ -341,6 +342,8 @@ export function createAssetApi(options = {}) {
       defaults: Array.isArray(options.wallpaperEngineRoots) ? options.wallpaperEngineRoots : undefined,
       /* v39：WE 安装目录（-control openWallpaper 用它真渲染 scene） */
       wallpaperEnginePath: typeof options.wallpaperEnginePath === 'string' ? options.wallpaperEnginePath : '',
+      /* v48：Scene 实时渲染引擎（WebWallGL）。留空 = 随包副本 → 已安装 npm 包 */
+      webwallglPath: typeof options.webwallglPath === 'string' ? options.webwallglPath : '',
       ...(typeof options.spawn === 'function' ? { spawn: options.spawn } : {}),
     })
 
@@ -749,6 +752,8 @@ export function apply(ctx, config = {}) {
     wallpaperEngineDir: typeof config.wallpaperEngineDir === 'string' ? config.wallpaperEngineDir : '',
     /* v39：Wallpaper Engine 安装目录（留空 = 从 Steam 库推导；`-control openWallpaper` 用） */
     wallpaperEnginePath: typeof config.wallpaperEnginePath === 'string' ? config.wallpaperEnginePath : '',
+    /* v48：Scene 实时渲染引擎（留空 = 随包 WebWallGL → 已安装 npm 包） */
+    webwallglPath: typeof config.webwallglPath === 'string' ? config.webwallglPath : '',
     fontPath: typeof config.fontPath === 'string' ? config.fontPath : '',
     appSoundsDir: typeof config.appSoundsDir === 'string' ? config.appSoundsDir : '',
     startup,

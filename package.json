@@ -1,7 +1,7 @@
 {
   "name": "dsh-sao-ui",
-  "version": "1.4.0",
-  "description": "SAO 风格 DSH 界面皮肤：把左侧边栏接管为 SAO 主钮级联菜单，素材在运行时从本机 SAO Utils 主题目录读取（不随包分发）；可浏览并播放本机 Wallpaper Engine 壁纸库。",
+  "version": "2.0.0",
+  "description": "SAO 风格 DSH 界面皮肤：把左侧边栏接管为 SAO 主钮级联菜单，素材在运行时从本机 SAO Utils 主题目录读取（不随包分发）；v48 起可实时渲染 Wallpaper Engine 的 Scene / 视频 / 网页 / 图片壁纸，并带画面与播放效果。",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
     "startup.js",
     "client.js",
     "lib",
+    "vendor",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -28,7 +29,8 @@
     "ui",
     "sao",
     "sao-utils",
-    "wallpaper-engine"
+    "wallpaper-engine",
+    "webwallgl"
   ],
   "repository": {
     "type": "git",
@@ -43,7 +45,8 @@
   },
   "scripts": {
     "test": "node --test --test-isolation=none \"test/*.test.mjs\"",
-    "pack-check": "node test/pack-check.mjs ."
+    "pack-check": "node test/pack-check.mjs .",
+    "verify:client": "node scripts/verify-client-render.mjs"
   },
   "dsh": {
     "bundle": {
