@@ -2,12 +2,7 @@
     - id: dsh-sao-ui
       name: 'dsh-sao-ui'
       config:
-        # 留空 = 自动探测（E:\SteamLibrary\...\com.gpbeta.theme.sao）
-        # 也可填自定义路径，例如 D:\Games\SAO Utils 2\Packages\com.gpbeta.theme.sao
-        assetsDir: ''
-        # 第二个素材根：程序自带的 Sounds（通用名音效，如 PopupPanel.wav）。
-        # 留空 = 从 assetsDir 往上两级推导（…\SAO Utils 2\Sounds）
-        appSoundsDir: ''
+        # v52 起贴图 / 音频 / 字体全部随包（assets/），不再读本机 SAO Utils 目录。
         # v37：Wallpaper Engine 创意工坊壁纸库。
         # 留空 = 自动探测：默认 D:\SteamLibrary\steamapps\workshop\content\431960，
         # 再不行就从 Steam 的 libraryfolders.vdf 里把所有库扒一遍（431960 = Wallpaper Engine）。
@@ -21,19 +16,17 @@
         # 留空 = 随包副本（vendor/webwallgl）→ 已安装的 webwallgl npm 包。
         # 想换新版就填「引擎 .js 文件」或「webwallgl 包目录」的绝对路径。
         webwallglPath: ''
-        # 单张图片壁纸（和壁纸库二选一；设置页里选库壁纸会清掉这个）。
-        # 留空 = 自动探测插件包同级的测试壁纸.png / prototype/assets/wallpaper.png
+        # 本地图片壁纸（和壁纸库二选一；设置页里选库壁纸会清掉这个）。
+        # 留空 = 没有本地壁纸（不再自动探测测试壁纸）；设置页「本地壁纸」里也能直接填。
         wallpaperPath: ''
-        # SAOUI-Regular.otf 的显式路径；留空 = 从主题包根往上两级找 Fonts/。
-        fontPath: ''
         # v34 启动画面（Link Start）。脚本注入在 index.html 的 <head>，
         # 早于界面加载；关掉就完全不注入。
         startup: true
-        # 启动语音 id，对应素材目录 Sounds/LinkStart.<id>.wav
+        # 启动语音 id，对应包内 assets/audio/Sounds/LinkStart.<id>.wav
         # 可用 id：SAO.Kirito / SAO.Asuna / ALO.Kirito / ALO.Asuna / ALO.Leafa /
         #          GGO.Kirito / GGO.Kirito2 / GGO.Sinon / GGO.Sinon2 / none
         startupVoice: 'SAO.Kirito'
-        # 加载音效（下潜声）id，对应 Sounds/Startup.<id>.wav
+        # 加载音效（下潜声）id，对应包内 assets/audio/Sounds/Startup.<id>.wav
         # 可用 id：SAO.NerveGear / ALO.NerveGear / ALO.AmuSphere / GGO.AmuSphere / none
         startupSfx: 'SAO.NerveGear'
         # 加载音效比动画起点晚多少毫秒起（默认 620ms：等「Link Start!」说完）

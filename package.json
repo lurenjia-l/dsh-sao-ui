@@ -1,24 +1,28 @@
 {
   "name": "dsh-sao-ui",
-  "version": "2.0.0",
-  "description": "SAO 风格 DSH 界面皮肤：把左侧边栏接管为 SAO 主钮级联菜单，素材在运行时从本机 SAO Utils 主题目录读取（不随包分发）；v48 起可实时渲染 Wallpaper Engine 的 Scene / 视频 / 网页 / 图片壁纸，并带画面与播放效果。",
-  "license": "MIT",
+  "version": "2.7.4",
   "type": "module",
+  "icon": "icon.png",
+  "description": "SAO 风格 DSH 界面皮肤：把左侧边栏接管为 SAO 主钮级联菜单；12 张贴图、35 个音效与 SAOUI 字体随插件打包在 assets/；v48 起可实时渲染 Wallpaper Engine 的 Scene / 视频 / 网页 / 图片壁纸，并带画面与播放效果；v55 起助手消息末尾的原生操作按钮与思考/运行用时融入 SAO 主题（v56 无框细线分隔；v57 NPC 对话框收尾卡片；v58 提高对比色；v59 收尾操作栏常显）。",
+  "license": "MIT",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.png"
   },
   "files": [
     "index.js",
     "startup.js",
     "client.js",
     "lib",
+    "assets",
     "vendor",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
+    "icon.png",
     "icon.svg"
   ],
   "keywords": [

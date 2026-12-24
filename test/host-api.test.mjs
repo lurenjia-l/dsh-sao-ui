@@ -6,10 +6,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import {
-  createAssetApi, ROUTE_PREFIX, AUTO_CANDIDATES,
+  createAssetApi, ROUTE_PREFIX,
   startupSettingsOf, startupScriptOf, STARTUP_TOKEN,
 } from '../index.js'
-import { NEEDED_ASSETS } from '../lib/whitelist.js'
 
 const pass = []
 const fails = []
@@ -29,137 +28,111 @@ function assetUrl(params, init) {
 }
 async function bodyJson(res) { return JSON.parse(await res.text()) }
 
-// 造一个假素材根：只需要标志文件 hp-main.png（本版 ROOT_MARKER）
 const tmpBases = []
-async function makeFakeRoot({ oversized = false } = {}) {
-  const base = await mkdtemp(join(tmpdir(), 'sao-ui-test-'))
-  tmpBases.push(base)
-  const root = join(base, 'com.gpbeta.theme.sao')
-  await mkdir(join(root, 'Images', 'etc'), { recursive: true })
-  const bytes = oversized ? Buffer.alloc(600 * 1024, 7) : Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4])
-  await writeFile(join(root, 'Images', 'etc', 'hp-main.png'), bytes)
-  return root
-}
 
-const fakeRoot = await makeFakeRoot()
-const oversizeRoot = await makeFakeRoot({ oversized: true })
-
-// ---------- 降级路径（spec §1 / §4 明确要求实测） ----------
-await t('无素材目录 → found:false 且不报错', async () => {
+// ---------- v51：素材全部随包 ----------
+await t('state：不依赖素材目录，found:true / source=bundled', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(stateUrl({ need: 'Images/etc/hp-main.png' }))
+  const res = await api.handle(stateUrl({ need: 'Images/etc/hp-main.png,Images/etc/clock-bg.png' }))
   const data = await bodyJson(res)
   assert.equal(data.ok, true)
-  assert.equal(data.found, false)
+  assert.equal(data.found, true)
   assert.equal(data.root, null)
-  assert.deepEqual(data.available, [])
+  assert.equal(data.source, 'bundled')
+  assert.deepEqual(data.available, ['Images/etc/hp-main.png', 'Images/etc/clock-bg.png'])
+  assert.equal(data.images.count, 12)
 })
 
-await t('无素材目录 → 取素材返回 404（客户端应走纯 CSS 形态）', async () => {
+await t('state：默认清单 = 12 贴图 + 35 音频（47 个全部可用）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png' }))
-  assert.equal(res.status, 404)
+  const data = await bodyJson(await api.handle(stateUrl({})))
+  assert.equal(data.available.length, 47)
+  assert.equal(data.available.filter((rel) => rel.startsWith('Images/')).length, 12)
+  assert.equal(data.available.filter((rel) => rel.startsWith('Sounds/')).length, 35)
+  assert.equal(data.audio.count, 35)
+  assert.equal(data.images.count, 12)
 })
 
-// ---------- 有素材目录 ----------
-await t('显式目录 → found:true / source=request / 列出可用素材', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(stateUrl({
-    dir: fakeRoot,
-    need: 'Images/etc/hp-main.png,Images/etc/clock-bg.png',
-  }))
-  const data = await bodyJson(res)
+await t('state：字体缺失时退回系统字体（素材照常）', async () => {
+  const api = createAssetApi({ fontFile: join(tmpdir(), 'sao-ui-no-such-font.otf') })
+  const data = await bodyJson(await api.handle(stateUrl({ need: 'Images/etc/hp-main.png' })))
   assert.equal(data.found, true)
-  assert.equal(data.source, 'request')
   assert.deepEqual(data.available, ['Images/etc/hp-main.png'])
+  assert.equal(data.font.found, false)
 })
 
-await t('config.assetsDir 生效（客户端不传 dir 时）', async () => {
-  const api = createAssetApi({ configured: fakeRoot, autoCandidates: [] })
-  const res = await api.handle(stateUrl({ need: 'Images/etc/hp-main.png' }))
-  const data = await bodyJson(res)
-  assert.equal(data.found, true)
-  assert.equal(data.source, 'config')
-})
-
-await t('返回真实字节 + 正确 content-type', async () => {
+await t('贴图：返回真实字节 + 正确 content-type', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', dir: fakeRoot }))
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', src: 'bundled' }))
   assert.equal(res.status, 200)
   assert.equal(res.headers.get('content-type'), 'image/png')
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
+  assert.match(res.headers.get('cache-control'), /max-age/u)
   const buf = new Uint8Array(await res.arrayBuffer())
-  assert.equal(buf.byteLength, 8)
+  assert.equal(buf.byteLength, 6462)
   assert.equal(buf[0], 0x89)
 })
 
 await t('dataurl=1 返回 data URL', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', dir: fakeRoot, dataurl: '1' }))
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', src: 'bundled', dataurl: '1' }))
   const data = await bodyJson(res)
   assert.equal(data.ok, true)
   assert.match(data.dataUrl, /^data:image\/png;base64,/)
 })
 
-await t('HEAD 只回头不带体', async () => {
+await t('贴图 HEAD：只回头 + 长度正确', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', dir: fakeRoot }, { method: 'HEAD' }))
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', src: 'bundled' }, { method: 'HEAD' }))
   assert.equal(res.status, 200)
-  assert.equal(res.headers.get('content-length'), '8')
+  assert.equal(res.headers.get('content-length'), '6462')
   assert.equal((await res.arrayBuffer()).byteLength, 0)
 })
 
-// ---------- 本版收窄：旧素材必须被拒 ----------
+// ---------- 清单外 / 旧路径必须被拒 ----------
+await t('清单外贴图 → 403 bundled-image-not-allowed', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main-ex.png', src: 'bundled' }))
+  assert.equal(res.status, 403)
+  assert.equal((await bodyJson(res)).reason, 'bundled-image-not-allowed')
+})
+
 await t('Images/background/btn.png 已移出白名单 → 403', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/background/btn.png', dir: fakeRoot }))
+  const res = await api.handle(assetUrl({ p: 'Images/background/btn.png', src: 'bundled' }))
   assert.equal(res.status, 403)
   assert.equal((await bodyJson(res)).reason, 'image-dir-not-allowed')
 })
 
-await t('Images/etc/panel.png 已进入白名单（fakeRoot 里没有 → 404，不是 403）', async () => {
+await t('src 参数被忽略（旧客户端的 src=theme 也读包内）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/panel.png', dir: fakeRoot }))
-  assert.equal(res.status, 404)
-  assert.equal((await bodyJson(res)).reason, 'not-found')
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', src: 'theme' }))
+  assert.equal(res.status, 200)
+  assert.equal((await res.arrayBuffer()).byteLength, 6462)
 })
 
 // ---------- 安全闸门 ----------
 await t('路径穿越被拒（403）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: '../../etc/passwd', dir: fakeRoot }))
+  const res = await api.handle(assetUrl({ p: '../../etc/passwd', src: 'bundled' }))
   assert.equal(res.status, 403)
 })
 
 await t('盘符绝对路径被拒（403）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'E:\\Windows\\win.ini', dir: fakeRoot }))
+  const res = await api.handle(assetUrl({ p: 'E:\\Windows\\win.ini', src: 'bundled' }))
   assert.equal(res.status, 403)
-})
-
-await t('v34：启动语音放行（fakeRoot 里没有该文件 → 404，不是 403）', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Sounds/LinkStart.SAO.Kirito.wav', dir: fakeRoot }))
-  assert.equal(res.status, 404)
-  assert.equal((await bodyJson(res)).reason, 'not-found')
-})
-
-await t('v35.1：Ready 放行（fakeRoot 里没有 → 404，不是 403）', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Sounds/Ready.SAO.Welcome.wav', dir: fakeRoot }))
-  assert.equal(res.status, 404)
-  assert.equal((await bodyJson(res)).reason, 'not-found')
 })
 
 await t('可执行扩展被拒（403）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/screenshot.exe', dir: fakeRoot }))
+  const res = await api.handle(assetUrl({ p: 'Images/etc/screenshot.exe', src: 'bundled' }))
   assert.equal(res.status, 403)
 })
 
 await t('非 GET/HEAD 被拒（405）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', dir: fakeRoot }, { method: 'POST' }))
+  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', src: 'bundled' }, { method: 'POST' }))
   assert.equal(res.status, 405)
 })
 
@@ -167,13 +140,6 @@ await t('未知子路径 404', async () => {
   const api = createAssetApi({ autoCandidates: [] })
   const res = await api.handle(new Request(BASE + '/nope'))
   assert.equal(res.status, 404)
-})
-
-await t('单文件超 512KB 被拒（413）', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Images/etc/hp-main.png', dir: oversizeRoot }))
-  assert.equal(res.status, 413)
-  assert.equal((await bodyJson(res)).reason, 'file-too-large')
 })
 
 // ---------- 壁纸端点 ----------
@@ -236,148 +202,142 @@ await t('壁纸：请求路径失效时回落到 config', async () => {
   assert.equal(data.path, wallPng)
 })
 
-// ---------- SAOUI 字体端点（v31） ----------
-// 假 SAO Utils 安装目录：<base>/SAO Utils 2/Packages/com.gpbeta.theme.sao + <base>/SAO Utils 2/Fonts/SAOUI-Regular.otf
-async function makeFakeUtils({ font = true, fontBytes = 91052 } = {}) {
-  const base = await mkdtemp(join(tmpdir(), 'sao-ui-utils-'))
-  tmpBases.push(base)
-  const root = join(base, 'SAO Utils 2', 'Packages', 'com.gpbeta.theme.sao')
-  await mkdir(join(root, 'Images', 'etc'), { recursive: true })
-  await writeFile(join(root, 'Images', 'etc', 'hp-main.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
-  if (font) {
-    await mkdir(join(base, 'SAO Utils 2', 'Fonts'), { recursive: true })
-    await writeFile(join(base, 'SAO Utils 2', 'Fonts', 'SAOUI-Regular.otf'), Buffer.alloc(fontBytes, 9))
-  }
-  return root
-}
-
+// ---------- SAOUI 字体端点（v31 → v52：字体随包） ----------
 function fontUrl(params, init) {
   return new Request(BASE + '/font?' + new URLSearchParams(params).toString(), init)
 }
 
-const utilsRoot = await makeFakeUtils()
-const utilsNoFont = await makeFakeUtils({ font: false })
-const utilsBigFont = await makeFakeUtils({ fontBytes: 600 * 1024 })
-
-await t('字体：从主题包推导 SAO Utils Fonts/SAOUI-Regular.otf', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const data = await bodyJson(await api.handle(fontUrl({ meta: '1', dir: utilsRoot })))
+await t('字体：从插件包内读 SAOUI-Regular.otf', async () => {
+  const api = createAssetApi({})
+  const data = await bodyJson(await api.handle(fontUrl({ meta: '1' })))
   assert.equal(data.ok, true)
   assert.equal(data.found, true)
-  assert.match(data.path, /SAO Utils 2[\\/]Fonts[\\/]SAOUI-Regular\.otf$/u)
+  assert.equal(data.bundled, true)
   assert.equal(data.size, 91052)
 })
 
 await t('字体字节：content-type=font/otf + nosniff + 可缓存', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const res = await api.handle(fontUrl({ dir: utilsRoot }))
+  const api = createAssetApi({})
+  const res = await api.handle(fontUrl({}))
   assert.equal(res.status, 200)
   assert.equal(res.headers.get('content-type'), 'font/otf')
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
   assert.match(res.headers.get('cache-control'), /max-age/u)
+  assert.equal((await res.arrayBuffer()).byteLength, 91052)
 })
 
 await t('字体 HEAD：只回头不带体', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const res = await api.handle(fontUrl({ dir: utilsRoot }, { method: 'HEAD' }))
+  const api = createAssetApi({})
+  const res = await api.handle(fontUrl({}, { method: 'HEAD' }))
   assert.equal(res.status, 200)
   assert.equal(res.headers.get('content-length'), '91052')
   assert.equal((await res.arrayBuffer()).byteLength, 0)
 })
 
-await t('字体：安装目录里没有字体 → 404 no-font（退回系统字体）', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const res = await api.handle(fontUrl({ dir: utilsNoFont }))
+await t('字体：文件缺失 → 404 no-font（退回系统字体）', async () => {
+  const api = createAssetApi({ fontFile: join(tmpdir(), 'sao-ui-no-such-font.otf') })
+  const res = await api.handle(fontUrl({}))
   assert.equal(res.status, 404)
   assert.equal((await bodyJson(res)).reason, 'no-font')
 })
 
 await t('字体：超过 512KB 的字体文件被忽略', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const data = await bodyJson(await api.handle(fontUrl({ meta: '1', dir: utilsBigFont })))
+  const dir = await mkdtemp(join(tmpdir(), 'sao-ui-bigfont-'))
+  tmpBases.push(dir)
+  const big = join(dir, 'big.otf')
+  await writeFile(big, Buffer.alloc(600 * 1024, 9))
+  const api = createAssetApi({ fontFile: big })
+  const data = await bodyJson(await api.handle(fontUrl({ meta: '1' })))
   assert.equal(data.found, false)
 })
 
-await t('字体：config.fontPath 显式指定文件', async () => {
-  const api = createAssetApi({
-    autoCandidates: [],
-    fontCandidates: [],
-    fontPath: join(utilsRoot, '..', '..', 'Fonts', 'SAOUI-Regular.otf'),
-  })
-  const data = await bodyJson(await api.handle(fontUrl({ meta: '1' })))
-  assert.equal(data.found, true)
-})
-
 await t('字体：state 里带 font.found', async () => {
-  const api = createAssetApi({ autoCandidates: [], fontCandidates: [] })
-  const data = await bodyJson(await api.handle(stateUrl({ dir: utilsRoot })))
-  assert.equal(data.font.found, true)
+  const ok = await bodyJson(await createAssetApi({}).handle(stateUrl({})))
+  assert.equal(ok.font.found, true)
+  const missing = await bodyJson(await createAssetApi({
+    fontFile: join(tmpdir(), 'sao-ui-no-such-font.otf'),
+  }).handle(stateUrl({})))
+  assert.equal(missing.font.found, false)
 })
 
-// ---------- 启动画面端点（v34） ----------
-async function makeVoiceRoot() {
-  const base = await mkdtemp(join(tmpdir(), 'sao-ui-voice-'))
-  tmpBases.push(base)
-  const root = join(base, 'com.gpbeta.theme.sao')
-  await mkdir(join(root, 'Images', 'etc'), { recursive: true })
-  await mkdir(join(root, 'Sounds'), { recursive: true })
-  await writeFile(join(root, 'Images', 'etc', 'hp-main.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
-  await writeFile(join(root, 'Sounds', 'LinkStart.SAO.Kirito.wav'), Buffer.alloc(176510, 1))
-  await writeFile(join(root, 'Sounds', 'LinkStart.ALO.Asuna.wav'), Buffer.alloc(194086, 1))
-  await writeFile(join(root, 'Sounds', 'Startup.SAO.NerveGear.wav'), Buffer.alloc(688006, 1))
-  await writeFile(join(root, 'Sounds', 'Startup.GGO.AmuSphere.wav'), Buffer.alloc(776206, 1))
-  await writeFile(join(root, 'Sounds', 'Ready.SAO.Welcome.wav'), Buffer.alloc(352846, 1))
-  await writeFile(join(root, 'Sounds', 'Feedback.SAO.Click.wav'), Buffer.alloc(88246, 1))
-  return root
-}
-
-const voiceRoot = await makeVoiceRoot()
-
+// ---------- 启动画面端点（v34 → v50：语音/音效随包） ----------
 function startupUrl(params) {
   return new Request(BASE + '/startup?' + new URLSearchParams(params).toString())
 }
 
-await t('startup meta：列出本机实际存在的 LinkStart 语音（不含 Ready / Feedback）', async () => {
+await t('startup meta：语音/音效列表来自随包清单，不依赖素材目录', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const data = await bodyJson(await api.handle(startupUrl({ dir: voiceRoot })))
+  const data = await bodyJson(await api.handle(startupUrl({})))
   assert.equal(data.ok, true)
-  assert.deepEqual(data.voices, ['ALO.Asuna', 'SAO.Kirito'])
+  assert.equal(data.voices.length, 9)
+  assert.equal(data.voices.includes('SAO.Kirito'), true)
+  assert.deepEqual(data.sfx, ['ALO.AmuSphere', 'ALO.NerveGear', 'GGO.AmuSphere', 'SAO.NerveGear'])
   assert.equal(data.startup.enabled, true)
   assert.equal(data.startup.voice, 'SAO.Kirito')
-})
-
-await t('startup meta：列出本机实际存在的 Startup 加载音效', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const data = await bodyJson(await api.handle(startupUrl({ dir: voiceRoot })))
-  assert.deepEqual(data.sfx, ['GGO.AmuSphere', 'SAO.NerveGear'])
   assert.equal(data.startup.sfx, 'SAO.NerveGear')
   assert.equal(data.startup.sfxDelay, 620)
+  assert.equal(data.root, null)
+  assert.equal(data.audio.bundled, true)
+  assert.equal(data.audio.count, 35)
+  assert.equal(data.audio.dir, 'assets/audio')
+  assert.equal(data.images.count, 12)
+  assert.equal(data.images.dir, 'assets/images')
 })
 
-await t('startup meta：加载音效文件可经 /asset 取到 wav 字节', async () => {
+await t('startup meta：给 dir 也不改变列表（root 恒为 null）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Sounds/Startup.SAO.NerveGear.wav', dir: voiceRoot }))
+  const data = await bodyJson(await api.handle(startupUrl({ dir: 'E:\\nope' })))
+  assert.equal(data.root, null)
+  assert.equal(data.voices.length, 9)
+  assert.equal(data.sfx.length, 4)
+})
+
+await t('v54 startup?script=1：返回完整的启动脚本，供桌面版客户端兜底加载', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(startupUrl({ script: '1' }))
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('content-type') || '', /^text\/javascript/u)
+  assert.equal(res.headers.get('cache-control'), 'no-store')
+  const text = await res.text()
+  assert.equal(text.includes(STARTUP_TOKEN), false)
+  assert.match(text, /"enabled":true/u)
+  assert.match(text, /api\.startAuto\s*=\s*function/u)
+  assert.doesNotThrow(() => new Function(text))
+})
+
+await t('v54 startup?script=1：startup:false 也返回脚本（供预览），但配置里 enabled=false', async () => {
+  const api = createAssetApi({ autoCandidates: [], startup: { ...startupSettingsOf({ startup: false }) } })
+  const res = await api.handle(startupUrl({ script: '1' }))
+  assert.equal(res.status, 200)
+  const text = await res.text()
+  assert.match(text, /"enabled":false/u)
+})
+
+await t('启动语音：/asset?src=bundled 取到真实 wav 字节 + 可缓存', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(assetUrl({ src: 'bundled', p: 'Sounds/LinkStart.SAO.Kirito.wav' }))
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('content-type'), 'audio/wav')
+  assert.match(res.headers.get('cache-control'), /max-age/u)
+  assert.equal((await res.arrayBuffer()).byteLength, 176510)
+})
+
+await t('下潜音效：/asset?src=bundled 取到真实字节（688006）', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(assetUrl({ src: 'bundled', p: 'Sounds/Startup.SAO.NerveGear.wav' }))
   assert.equal(res.status, 200)
   assert.equal(res.headers.get('content-type'), 'audio/wav')
   assert.equal((await res.arrayBuffer()).byteLength, 688006)
 })
 
-await t('startup meta：没有素材目录时 voices 为空但不报错', async () => {
+await t('程序音效：PopupPanel / ProgramStart 也在包里', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(startupUrl({}))
-  assert.equal(res.status, 200)
-  const data = await bodyJson(res)
-  assert.equal(data.ok, true)
-  assert.deepEqual(data.voices, [])
-  assert.equal(data.root, null)
-})
-
-await t('startup meta：voice 文件可经 /asset 取到 wav 字节', async () => {
-  const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Sounds/LinkStart.SAO.Kirito.wav', dir: voiceRoot }))
-  assert.equal(res.status, 200)
-  assert.equal(res.headers.get('content-type'), 'audio/wav')
-  assert.equal((await res.arrayBuffer()).byteLength, 176510)
+  const popup = await api.handle(assetUrl({ src: 'bundled', p: 'Sounds/PopupPanel.wav' }))
+  const start = await api.handle(assetUrl({ src: 'bundled', p: 'Sounds/ProgramStart.wav' }))
+  assert.equal(popup.status, 200)
+  assert.equal(start.status, 200)
+  assert.equal((await popup.arrayBuffer()).byteLength, 169040)
+  assert.equal((await start.arrayBuffer()).byteLength, 729102)
 })
 
 await t('startupSettingsOf：默认值与夹取', () => {
@@ -402,78 +362,183 @@ await t('startupScriptOf：配置被替换进脚本、占位符不再出现', ()
   assert.match(text, /"enabled":false/u)
 })
 
-// ---------- v36：第二个素材根（程序自带 Sounds） ----------
-async function makeFakeApp() {
-  const base = await mkdtemp(join(tmpdir(), 'sao-ui-app-'))
-  tmpBases.push(base)
-  const sounds = join(base, 'SAO Utils 2', 'Sounds')
-  await mkdir(sounds, { recursive: true })
-  await writeFile(join(sounds, 'FeedbackClick.wav'), Buffer.alloc(52616, 3))
-  await writeFile(join(sounds, 'PopupPanel.wav'), Buffer.alloc(165370, 4))
-  await writeFile(join(sounds, 'ProgramStart.wav'), Buffer.alloc(729102, 5))
-  // 同目录下放一个不该被读到的文件
-  await writeFile(join(sounds, 'notes.txt'), 'secret')
-  return { base, sounds }
-}
-
-const fakeApp = await makeFakeApp()
-const fakeAppThemeRoot = join(fakeApp.base, 'SAO Utils 2', 'Packages', 'com.gpbeta.theme.sao')
-await mkdir(join(fakeAppThemeRoot, 'Images', 'etc'), { recursive: true })
-await writeFile(join(fakeAppThemeRoot, 'Images', 'etc', 'hp-main.png'), Buffer.from([0x89, 0x50]))
-
-function appAssetUrl(params, init) {
+// ---------- v50：包内音频源 + 外部音频根已移除 ----------
+function bundledUrl(params, init) {
   return new Request(BASE + '/asset?' + new URLSearchParams(params).toString(), init)
 }
 
-await t('app 根：从主题包根往上两级推导出 Sounds/', async () => {
+await t('bundled：清单外文件 403（不是 404）', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(appAssetUrl({ src: 'app', p: 'Sounds/ProgramStart.wav', dir: fakeAppThemeRoot }))
+  const res = await api.handle(bundledUrl({ src: 'bundled', p: 'Sounds/Random.wav' }))
+  assert.equal(res.status, 403)
+  assert.equal((await bodyJson(res)).reason, 'bundled-sound-not-allowed')
+})
+
+await t('bundled：贴图与音频都收（同一份清单）', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const img = await api.handle(bundledUrl({ src: 'bundled', p: 'Images/etc/hp-main.png' }))
+  const sound = await api.handle(bundledUrl({ src: 'bundled', p: 'Sounds/PopupPanel.wav' }))
+  assert.equal(img.status, 200)
+  assert.equal(sound.status, 200)
+})
+
+await t('bundled：HEAD 只回头，长度正确', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(bundledUrl({ src: 'bundled', p: 'Sounds/Ready.ALO.Welcome.wav' }, { method: 'HEAD' }))
   assert.equal(res.status, 200)
-  assert.equal(res.headers.get('content-type'), 'audio/wav')
+  assert.equal(res.headers.get('content-length'), '987942')
+  assert.equal((await res.arrayBuffer()).byteLength, 0)
+})
+
+await t('src=app 已移除，但旧客户端仍能取到随包文件（按 bundled 处理）', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(bundledUrl({ src: 'app', p: 'Sounds/ProgramStart.wav' }))
+  assert.equal(res.status, 200)
   assert.equal((await res.arrayBuffer()).byteLength, 729102)
 })
 
-await t('app 根：config.appSoundsDir 显式指定', async () => {
-  const api = createAssetApi({ autoCandidates: [], appSoundsDir: fakeApp.sounds })
-  const res = await api.handle(appAssetUrl({ src: 'app', p: 'Sounds/PopupPanel.wav' }))
-  assert.equal(res.status, 200)
-  assert.equal((await res.arrayBuffer()).byteLength, 165370)
-})
-
-await t('app 根：不收 txt（403 app-sound-not-allowed）', async () => {
-  const api = createAssetApi({ autoCandidates: [], appSoundsDir: fakeApp.sounds })
-  const res = await api.handle(appAssetUrl({ src: 'app', p: 'Sounds/notes.txt' }))
-  assert.equal(res.status, 403)
-})
-
-await t('app 根：拒绝 Images 路径（403 app-only-sounds）', async () => {
-  const api = createAssetApi({ autoCandidates: [], appSoundsDir: fakeApp.sounds })
-  const res = await api.handle(appAssetUrl({ src: 'app', p: 'Images/etc/hp-main.png' }))
-  assert.equal(res.status, 403)
-  assert.equal((await bodyJson(res)).reason, 'app-only-sounds')
-})
-
-await t('app 根：目录不存在 → 404 no-app-sound-root', async () => {
-  const api = createAssetApi({ autoCandidates: [], appSoundsDir: join(fakeApp.base, 'nope') })
-  const res = await api.handle(appAssetUrl({ src: 'app', p: 'Sounds/PopupPanel.wav' }))
-  assert.equal(res.status, 404)
-  assert.equal((await bodyJson(res)).reason, 'no-app-sound-root')
-})
-
-await t('theme 根仍然拒 ProgramStart（同一路径、不同根）', async () => {
+await t('state：没有主题包时贴图与音频都可用', async () => {
   const api = createAssetApi({ autoCandidates: [] })
-  const res = await api.handle(assetUrl({ p: 'Sounds/ProgramStart.wav', dir: fakeRoot }))
-  assert.equal(res.status, 403)
+  const res = await api.handle(stateUrl({
+    need: 'Images/etc/hp-main.png,Sounds/PopupPanel.wav,Sounds/ProgramStart.wav',
+  }))
+  const data = await bodyJson(res)
+  assert.equal(data.found, true)
+  assert.equal(data.root, null)
+  assert.deepEqual(data.available, [
+    'Images/etc/hp-main.png', 'Sounds/PopupPanel.wav', 'Sounds/ProgramStart.wav',
+  ])
+})
+
+await t('state：不传 need 时默认清单 = 12 贴图 + 35 音频', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const data = await bodyJson(await api.handle(stateUrl({})))
+  assert.equal(data.available.length, 47)
+  assert.equal(data.available.filter((rel) => rel.startsWith('Images/')).length, 12)
+  assert.equal(data.available.filter((rel) => rel.startsWith('Sounds/')).length, 35)
+})
+
+await t('state：dir 参数不影响随包素材', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const data = await bodyJson(await api.handle(stateUrl({
+    dir: 'E:\\nope',
+    need: 'Images/etc/hp-main.png,Sounds/PopupPanel.wav',
+  })))
+  assert.deepEqual(data.available, ['Images/etc/hp-main.png', 'Sounds/PopupPanel.wav'])
+})
+
+/* ---------------- v49.3：余额端点 ---------------- */
+function balanceUrl(query = '') {
+  return new Request(BASE + '/balance' + query)
+}
+
+await t('余额：没有 key、没有账号服务 → ok:false 且写清两条路的原因', async () => {
+  const api = createAssetApi({ autoCandidates: [] })
+  const res = await api.handle(balanceUrl())
+  const data = await bodyJson(res)
+  assert.equal(data.ok, false)
+  assert.equal(data.code, 'BOTH_FAILED')
+  assert.ok(data.reason.includes('未配置 DEEPSEEK_API_KEY'))
+  assert.ok(data.reason.includes('没有账号服务'))
+})
+
+await t('余额：账号路（只登录账号）→ total = 充值 + 赠金', async () => {
+  const api = createAssetApi({
+    autoCandidates: [],
+    services: () => ({
+      account: {
+        getBalance: async () => ({
+          status: 'ready',
+          value: [{ currency: 'CNY', balance: '12.345' }],
+          bonusWallets: [{ currency: 'CNY', balance: '1' }],
+        }),
+      },
+    }),
+  })
+  const data = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(data.ok, true)
+  assert.equal(data.source, 'account')
+  assert.equal(data.currency, 'CNY')
+  assert.equal(data.total, 13.345)
+  assert.equal(data.recharge, 12.345)
+  assert.equal(data.bonus, 1)
+})
+
+await t('余额：API key 优先；25s 缓存命中，refresh=1 穿透', async () => {
+  let calls = 0
+  const api = createAssetApi({
+    autoCandidates: [],
+    services: () => ({
+      credentials: { resolve: async () => ({ value: 'sk-test' }) },
+      account: { getBalance: async () => { throw new Error('不该走到账号路') } },
+    }),
+    fetch: async (url) => {
+      calls++
+      assert.equal(url, 'https://api.deepseek.com/user/balance')
+      return new Response(JSON.stringify({
+        balance_infos: [{ currency: 'CNY', total_balance: '7.5', granted_balance: '0', topped_up_balance: '7.5' }],
+      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    },
+  })
+  const first = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(first.ok, true)
+  assert.equal(first.source, 'apikey')
+  assert.equal(first.total, 7.5)
+  assert.equal(calls, 1)
+
+  const cached = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(cached.ok, true)
+  assert.equal(cached.cached, true)
+  assert.equal(calls, 1)
+
+  await bodyJson(await api.handle(balanceUrl('?refresh=1')))
+  assert.equal(calls, 2)
+})
+
+await t('余额：key 路失败时退回账号路（两条路互不干扰）', async () => {
+  const api = createAssetApi({
+    autoCandidates: [],
+    services: () => ({
+      credentials: { resolve: async () => ({ value: 'sk-broken' }) },
+      account: {
+        getBalance: async () => ({
+          status: 'ready',
+          value: [{ currency: 'CNY', balance: '3' }],
+          bonusWallets: [],
+        }),
+      },
+    }),
+    fetch: async () => new Response('nope', { status: 401 }),
+  })
+  const data = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(data.ok, true)
+  assert.equal(data.source, 'account')
+  assert.equal(data.total, 3)
+})
+
+await t('余额：错误不缓存（下一次请求立即重试）', async () => {
+  let calls = 0
+  const api = createAssetApi({
+    autoCandidates: [],
+    services: () => ({
+      credentials: { resolve: async () => ({ value: 'sk-x' }) },
+    }),
+    fetch: async () => { calls++; return new Response('down', { status: 503 }) },
+  })
+  const first = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(first.ok, false)
+  const second = await bodyJson(await api.handle(balanceUrl()))
+  assert.equal(second.ok, false)
+  assert.equal(calls, 2)
 })
 
 {
   const api = createAssetApi({}) // 用真实 AUTO_CANDIDATES
   const res = await api.handle(stateUrl({}))
   const data = await bodyJson(res)
-  console.log('INFO 本机自动探测: found=' + data.found + ' source=' + data.source
-    + ' available=' + (data.available ? data.available.length : 0) + '/' + NEEDED_ASSETS.length)
-  console.log('INFO 候选路径: ' + AUTO_CANDIDATES[0])
-  if (data.found) console.log('INFO 实际根目录: ' + data.root)
+  console.log('INFO 随包素材: available=' + (data.available ? data.available.length : 0)
+    + '（12 贴图 + 35 音频）')
+  console.log('INFO 字体: found=' + data.font.found + '（随包 SAOUI）')
 }
 
 for (const b of tmpBases) await rm(b, { recursive: true, force: true })

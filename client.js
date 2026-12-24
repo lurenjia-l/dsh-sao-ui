@@ -1,9 +1,10 @@
 /**
  * dsh-sao-ui — Client 半（v2：整体 UI）
  *
- * 视觉源：prototype/index.html（菜单形态 / 图标表 / 四方案 / 纯 CSS 降级形态）
+ * 视觉源：prototype/index.html（菜单形态 / 图标表 / 对话外观 / 纯 CSS 降级形态）
  *          + Compare SAO Utils 的图标透明度与发光手感
- * 素材：血的贴图与时钟底板经 Host 的 /sao-ui-assets 路由读取；取不到就切纯 CSS 形态。
+ * 素材：贴图 / 音效 / 字体全部随包（assets/images、assets/audio、assets/fonts），
+ *       Host 用 src=bundled / /font 下发；取不到就切纯 CSS 形态 / 静音 / 系统字体。
  *
  * 不变量：不替换 sidebar slot，只做视觉隐藏；菜单条目读原生边栏、点击驱动原生按钮。
  */
@@ -18,17 +19,17 @@ window.__ModuleLoader__.load({
      * ================================================================ */
     const ROUTE = '/sao-ui-assets'
     /** 客户端版本标记：右上角标题条与诊断里都会带上，用来确认页面跑的是哪一版。 */
-    const CLIENT_VERSION = 'v48.0'
+    const CLIENT_VERSION = 'v59'
     const STYLE_ID = 'dsh-sao-ui-style'
     const HIDE_ATTR = 'data-sao-hide'
     const PREF_KEY = 'dsh-sao-ui.prefs.v2'
 
     /**
-     * 音效文件表：key → 素材白名单里的相对路径。
+     * 音效文件表：key → 包内音频的相对路径。
      *
      * 下面三张表（SOUND_FILES / SOUND_TRIM / UI_SOUND）会被 test/ui-sounds.test.mjs
      * 静态解析，所以**保持一行一条、值用单引号**，别改成模板串或计算表达式。
-     * 素材仍然全部来自本机 SAO Utils 主题包，插件包里没有任何音频文件。
+     * v50 起这些文件全部随包（assets/audio/Sounds/），Host 用 src=bundled 下发。
      */
     const SOUND_FILES = {
       clickSao: 'Sounds/Feedback.SAO.Click.wav',
@@ -53,13 +54,15 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 第二个素材根的音频（v36）：SAO Utils 2 程序自带的 `Sounds/`。
-     * 值写成 `[src, 相对路径]`，URL 由 Host 的 `/asset?src=app&p=…` 现拼。
-     * 这些文件不在主题包里（例如 0.93s 的 `PopupPanel.wav`，主题包对应的是 0.35s 的另一段）。
+     * 额外随包音效（v50）：不在上面的主题音效表里，但和它们放在同一个包里。
+     * 值写成 `[src, 相对路径]`，URL 由 Host 的 `/asset?src=bundled&p=…` 现拼。
+     * 这两段是 SAO Utils 程序自带的通用名文件（主题包里没有对应物）：
+     *   - PopupPanel.wav  0.93s：需要用户做选择时的提示音
+     *   - ProgramStart.wav 4.1s：对话跑完的"下潜"音
      */
-    const EXTERNAL_SOUNDS = {
-      appPopupPanel: ['app', 'Sounds/PopupPanel.wav'],
-      appProgramStart: ['app', 'Sounds/ProgramStart.wav'],
+    const EXTRA_SOUNDS = {
+      appPopupPanel: ['bundled', 'Sounds/PopupPanel.wav'],
+      appProgramStart: ['bundled', 'Sounds/ProgramStart.wav'],
     }
 
     /** 各文件的音量修正：Launcher / Notify 本来比 Click 响得多，按 key 压一下。 */
@@ -109,7 +112,7 @@ window.__ModuleLoader__.load({
       unarchive: 'notifyAloMessage',
       apply: 'notifyAlert',
       /* 事件音（v36）：对话跑完 → ProgramStart（4.1s 下潜音）；
-         需要用户做选择 → PopupPanel（0.93s）。两个都在程序自带 Sounds 里。 */
+         需要用户做选择 → PopupPanel（0.93s）。两段都随包。 */
       turnDone: 'appProgramStart',
       needsChoice: 'appPopupPanel',
     }
@@ -151,15 +154,28 @@ window.__ModuleLoader__.load({
 
     /** 对话外观开关：属性存在即套用对应方案，移除即完全复原。 */
     const SCHEME_ATTR = 'data-sao-cv'
+    /**
+     * v53 / v56：紫色「咏唱条」用法，属性存在即生效：
+     *   replace = 替换宿主的「深度求索中，用时 …」行（宿主 [data-chat-running]），
+     *             v56 只去掉重复的「深度求索中」，保留实时用时
+     * 移除属性 = 原生（零残留）。
+     */
+    const CHANT_ATTR = 'data-sao-chant'
+    const CHANT_FORMS = ['replace', 'native']
 
     /* ================================================================ *
      * 图标：搬自 prototype/index.html 的 ICONS 表（18 条，原创 SVG 线稿）
      * ================================================================ */
     const ICONS = {
       'item/equipment.png': 'M8 8h8v8H8z M12 4.5v3.5 M12 16v3.5 M4.5 12H8 M16 12h3.5 M6.8 6.8L9 9 M15 15l2.2 2.2 M17.2 6.8L15 9 M9 15l-2.2 2.2',
+      /* v54：「插件」与「插件市场」现在是两个不同的生效条目，不能再共用齿轮图标。 */
+      'item/plugin.png': 'M9.2 4.8a2.2 2.2 0 0 1 4.4 0V6h2.5a1.8 1.8 0 0 1 1.8 1.8v2.6h-1.4a2.2 2.2 0 0 0 0 4.4h1.4v2.6a1.8 1.8 0 0 1-1.8 1.8h-2.7v-1.4a2.2 2.2 0 0 0-4.4 0v1.4H6.3a1.8 1.8 0 0 1-1.8-1.8v-2.7H6a2.2 2.2 0 0 0 0-4.4H4.5V7.8A1.8 1.8 0 0 1 6.3 6h2.9V4.8z',
+      'item/market.png': 'M4 9.4 5.7 5.2h12.6L20 9.4z M4 9.4c0 1.4 1 2.3 2.3 2.3s2.2-.9 2.2-2.3c0 1.4 1 2.3 2.3 2.3s2.2-.9 2.2-2.3c0 1.4 1 2.3 2.3 2.3s2.2-.9 2.2-2.3 M5.3 11.7V20h13.4v-8.3 M9 20v-5.2h6V20',
       'item/skills.png': 'M12 9.8a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z M12 3.5v2.2 M12 18.3v2.2 M3.5 12h2.2 M18.3 12h2.2 M6 6l1.6 1.6 M16.4 16.4L18 18 M6 18l1.6-1.6 M16.4 7.6L18 6',
       'symbol/msg.png': 'M12 3.5l8 4.3-8 4.3-8-4.3 8-4.3z M4 12.2l8 4.3 8-4.3 M4 16.4l8 4.3 8-4.3',
       'item/items.png': 'M7 3.5h6.5L18 8v12.5H7z M13.5 3.5V8H18',
+      /* v49.1：工作区右键菜单「归档 / 恢复」*/
+      'item/archive.png': 'M3.5 5.5h17v3.5h-17z M5 9v10.5h14V9 M9.5 13h5',
       'item/file.png': 'M7 3.5h6.5L18 8v12.5H7z M13.5 3.5V8H18',
       'item/folder.png': 'M3.5 6.5h5.5l2 2.5h9.5v10.5h-17z',
       /* v43.1：定时 / 自动化任务 —— 秒表（原来复用 item/skills.png 的太阳/齿轮，
@@ -279,10 +295,13 @@ window.__ModuleLoader__.load({
     /* ================================================================ *
      * 原生面板标签 → 图标 key / 游戏化名
      * ================================================================ */
-    function iconKeyFor(label) {
+    function iconKeyFor(label, id) {
       const s = String(label || '')
+      const sid = String(id || '')
       if (/对话|聊天|会话|chat/i.test(s) && !/工作区/.test(s)) return 'symbol/msg.png'
-      if (/插件|plugin/i.test(s)) return 'item/equipment.png'
+      /* v54：先判市场，再判普通插件；不能用同一个 /插件/ 分支一锅端。 */
+      if (sid === 'dsh-market' || /插件市场|plugin\s*market/i.test(s)) return 'item/market.png'
+      if (sid === 'plugins' || /插件|plugin/i.test(s)) return 'item/plugin.png'
       /* v43.1：定时/自动化任务改成秒表，别再和「设置」共用太阳/齿轮图标 */
       if (/自动化|定时|任务|automation|schedule/i.test(s)) return 'item/timer.png'
       if (/工作区|项目|workspace/i.test(s)) return 'item/folder.png'
@@ -294,9 +313,11 @@ window.__ModuleLoader__.load({
       return ICON_FALLBACK
     }
 
-    function gameNameOf(label) {
+    function gameNameOf(label, id) {
       const s = String(label || '')
-      if (/插件/.test(s)) return '装备'
+      const sid = String(id || '')
+      if (sid === 'dsh-market' || /插件市场/.test(s)) return '交易所'
+      if (/插件/.test(s) || sid === 'plugins') return '装备'
       if (/自动化|定时|任务/.test(s)) return '技能'
       if (/工作区|项目/.test(s)) return '通讯'
       if (/文件|交付/.test(s)) return '道具'
@@ -651,14 +672,14 @@ window.__ModuleLoader__.load({
      * 偏好
      * ================================================================ */
     const DEFAULT_PREFS = {
-      scheme: 'native', // native|a|b|c|d
+      scheme: 'native', // native|a|c（v50 删掉 b/d；老值自动迁移）
+      /* v53：紫色「咏唱条」怎么用 —— replace=替换宿主的「深度求索中」行（默认）/ native=原生不动 */
+      chant: 'replace',
       naming: 'dsh',    // dsh|game
       theme: 'dark',    // dark|light
-      blur: '8',        // 6|8|12|16（壁纸虚化，毛玻璃强度）
-      danger: 'off',    // off|on
+      danger: 'auto',   // auto|off（危险态总开关；auto = 按剩余上下文渐显）
       sound: true,
-      assetsDir: '',
-      wallpaper: '',    // 壁纸文件绝对路径；留空 = Host 自动探测
+      wallpaper: '',    // 本地图片壁纸的绝对路径；留空 = 不设置（与壁纸库互斥）
       weWall: '',       // v37：Wallpaper Engine 壁纸 id（创意工坊目录名）；非空时优先于 wallpaper
       weDir: '',        // v37：WP Engine 库根；留空 = Host 自动探测（含 Steam 库配置）
       wallFit: 'auto',  // v38：壁纸适配 —— auto|cover|contain|blur（auto：方图缩略图走模糊底）
@@ -686,6 +707,7 @@ window.__ModuleLoader__.load({
       /* v48：省电 */
       pauseHidden: true,   // 页面切后台时暂停壁纸解码/渲染
       float: true,      // 浮窗模式：会话列 / 右栏做成窗口
+      layoutRestore: true, // v54：下次启动恢复上次的窗口布局（打开/收起/主面板）
       ui: 'frost',      // 界面材质：frost=磨砂半透明 / clear=透明
       /* v43：形态开关（主菜单 / 浮窗切角）。只改 html 上的 data-sao-* 属性，
          样式全在样式表里；键缺失/写错都会回落到默认形态（不会白屏）。
@@ -693,8 +715,8 @@ window.__ModuleLoader__.load({
       menu: 'bracket',  // 主菜单形态：sao|bracket|octa|rail（v44；strand/hex 走别名迁移）
       chamfer: 'notch', // 浮窗左下切角线条：clean|double|notch（用户选的是 C 刻度切）
       startup: true,    // v34：启动画面（Link Start）
-      startupVoice: 'SAO.Kirito', // 启动语音：取自本机主题包 Sounds/LinkStart.<id>.wav
-      startupSfx: 'SAO.NerveGear', // v34.1：下潜／加载音效：Sounds/Startup.<id>.wav
+      startupVoice: 'SAO.Kirito', // 启动语音：包内 assets/audio/Sounds/LinkStart.<id>.wav
+      startupSfx: 'SAO.NerveGear', // v34.1：下潜／加载音效：包内 Sounds/Startup.<id>.wav
       startupVolume: 0.7,
     }
 
@@ -760,6 +782,138 @@ window.__ModuleLoader__.load({
     syncStartupPrefs(store.prefs)
     store.subscribe(syncStartupPrefs)
 
+    /* ================================================================ *
+     * v54：启动脚本的客户端兜底加载
+     *
+     * DSH 0.3 桌面版用 dsh-app:// 协议直接从磁盘读 index.html，再经
+     * dsh-desktop:boot 把 webserver/index-inject 的行送进页面。桌面 Host
+     * 只在收到启动凭据后立刻采集一次注入表 —— 那时 SAO 的 Host 侧监听
+     * 可能尚未挂上，于是页面里没有 window.__saoStartup，预览永远「不可用」。
+     *
+     * 这里在 apply 一开始就自己拉 /startup?script=1（同一份 startup.js、
+     * 同一份配置）。桌面版会先在界面上盖一层白幕，等首屏挂载完再让
+     * startup.js 的 startAuto() 开播，避免动画和 React 首屏抢主线程。
+     * ================================================================ */
+    const STARTUP_COVER_ID = 'sao-startup-cover'
+    let startupFallback = null
+
+    function startupLocalEnabled() {
+      try {
+        const raw = window.localStorage.getItem(STARTUP_KEY)
+        const local = raw ? JSON.parse(raw) : null
+        if (local && typeof local.enabled === 'boolean') return local.enabled
+      } catch { /* localStorage 不可用 */ }
+      return store.prefs.startup !== false
+    }
+
+    function showStartupCover() {
+      try {
+        if (document.getElementById(STARTUP_COVER_ID)) return
+        if (!document.body) return
+        const cover = document.createElement('div')
+        cover.id = STARTUP_COVER_ID
+        cover.setAttribute('aria-hidden', 'true')
+        cover.style.cssText = 'position:fixed;inset:0;z-index:2147482999;background:#fff;pointer-events:auto;'
+        document.body.appendChild(cover)
+      } catch { /* 非浏览器 / 桩环境 */ }
+    }
+
+    function clearStartupCover() {
+      try {
+        const cover = document.getElementById(STARTUP_COVER_ID)
+        if (cover) cover.remove()
+      } catch { /* 已经被清掉 */ }
+    }
+
+    function ensureStartupFallback() {
+      try {
+        if (window.__saoStartup && typeof window.__saoStartup.play === 'function') {
+          return Promise.resolve(window.__saoStartup)
+        }
+      } catch { /* 继续尝试兜底 */ }
+      if (startupFallback) return startupFallback
+      const wanted = startupLocalEnabled()
+      if (wanted) showStartupCover()
+      startupFallback = (async () => {
+        let abortTimer = 0
+        try {
+          const controller = typeof AbortController === 'function' ? new AbortController() : null
+          if (controller) abortTimer = window.setTimeout(() => controller.abort(), 4000)
+          const res = await fetch(ROUTE + '/startup?script=1', {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            ...(controller ? { signal: controller.signal } : {}),
+          })
+          if (!res || res.ok === false) throw new Error('startup endpoint unavailable')
+          const type = res.headers && typeof res.headers.get === 'function'
+            ? String(res.headers.get('content-type') || '') : ''
+          if (!/javascript|ecmascript/i.test(type)) throw new Error('startup endpoint returned no script')
+          const script = typeof res.text === 'function' ? await res.text() : ''
+          if (typeof script !== 'string' || script.trim() === '') throw new Error('startup script empty')
+          if (window.__saoStartup && typeof window.__saoStartup.play === 'function') return window.__saoStartup
+          /* 先别自动播：等 SaoLayer 的 effect 调 startAuto，让动画从已挂载的
+             首屏上开播，而不是和模块加载、首帧挂载一起挤主线程。 */
+          window.__saoStartupNoAuto = true
+          const el = document.createElement('script')
+          el.setAttribute('data-sao-startup-fallback', '')
+          el.textContent = script
+          ;(document.head || document.documentElement).appendChild(el)
+          try { el.remove() } catch { /* 匿名 script 已执行 */ }
+          if (!window.__saoStartup || typeof window.__saoStartup.play !== 'function') {
+            throw new Error('startup script did not install')
+          }
+          try { document.documentElement.setAttribute('data-sao-startup', 'pending') } catch { /* 忽略 */ }
+          return window.__saoStartup
+        } catch {
+          if (wanted) clearStartupCover()
+          try { document.documentElement.removeAttribute('data-sao-startup') } catch { /* 忽略 */ }
+          return null
+        } finally {
+          if (abortTimer) window.clearTimeout(abortTimer)
+        }
+      })()
+      return startupFallback
+    }
+
+    /**
+     * 首屏挂载完成、主线程闲下来之后才真正启动动画。服务端 <head> 已自动
+     * 播过的场景，startAuto() 里的 started 守卫会直接返回，不会重播。
+     */
+    let startupAutoQueued = false
+    function queueStartupAuto() {
+      if (startupAutoQueued) return
+      startupAutoQueued = true
+      const run = () => {
+        const api = window.__saoStartup
+        if (!api || typeof api.startAuto !== 'function') return
+        if (typeof window.requestAnimationFrame === 'function') {
+          try {
+            window.requestAnimationFrame(() => {
+              window.setTimeout(() => {
+                try { api.startAuto() } catch { /* 启动画面失败不阻塞界面 */ }
+              }, 50)
+            })
+            return
+          } catch { /* 退回直接启动 */ }
+        }
+        try { api.startAuto() } catch { /* 启动画面失败不阻塞界面 */ }
+      }
+      const idle = () => {
+        try {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(run, { timeout: 350 })
+          } else {
+            window.setTimeout(run, 90)
+          }
+        } catch {
+          run()
+        }
+      }
+      try { window.setTimeout(idle, 40) } catch { idle() }
+    }
+
+    window.__saoStartupClearCover = clearStartupCover
+
     /** 加载音效的可读名。 */
     const SFX_LABELS = {
       'SAO.NerveGear': 'NerveGear SAO',
@@ -784,16 +938,15 @@ window.__ModuleLoader__.load({
      * ================================================================ */
     let assets = { found: false, root: null, urls: {}, available: [], error: null }
 
-    function assetUrl(rel, dir) {
-      const q = new URLSearchParams({ p: rel })
-      if (dir) q.set('dir', dir)
+    function assetUrl(rel) {
+      /* v51：贴图与音频全部随包，统一走 src=bundled。 */
+      const q = new URLSearchParams({ p: rel, src: 'bundled' })
       return ROUTE + '/asset?' + q.toString()
     }
 
-    async function loadAssets(dirOverride) {
+    async function loadAssets() {
       const need = Object.values(ASSET_MAP).join(',')
       const q = new URLSearchParams({ need })
-      if (dirOverride) q.set('dir', dirOverride)
       let state
       try {
         const res = await fetch(ROUTE + '/state?' + q.toString(), { credentials: 'same-origin' })
@@ -803,16 +956,25 @@ window.__ModuleLoader__.load({
         notifyAssets()
         return assets
       }
-      if (!state || !state.ok || !state.found) {
+      if (!state || !state.ok) {
         assets = { found: false, root: null, urls: {}, available: [], error: state && state.reason }
         notifyAssets()
         return assets
       }
+      const available = Array.isArray(state.available) ? state.available : []
       const urls = {}
       for (const [key, rel] of Object.entries(ASSET_MAP)) {
-        if (state.available.includes(rel)) urls[key] = assetUrl(rel, state.root)
+        if (available.includes(rel)) urls[key] = assetUrl(rel)
       }
-      assets = { found: true, root: state.root, urls, available: state.available, limits: state.limits }
+      assets = {
+        found: Boolean(state.found),
+        root: state.root ?? null,
+        urls,
+        available,
+        images: state.images || null,
+        audio: state.audio || null,
+        limits: state.limits,
+      }
       notifyAssets()
       return assets
     }
@@ -839,21 +1001,21 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 音效 key → URL。
-     * 主题包的走 `/asset`（`/state` 已经确认可用，URL 缓存在 assets.urls）；
-     * 程序自带的走 `/asset?src=app`（不在 /state 的清单里，现拼、按 key 缓存）。
+     * 音效 key → URL；
+     * 主题音效表里的走 `/asset`（URL 缓存在 assets.urls，加载时已带 src=bundled）；
+     * 额外两段（PopupPanel / ProgramStart）不在表里，现拼、按 key 缓存。
      * @param {string} key
      * @returns {string | undefined}
      */
-    const externalUrls = new Map()
+    const extraUrls = new Map()
     function soundUrlOf(key) {
-      const ext = EXTERNAL_SOUNDS[key]
+      const ext = EXTRA_SOUNDS[key]
       if (!ext) return assets.urls[key]
-      if (!externalUrls.has(key)) {
-        externalUrls.set(key, ROUTE + '/asset?src=' + encodeURIComponent(ext[0])
+      if (!extraUrls.has(key)) {
+        extraUrls.set(key, ROUTE + '/asset?src=' + encodeURIComponent(ext[0])
           + '&p=' + encodeURIComponent(ext[1]))
       }
-      return externalUrls.get(key)
+      return extraUrls.get(key)
     }
 
     /**
@@ -897,7 +1059,7 @@ window.__ModuleLoader__.load({
      *   - html 铺壁纸（图片走 background，视频走 <video>）
      *   - body 压一层暗色渐变保证可读
      *   - 主题 token（bg-base / layer / overlay / sidebar-fill …）改成半透明
-     *   - 主要面板加 backdrop blur（毛玻璃），强度由设置里的「壁纸虚化」控制
+     *   - 面板透明度由「界面材质（磨砂 / 透明）」控制
      * 关掉开关或找不到壁纸 → 移除属性与 <video>，宿主外观完全复原。
      * ================================================================ */
     const WALL_VIDEO_ID = 'sao-wall-video'
@@ -1067,7 +1229,7 @@ window.__ModuleLoader__.load({
       return wallpaper
     }
 
-    /** 问 Host 要壁纸元信息（path 为空 = 让 Host 自动探测）。 */
+    /** 向 Host 要壁纸元信息（path 为空 = 没有本地壁纸）。*/
     async function loadWallpaper(path) {
       let meta = null
       try {
@@ -1088,6 +1250,19 @@ window.__ModuleLoader__.load({
         }
       notifyWallpaper()
       return wallpaper
+    }
+
+    /** 只问「这张图 Host 读不读得到」，不改当前壁纸状态（避免路径写错就把屏上那张弄没）。*/
+    async function probeWallpaper(path) {
+      try {
+        const q = new URLSearchParams({ meta: '1' })
+        if (path) q.set('path', path)
+        const res = await fetch(ROUTE + '/wallpaper?' + q.toString(), { credentials: 'same-origin' })
+        const meta = await res.json()
+        return Boolean(meta && meta.ok && meta.found)
+      } catch {
+        return false
+      }
     }
 
     /* ---------------- 视频背景层 ---------------- */
@@ -1254,19 +1429,6 @@ window.__ModuleLoader__.load({
     function removeWallWeb() {
       const el = document.getElementById(WALL_WEB_ID)
       if (el) el.remove()
-    }
-
-    /** 让 Wallpaper Engine 本体真渲染这张（scene/application 类唯一可行的路）。 */
-    async function playInWallpaperEngine(id) {
-      if (!id) return { ok: false, reason: 'no-selection' }
-      try {
-        const res = await fetch(WE_ROUTE + '/play?id=' + encodeURIComponent(id), {
-          credentials: 'same-origin',
-        })
-        return await res.json()
-      } catch (error) {
-        return { ok: false, reason: 'fetch-failed', message: String(error && error.message) }
-      }
     }
 
     /* ---------------- Scene 实时渲染层（v48） ----------------
@@ -1556,8 +1718,6 @@ window.__ModuleLoader__.load({
       const prefs = store.prefs
       const on = prefs.wallOn !== false && wallpaper.found && wallpaper.url
       if (!on) { clearWallpaper(); return }
-      const blur = Number(prefs.blur)
-      root.style.setProperty('--sao-wall-blur', (Number.isFinite(blur) && blur > 0 ? blur : 12) + 'px')
 
       const fit = effectiveFit()
       root.setAttribute('data-sao-wall', '')
@@ -1620,7 +1780,6 @@ window.__ModuleLoader__.load({
       root.removeAttribute('data-sao-wall-scene')
       root.removeAttribute('data-sao-fit')
       root.style.removeProperty('--sao-wallpaper')
-      root.style.removeProperty('--sao-wall-blur')
       removeWallVideo()
       removeWallWeb()
       removeWallScene()
@@ -1699,6 +1858,8 @@ window.__ModuleLoader__.load({
     /** v43：侧栏收起成导轨（≈56px）时打这个标记，压暗带跟着收窄。 */
     const SIDEBAR_MIN_ATTR = 'data-sao-sidebar-min'
     const WIN_KEY = 'dsh-sao-ui.win.v2'
+    /** v54：窗口布局（打开 / 最小化 / 主面板选择）—— 与几何分键保存，互不污染。 */
+    const LAYOUT_KEY = 'dsh-sao-ui.layout.v1'
 
     const WIN_HEAD_H = 44    // 找不到会话头时最小化后的兜底高度
     const WIN_MIN_W = 380
@@ -1779,6 +1940,13 @@ window.__ModuleLoader__.load({
     let wsWinMinimized = false
     let chatHeadH = WIN_HEAD_H
     let settingsWindowOpen = false
+    let wsWindowOpen = false
+    let nativeSetOpenNow = false
+    /** v54：布局记忆用的「当前值」镜像（模块级，供 React 外的事件回调读取）。 */
+    let activePanelIdNow = null
+    let wsSelNow = -1
+    let layoutHydrated = false
+    let layoutStartup = undefined
 
     /* 窗口状态的极小订阅器：会话头里的 — ✕ 由另一个槽位组件渲染，必须共享状态 */
     const winListeners = new Set()
@@ -1797,6 +1965,122 @@ window.__ModuleLoader__.load({
 
     function saveWinGeom() {
       try { window.localStorage.setItem(WIN_KEY, JSON.stringify(winGeom)) } catch { /* 无痕模式 */ }
+    }
+
+    /* ================================================================ *
+     * v54：窗口布局记忆（自动保存 / 下次启动自动恢复）
+     *
+     * 几何仍在 WIN_KEY；这里记轻量状态：
+     *   主面板（插件 / 插件市场 / 上下文洞察…）、SAO 设置窗 / 工作区窗的
+     *   打开与收起、会话窗隐藏、右栏收起、原生设置窗，以及工作区窗口选中项。
+     * 右栏页签的打开与内部布局由宿主自己按会话保存在 localStorage 里
+     * （dsh.sidebar-right.v1.*），这里只接管窗框几何与收起态。
+     * ================================================================ */
+    function readLayoutState() {
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem(LAYOUT_KEY) || 'null')
+        if (!parsed || typeof parsed !== 'object' || parsed.v !== 1) return null
+        const open = parsed.open && typeof parsed.open === 'object' ? parsed.open : {}
+        const min = parsed.min && typeof parsed.min === 'object' ? parsed.min : {}
+        return {
+          activePanel: typeof parsed.activePanel === 'string' && parsed.activePanel !== ''
+            ? parsed.activePanel : null,
+          open: {
+            settings: open.settings === true,
+            ws: open.ws === true,
+            nativeSettings: open.nativeSettings === true,
+          },
+          min: {
+            chat: min.chat === true,
+            right: min.right === true,
+            settings: min.settings === true,
+            nativeSettings: min.nativeSettings === true,
+            ws: min.ws === true,
+          },
+          chatHidden: parsed.chatHidden === true,
+          wsSel: Number.isInteger(parsed.wsSel) ? parsed.wsSel : -1,
+        }
+      } catch {
+        return null
+      }
+    }
+
+    function saveLayoutState() {
+      if (!layoutHydrated || store.prefs.layoutRestore === false) return
+      try {
+        window.localStorage.setItem(LAYOUT_KEY, JSON.stringify({
+          v: 1,
+          savedAt: Date.now(),
+          activePanel: activePanelIdNow || null,
+          open: {
+            settings: Boolean(settingsWindowOpen),
+            ws: Boolean(wsWindowOpen),
+            nativeSettings: Boolean(nativeSetOpenNow),
+          },
+          min: {
+            chat: Boolean(winMinimized),
+            right: Boolean(rightMinimized),
+            settings: Boolean(settingsMinimized),
+            nativeSettings: Boolean(nativeSetMinimized),
+            ws: Boolean(wsWinMinimized),
+          },
+          chatHidden: Boolean(chatHidden),
+          wsSel: Number.isInteger(wsSelNow) ? wsSelNow : -1,
+        }))
+      } catch { /* localStorage 被禁：只影响下次启动恢复 */ }
+    }
+
+    function syncStartupMinAttrs() {
+      const root = document.documentElement
+      const put = (name, on) => {
+        if (on) root.setAttribute(name, '')
+        else root.removeAttribute(name)
+      }
+      put('data-sao-chat-min', winMinimized)
+      put('data-sao-rw-min', rightMinimized)
+      put('data-sao-nset-min', nativeSetMinimized)
+    }
+
+    /**
+     * 首次渲染前消费上次保存的布局。返回快照（没有可恢复项时返回 null）。
+     * 只执行一次：模块级的 layoutStartup 让重渲染拿到同一份快照。
+     */
+    function consumeStartupLayout() {
+      if (layoutStartup !== undefined) return layoutStartup
+      layoutStartup = null
+      if (store.prefs.layoutRestore === false) return null
+      const saved = readLayoutState()
+      if (!saved) return null
+      layoutStartup = saved
+      activePanelIdNow = saved.activePanel
+      /* v54.9：工作区选中项不再从旧快照恢复。旧值可能只是上次鼠标扫过时
+         onMouseEnter 写下的临时行；恢复后会和当前会话真正所在的工作区同时高亮。
+         现在恢复后从 -1（跟随 active 工作区）开始，点选/悬停仍照常更新。 */
+      wsSelNow = -1
+      if (store.prefs.float !== false) {
+        winMinimized = saved.min.chat
+        chatHidden = saved.chatHidden
+        rightMinimized = saved.min.right
+        settingsMinimized = saved.min.settings
+        nativeSetMinimized = saved.min.nativeSettings
+        wsWinMinimized = saved.min.ws
+        settingsWindowOpen = saved.open.settings
+        wsWindowOpen = saved.open.ws
+        if (settingsWindowOpen) {
+          if (!winGeom.settings) winGeom.settings = settingsDefaultRect()
+          winGeom.settings = clampRect(winGeom.settings)
+          writeSettingsVars(winGeom.settings)
+          saveWinGeom()
+        }
+        if (wsWindowOpen) {
+          if (!winGeom.ws) winGeom.ws = wsDefaultRect()
+          winGeom.ws = clampRect(winGeom.ws)
+          writeWsVars(winGeom.ws)
+          saveWinGeom()
+        }
+        syncStartupMinAttrs()
+      }
+      return saved
     }
 
     /** 会话列元素：锚点的祖父（centerCol）。宿主结构变了就改这里。 */
@@ -1905,7 +2189,7 @@ window.__ModuleLoader__.load({
       style.setProperty('--sao-ws-h', out.h + 'px')
     }
 
-    /** 工作区窗口默认位置：视口正中偏上一点（长按弹窗时会被面板位置覆盖）。 */
+    /** 工作区窗口默认位置：视口正中偏上一点（点「工作区」按钮时会用二级面板的位置覆盖）。 */
     function wsDefaultRect() {
       const vp = viewportSize()
       const w = Math.min(460, Math.max(380, vp.w - 120))
@@ -1942,6 +2226,7 @@ window.__ModuleLoader__.load({
       else root.removeAttribute('data-sao-chat-min')
       if (winGeom.chat) writeChatVars(winGeom.chat, winMinimized)
       notifyWin()
+      saveLayoutState()
     }
 
     /** 右栏：收起到只剩顶部标题条；再点还原。 */
@@ -1953,6 +2238,7 @@ window.__ModuleLoader__.load({
       else root.removeAttribute('data-sao-rw-min')
       applyRightWindow()
       notifyWin()
+      saveLayoutState()
     }
 
     /** SAO 设置窗：收起到只剩标题条（标题条上的按钮仍可点）。 */
@@ -1961,6 +2247,7 @@ window.__ModuleLoader__.load({
       settingsMinimized = !settingsMinimized
       if (winGeom.settings) writeSettingsVars(winGeom.settings)
       notifyWin()
+      saveLayoutState()
     }
 
     /** v46：工作区窗口：收起到只剩标题条（标题条上的按钮仍可点）。 */
@@ -1969,6 +2256,7 @@ window.__ModuleLoader__.load({
       wsWinMinimized = !wsWinMinimized
       if (winGeom.ws) writeWsVars(winGeom.ws)
       notifyWin()
+      saveLayoutState()
     }
 
     /** 原生 DSH 设置窗：收起到只剩左上角两颗按钮。 */
@@ -1980,6 +2268,7 @@ window.__ModuleLoader__.load({
       else root.removeAttribute('data-sao-nset-min')
       if (winGeom.native) writeNativeSettingsVars(winGeom.native)
       notifyWin()
+      saveLayoutState()
     }
 
     function closeFloatWin() {
@@ -2007,6 +2296,7 @@ window.__ModuleLoader__.load({
       winMinimized = false
       applyChatHidden()
       notifyWin()
+      saveLayoutState()
     }
 
     /** 把会话窗叫回来（点左栏会话 / 新建会话 / 从全局面板回来时调用）。 */
@@ -2015,6 +2305,7 @@ window.__ModuleLoader__.load({
       chatHidden = false
       applyChatHidden()
       notifyWin()
+      saveLayoutState()
     }
 
     /** 进入浮窗：打标记 + 写几何；返回会话窗口矩形（找不到会话列时 null）。 */
@@ -2184,7 +2475,9 @@ window.__ModuleLoader__.load({
     const FLOAT_ANCHOR_PROPS = ['left', 'top', 'right', 'bottom', 'position']
 
     function clearFloatAnchor(el) {
-      if (!el || !el.style) return
+      /* v54.6：没挂过锚点（99% 的情况）就别在每次 pointerdown 上删五个 inline 属性了，
+         否则每次按下浮窗标题条都会白白把整棵右栏样式标脏。 */
+      if (!el || !el.style || !el.hasAttribute(FLOAT_ANCHOR_ATTR)) return
       for (const prop of FLOAT_ANCHOR_PROPS) {
         try { el.style.removeProperty(prop) } catch { /* 元素被卸掉了 */ }
       }
@@ -2231,6 +2524,126 @@ window.__ModuleLoader__.load({
 
     function reanchorAllFloats() {
       document.querySelectorAll('[data-dockkit-float]').forEach((el) => reanchorFloat(el))
+    }
+
+    /* ================================================================ *
+     * v54.13：拖动预览层（只动被拖的窗口，不再每帧改根节点 CSS 变量）
+     *
+     * :root 上的自定义属性会被所有后代继承。以前拖会话窗 / 工作区窗 / 设置窗 /
+     * 右栏时，每次 pointermove 都改 4 个 --sao-*，5~10 万节点整棵树都得重算样式
+     * （v54.13 实测单次 170~330ms）。现在拖动期间只给被拖窗口写 transform，
+     * 指针松开时才把最终几何写回 CSS 变量 / localStorage。
+     *
+     * 右栏是唯一的例外：它里面有 position:fixed 的 dockkit 浮签，给面板挂
+     * transform 会把浮签钉进面板坐标系。所以右栏拖动时只直接改面板的 left/top
+     * （不碰根变量），标题条覆盖层仍用 transform 跟着走。
+     * ================================================================ */
+    function startPreviewDrag(event, options) {
+      const targets = (options.targets || []).filter(Boolean)
+      const startX = event.clientX
+      const startY = event.clientY
+      const downPointerId = event.pointerId
+      const saved = targets.map((el) => ({
+        el,
+        transform: [el.style.getPropertyValue('transform'), el.style.getPropertyPriority('transform')],
+        willChange: [el.style.getPropertyValue('will-change'), el.style.getPropertyPriority('will-change')],
+      }))
+      let lastDx = null
+      let lastDy = null
+      let started = false
+      let done = false
+
+      const restore = () => {
+        for (const item of saved) {
+          const { el, transform, willChange } = item
+          if (!el || !el.style) continue
+          if (transform[0]) el.style.setProperty('transform', transform[0], transform[1])
+          else el.style.removeProperty('transform')
+          if (willChange[0]) el.style.setProperty('will-change', willChange[0], willChange[1])
+          else el.style.removeProperty('will-change')
+        }
+      }
+      const onMove = (ev) => {
+        if (done) return
+        if (typeof ev.pointerId === 'number' && typeof downPointerId === 'number'
+          && ev.pointerId !== downPointerId) return
+        const next = options.compute(ev.clientX - startX, ev.clientY - startY) || { dx: 0, dy: 0 }
+        const dx = next.dx
+        const dy = next.dy
+        if (dx === lastDx && dy === lastDy) return
+        if (!started) {
+          started = true
+          for (const item of saved) item.el.style.setProperty('will-change', 'transform', 'important')
+        }
+        lastDx = dx
+        lastDy = dy
+        const transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)'
+        for (const item of saved) item.el.style.setProperty('transform', transform, 'important')
+        if (options.paint) options.paint({ dx, dy })
+      }
+      const finish = (cancelled) => {
+        if (done) return
+        done = true
+        document.removeEventListener('pointermove', onMove)
+        document.removeEventListener('pointerup', onUp)
+        document.removeEventListener('pointercancel', onCancel)
+        try {
+          if (cancelled) {
+            if (started && options.cancel) options.cancel({ dx: lastDx || 0, dy: lastDy || 0 })
+          } else if (started) {
+            options.commit({ dx: lastDx || 0, dy: lastDy || 0 })
+          }
+        } finally {
+          restore()
+        }
+      }
+      const samePointer = (ev) => typeof ev.pointerId !== 'number'
+        || typeof downPointerId !== 'number' || ev.pointerId === downPointerId
+      const onUp = (ev) => { if (samePointer(ev)) finish(false) }
+      const onCancel = (ev) => { if (samePointer(ev)) finish(true) }
+      document.addEventListener('pointermove', onMove)
+      document.addEventListener('pointerup', onUp)
+      document.addEventListener('pointercancel', onCancel)
+    }
+
+    /** dockkit 浮窗的视口边界：和宿主 FloatLayer 的 floatBounds() 保持一致。 */
+    function dockkitFloatBounds() {
+      const root = document.documentElement
+      const windows = root.hasAttribute('data-windows-titlebar')
+      let caption = 0
+      if (windows && !root.hasAttribute('data-fullscreen')) {
+        try {
+          const px = parseFloat(window.getComputedStyle(root).getPropertyValue('--dsh-windows-titlebar-height'))
+          caption = Number.isFinite(px) ? px : 0
+        } catch { caption = 0 }
+      }
+      const width = Number(window.innerWidth) > 0 ? window.innerWidth : 1280
+      const height = Number(window.innerHeight) > 0 ? window.innerHeight : 800
+      return { top: windows ? caption + 20 : 0, width, height }
+    }
+
+    /**
+     * 磁吸边缘前的绘制矩形：照着宿主 floatResistedRect 的公式（越界阻尼 120px）。
+     * 拖动期间预览必须和宿主松手时算的 drawn 一致，否则松手会跳一下。
+     */
+    function dockkitDrawnRect(rect, bounds, reduceMotion) {
+      const width = Math.min(rect.width, bounds.width)
+      const height = Math.min(rect.height, bounds.height - bounds.top)
+      const maxX = Math.max(0, bounds.width - width)
+      const maxY = Math.max(bounds.top, bounds.height - height)
+      const legalX = Math.min(maxX, Math.max(0, rect.x))
+      const legalY = Math.min(maxY, Math.max(bounds.top, rect.y))
+      if (reduceMotion) return { x: legalX, y: legalY, width, height }
+      const resist = (overflow) => {
+        const distance = Math.abs(overflow)
+        return Math.sign(overflow) * 120 * distance / (120 + distance)
+      }
+      return {
+        x: legalX + resist(rect.x - legalX),
+        y: legalY + resist(rect.y - legalY),
+        width,
+        height,
+      }
     }
 
     /** 右栏窗框上的原生动作：全屏 / 收起（直接点宿主自己那两颗按钮）。 */
@@ -2542,15 +2955,21 @@ window.__ModuleLoader__.load({
     }
 
     /* ================================================================ *
-     * 账户余额（v41）
+     * 账户余额（v49.3）
      *
-     * 数据在 settings-account 插件提供的 `accountUi` 服务里：
-     *   getSnapshot() → { view, details:{ profile, balance }, ... }
-     *   details.balance = { status:'ready', value:[{balance,currency}], bonusWallets:[...] }
-     * 它没有订阅接口，所以覆盖层每 8s 读一次（顺手监听 account-ui/change 事件，有就更快）。
-     * 没登录 / 数据没到位时显示 `—`，tooltip 里写明原因，不编数字。
+     * 照「小鲸鱼」挂件那套：**Host 主动去要余额**，前端只负责取数与展示。
+     *   GET /sao-ui-assets/balance[?refresh=1]
+     *   → { ok, source:'apikey'|'account', currency, total, recharge, bonus, at }
+     * Host 侧先试 DSH 凭据里的 DEEPSEEK_API_KEY，失败/没有就退回 DSH 账号登录态；
+     * 结果在 Host 缓存 25s。
+     *
+     * 这里 60s 轮询一次（与鲸鱼一致），点余额数字强制刷新（?refresh=1）。
+     * 取不到时保留上一次的值，只在第一帧显示 `—` + 原因，不编数字。
      * ================================================================ */
-    let accountBalance = { text: '—', title: '账户余额：未登录或数据未就绪' }
+    const BALANCE_ENDPOINT = '/sao-ui-assets/balance'
+    const BALANCE_POLL_MS = 60 * 1000
+
+    let accountBalance = { text: '—', title: '账户余额：正在读取…' }
     const balanceListeners = new Set()
 
     /** 12.3456 → ¥12.35；≥1000 → ¥1.23K（HUD 的格子很窄，不让金额撑破）。 */
@@ -2564,27 +2983,18 @@ window.__ModuleLoader__.load({
       return symbol + value.toFixed(2)
     }
 
-    /** 从 accountUi 快照里取「充值余额」（优先 CNY），并拼一句 tooltip。 */
-    function balanceFromSnapshot(snapshot) {
-      if (!snapshot) return null
-      if (!snapshot.view || snapshot.view.status !== 'credential-stored') {
-        return { text: '—', title: '账户余额：未登录 DeepSeek 账号' }
+    /** Host 余额响应 → 血条文案 + tooltip。 */
+    function balanceFromApi(data) {
+      if (!data || data.ok !== true) {
+        const reason = data && data.reason ? String(data.reason) : '读取失败'
+        return { text: '—', title: '账户余额：' + reason }
       }
-      const balance = snapshot.details ? snapshot.details.balance : undefined
-      if (!balance || balance.status !== 'ready') {
-        return { text: '—', title: '账户余额：正在加载…' }
-      }
-      const wallets = Array.isArray(balance.value) ? balance.value : []
-      const pick = wallets.find((w) => String(w && w.currency).toUpperCase() === 'CNY') || wallets[0]
-      if (!pick) return { text: '—', title: '账户余额：暂无数据' }
-      const text = formatMoney(pick.balance, pick.currency) || '—'
-      const bonus = Array.isArray(balance.bonusWallets)
-        ? balance.bonusWallets.filter((w) => Number(w && w.balance) > 0)
-        : []
-      const bonusText = bonus.length
-        ? '（另有赠金 ' + bonus.map((w) => formatMoney(w.balance, w.currency)).filter(Boolean).join(' / ') + '）'
+      const text = formatMoney(data.total, data.currency) || '—'
+      const bonus = Number(data.bonus) > 0
+        ? '（含赠金 ' + formatMoney(data.bonus, data.currency) + '）'
         : ''
-      return { text, title: '账户余额 ' + text + bonusText }
+      const source = data.source === 'apikey' ? 'API key' : '账号登录'
+      return { text, title: '账户余额 ' + text + bonus + ' · ' + source + ' · 点一下刷新（60 秒自动刷新）' }
     }
 
     function publishBalance(next) {
@@ -2592,6 +3002,44 @@ window.__ModuleLoader__.load({
       if (next.text === accountBalance.text && next.title === accountBalance.title) return
       accountBalance = next
       for (const fn of [...balanceListeners]) fn()
+    }
+
+    /** 读一次余额；force=true 时穿透 Host 的 25s 缓存。失败时保留上一次的值。 */
+    async function fetchBalance(force) {
+      const failOnce = (reason) => {
+        // 只在"从来没有成功过"时把原因显示出来；已有数值时失败就沿用旧值，不闪成 —
+        if (accountBalance.text === '—' && accountBalance.title === '账户余额：正在读取…') {
+          publishBalance({ text: '—', title: '账户余额：' + reason })
+        }
+      }
+      /* Host 最多要 8s（key 路）+ 账号兜底，给 25s 上限，避免请求一直挂着、
+         下一轮轮询又叠上来。 */
+      const controller = typeof AbortController === 'function' ? new AbortController() : null
+      const timer = controller ? window.setTimeout(() => controller.abort(), 25000) : 0
+      try {
+        const response = await fetch(BALANCE_ENDPOINT + (force ? '?refresh=1' : ''), {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined,
+        })
+        if (!response || response.ok === false) {
+          failOnce('余额接口不可用（Host 未更新？）')
+          return null
+        }
+        let data
+        try {
+          data = await response.json()
+        } catch {
+          failOnce('余额接口返回不是合法 JSON')
+          return null
+        }
+        publishBalance(balanceFromApi(data))
+        return data
+      } catch {
+        failOnce('余额接口不可用（Host 未更新？）')
+        return null
+      } finally {
+        if (timer) window.clearTimeout(timer)
+      }
     }
 
     function useAccountBalance() {
@@ -3131,6 +3579,8 @@ window.__ModuleLoader__.load({
     let startSessionFor = () => {}
     let archiveSessionById = () => {}
     let unarchiveSessionById = () => {}
+    /** v49.2：会话重命名（宿主 sessions.using → binding.session.rename）；拿不到服务时返回 false。*/
+    let renameSessionById = () => Promise.resolve(false)
     /** 由 apply() 注入：会话内容搜索（宿主 sessions.search）。 */
     let searchSessionsAction = () => Promise.resolve(null)
     /** 部署把 session-query 索引关掉时（openAt: never），不必每次再问一遍宿主。 */
@@ -3213,7 +3663,7 @@ window.__ModuleLoader__.load({
      * ================================================================ */
     const CSS = `
 /* ================================================================ *
-   SAO UI 字体（v31）：从本机 SAO Utils 安装目录读，不随插件分发。
+   SAO UI 字体：v52 起随插件打包（assets/fonts）。
    Host 的 /sao-ui-assets/font 找不到文件时返回 404，浏览器自动退回
    --latin 里的系统字体，不会白屏也不会卡住。
    ================================================================ */
@@ -3237,8 +3687,7 @@ html[${HIDE_ATTR}],[${HIDE_ATTR}],
        :root{--dsw-corner-shape:superellipse(1.5)}
        *,:before,:after{corner-shape:var(--dsw-corner-shape)}
      }
-   也就是说**所有元素和伪元素**的 border-radius 都按超椭圆（squircle）来画 ——
-   border-radius:50% 在它下面画出来的是一个圆角方框，不是圆。
+   也就是说**所有元素和伪元素**的 border-radius 都按超椭圆（squircle）来画 ——    border-radius:50% 在它下面画出来的是一个圆角方框，不是圆。
    时钟表盘（.sao-clock::before）、主钮/一级圆钮（.sao-skin）、圆心、指示点
    全都中招。这里在插件自己的范围内把 corner-shape 复位成 round。
    （预览页原来没有这条宿主规则，所以一直没复现出来 —— v43.2 起预览页也照抄注入。）
@@ -3265,7 +3714,7 @@ html[data-sao-float] [data-sao-set-native]{
      · 曲线是「先快后慢」：越靠近边界，每一像素减少的幅度越小，
        收尾是一条很长的柔和尾巴，不再在边界前突然掉光
    - 主题 token：大块底板改成半透明，卡片/菜单/输入框跟着透
-   - 主要面板：backdrop blur 毛玻璃，强度 = 设置里的「壁纸虚化」
+   - 主要面板透明度：由「界面材质」切换半透明 / 透明
    ================================================================ */
 html[data-sao-wall]{
   background:#05090f var(--sao-wallpaper,none) center center / cover no-repeat fixed !important}
@@ -3350,12 +3799,6 @@ html[data-sao-wall] body:not([data-ds-dark-theme]){
   --dsw-specific-bubble:rgba(228,240,250,.86) !important;
   --dsw-specific-selector:rgba(250,252,254,.84) !important;
 }
-/* 只给小面板加毛玻璃：对话区/浮窗卡片整块区域内加 backdrop-filter 会在
-   侧栏开合、窗口缩放等布局动画里每帧重算模糊，直接卡顿，所以不放大面积模糊。 */
-html[data-sao-wall] [data-slot="settings.section"],
-html[data-sao-wall] [role="dialog"]{
-  -webkit-backdrop-filter:blur(var(--sao-wall-blur,12px)) saturate(118%);
-  backdrop-filter:blur(var(--sao-wall-blur,12px)) saturate(118%)}
 /* 壁纸打开时左缘压暗可以轻一点（壁纸本身已经是视觉主角） */
 html[data-sao-wall] .sao-ui .sao-scrim{opacity:.55}
 
@@ -3814,6 +4257,17 @@ html[data-sao-float] [data-sidebar-right-panel]::after{
   backdrop-filter:blur(var(--sao-win-blur)) saturate(112%);
   opacity:0;transition:opacity .16s ease}
 html[data-sao-float] [data-sidebar-right-panel][data-sidebar-right-open]::after{opacity:1}
+/* v54.13：右栏拖动时临时把「整窗玻璃 + 投影 + 切角装饰」换成一层便宜的纯色底 ——
+   带着大块毛玻璃 / drop-shadow / 渐变底每帧移动，实测多出 ~10~30ms 且偶发 60ms
+   长帧（关掉单个滤镜仍不够，要少画整层伪元素）。窗口内容自带的切角裁剪还在，
+   标题条、按钮、边框仍在移动；只在这段拖动里不再实时磨砂，松手 / 取消立刻恢复。 */
+html[data-sao-float] [data-sidebar-right-panel].sao-rw-dragging{
+  background:var(--sao-win-bg) !important;
+  border-radius:4px;
+  box-shadow:none}
+html[data-sao-float] [data-sidebar-right-panel].sao-rw-dragging::before,
+html[data-sao-float] [data-sidebar-right-panel].sao-rw-dragging::after{
+  display:none !important}
 
 /* dockkit 拖出来的浮动页签（context/文件/变更…）：同样套 SAO 窗框，
    它们本身就是 position:fixed 的独立窗口，拖动/缩放由 dockkit 自己管。 */
@@ -3833,6 +4287,23 @@ html[data-sao-float] [data-dockkit-float-grip]:active{cursor:grabbing}
 html[data-sao-float] [data-dockkit-float-resize]{
   background:linear-gradient(135deg,transparent 52%,rgba(127,208,255,.45) 52%);
   border-bottom-right-radius:4px}
+/* v54.13：拖动 dockkit 浮窗时由插件做合成层预览；浮窗在拖动期间提到最前。
+   transform 只挂在浮窗自身上（不能挂右栏祖先，那会把浮签钉进右栏坐标系），
+   松手后由清理逻辑恢复，不影响停靠 / 再拖出。 */
+html[data-sao-float] [data-dockkit-float].sao-dock-dragging{
+  z-index:10000 !important;
+  will-change:transform}
+/* v54.5：右栏被拉成浮窗后，Git「变更」里的整棵文件树（2000+ 行、四万多节点）
+   会一起参与排版与绘制，窗口拖得越多主线程越卡。滚动容器加 containment 隔离重排；
+   行级 content-visibility:auto 让屏幕外的行跳过排版 / 绘制；contain-intrinsic-size
+   用实测行高 28px 顶住滚动高度，滚到哪一行再实时补画（不减少 DOM、不改宿主交互）。 */
+html[data-sao-float] [data-scm-changes]{
+  contain:layout paint style;
+}
+html[data-sao-float] [data-scm-changes] [data-row]{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 28px;
+}
 
 
 /* ---- 覆盖层里的窗口外壳：四角括号 + 缩放手柄 ---- */
@@ -3850,7 +4321,7 @@ html[data-sao-float] [data-dockkit-float-resize]{
 .sao-ui .sao-win.sao-win-set{left:var(--sao-set-x,120px);top:var(--sao-set-y,90px);
   width:var(--sao-set-w,680px);height:var(--sao-set-h,580px);z-index:8}
 
-/* ---- v47：工作区浮动窗口（长按二级面板激活）----
+/* ---- v47：工作区浮动窗口（v49.4 起：点一级「工作区」按钮激活）----
    外观就是 v45 的浅色面板：同一块 #eef3f7 板 + 同一套 .sao-item 行；
    头部条从 22px 加高到 28px，右边放 ⟲ — ✕。可拖、可缩放、可收起。 */
 .sao-ui .sao-wswin{position:absolute;left:var(--sao-ws-x,140px);top:var(--sao-ws-y,110px);
@@ -3881,15 +4352,70 @@ html[data-sao-float] [data-dockkit-float-resize]{
 .sao-ui .sao-wswin-rows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .sao-ui .sao-wswin-rows::-webkit-scrollbar{width:6px}
 .sao-ui .sao-wswin-rows::-webkit-scrollbar-thumb{background:rgba(43,127,184,.30)}
+/* v54.10：工作区左列改成与会话区同一个「纯 CSS :hover 跟手」模型：
+   - 鼠标进入任意行，浏览器立刻用 .sao-item:hover 把它涂黄，不再等 React
+     onMouseEnter -> setWsSel 的异步渲染，所以不会慢半拍；
+   - 任一 .sao-item 被 hover 时，:has(...) 把旧的 selected/active 黄底立即压回透明，
+     任何时刻只有鼠标下这一行黄色（这也修掉了快速扫过时两行同时亮）；
+   - 左列 .active（宿主当前工作区）只在没有 hover/selected 争抢时保持普通；
+     左列关掉背景/图标过渡，不会出现旧行淡出时的第二块黄；
+   - 点击工作区/已归档仍把 wsSel 记成显式选择；鼠标离开、或只是滑过不点击，
+     不会改动选择（恢复 selected 行），与右侧会话区的 hover 行为一致。 */
+.sao-ui .sao-wswin-col.list .sao-item,
+.sao-ui .sao-wswin-col.list .sao-item .sao-item-ico{transition:none}
+.sao-ui .sao-wswin-col.list .sao-item.active:not(.selected):not(:hover){
+  background:transparent;color:#1f2328}
+.sao-ui .sao-wswin-col.list .sao-item.active:not(.selected):not(:hover) .sao-item-ico{
+  background:#3c4a56;border-color:#2f3b46;color:#eef3f7}
+.sao-ui .sao-wswin-col.list .sao-item.active:not(.selected):not(:hover) .sao-item-txt{color:#1f2328}
+.sao-ui .sao-wswin-col.list .sao-item.active:not(.selected):not(:hover) .sao-item-count{color:#7b858f}
+.sao-ui .sao-wswin-col.list:has(.sao-item:hover) .sao-item.selected:not(:hover){
+  background:transparent;color:#1f2328}
+.sao-ui .sao-wswin-col.list:has(.sao-item:hover) .sao-item.selected:not(:hover) .sao-item-ico{
+  background:#3c4a56;border-color:#2f3b46;color:#eef3f7}
+.sao-ui .sao-wswin-col.list:has(.sao-item:hover) .sao-item.selected:not(:hover) .sao-item-txt{color:#1f2328}
+.sao-ui .sao-wswin-col.list:has(.sao-item:hover) .sao-item.selected:not(:hover) .sao-item-count{color:#7b858f}
 .sao-ui .sao-wswin-rh{position:absolute;background:transparent;transition:background .12s;z-index:2}
 .sao-ui .sao-wswin-rh:hover{background:rgba(43,127,184,.18)}
 .sao-ui .sao-wswin-rh.e{right:-4px;top:34px;bottom:8px;width:8px;cursor:ew-resize}
 .sao-ui .sao-wswin-rh.s{bottom:-4px;left:8px;right:8px;height:8px;cursor:ns-resize}
 .sao-ui .sao-wswin-rh.se{right:-4px;bottom:-4px;width:16px;height:16px;cursor:nwse-resize;
   border-right:2px solid rgba(43,127,184,.45);border-bottom:2px solid rgba(43,127,184,.45)}
-/* 二级面板头部条右侧的「长按弹出」提示 */
-.sao-ui .sao-lv2-cap-hint{margin-left:auto;font-family:inherit;font-weight:400;font-size:8.5px;
-  letter-spacing:.08em;color:#7b858f;text-transform:none}
+
+/* ---- v49.2：会话右键菜单（重命名 / 归档）---- */
+.sao-ui .sao-ctx{position:absolute;z-index:40;min-width:150px;padding:4px 0;pointer-events:auto;
+  background:#eef3f7;border:1px solid rgba(255,255,255,.92);color:#1f2328;
+  box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,150,175,.34)}
+.sao-ui .sao-ctx-row{display:flex;align-items:center;gap:8px;width:100%;height:34px;margin:0;
+  padding:0 12px;border:0;background:transparent;color:inherit;cursor:pointer;
+  font-size:12.5px;text-align:left;white-space:nowrap}
+.sao-ui .sao-ctx-row:hover,.sao-ui .sao-ctx-row:focus-visible{background:#e9a13a;color:#fff;outline:0}
+.sao-ui .sao-ctx-row.danger:hover{background:#c0392b}
+.sao-ui .sao-ctx-ico{flex:0 0 auto;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+.sao-ui .sao-ctx-ico svg{width:14px;height:14px;display:block}
+.sao-ui .sao-ctx-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- v49.2：重命名会话（浅色小卡）---- */
+.sao-ui .sao-rename-scrim{position:absolute;inset:0;z-index:41;display:grid;place-items:center;
+  background:rgba(3,9,16,.42)}
+.sao-ui .sao-rename{width:300px;max-width:calc(100vw - 40px);background:#eef3f7;
+  border:1px solid rgba(255,255,255,.92);color:#1f2328;
+  box-shadow:0 22px 52px rgba(0,0,0,.55),inset 0 0 0 1px rgba(120,150,175,.34)}
+.sao-ui .sao-rename-cap{height:28px;display:flex;align-items:center;padding:0 12px;
+  font-size:11.5px;letter-spacing:.06em;color:#2b7fb8;
+  background:linear-gradient(90deg,rgba(43,127,184,.16),rgba(43,127,184,0) 72%);
+  border-bottom:1px solid rgba(43,127,184,.20)}
+.sao-ui .sao-rename-input{display:block;width:calc(100% - 24px);margin:12px;padding:7px 9px;
+  font-size:13px;color:#1f2328;background:#fff;border:1px solid rgba(43,127,184,.35);
+  border-radius:2px;outline:0;box-sizing:border-box}
+.sao-ui .sao-rename-input:focus{border-color:rgba(43,127,184,.75);box-shadow:0 0 0 1px rgba(43,127,184,.20)}
+.sao-ui .sao-rename-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 12px 12px}
+.sao-ui .sao-rename-btn{height:28px;padding:0 16px;border:1px solid rgba(43,127,184,.35);
+  background:rgba(43,127,184,.06);color:#1f2328;
+  font:12px/1 "Microsoft YaHei UI",system-ui,sans-serif;cursor:pointer}
+.sao-ui .sao-rename-btn:hover{background:rgba(43,127,184,.14)}
+.sao-ui .sao-rename-btn.primary{background:#e9a13a;border-color:#e9a13a;color:#fff;font-weight:600}
+.sao-ui .sao-rename-btn.primary:hover{background:#f0b04f}
 
 .sao-ui .sao-win::before,.sao-ui .sao-win::after{content:"";position:absolute;width:16px;height:16px;
   pointer-events:none;opacity:.7;transition:opacity .2s}
@@ -4167,7 +4693,7 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
 .sao-ui[data-theme="light"] .sao-btn .sao-skin{
   background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.90),transparent 62%),
              linear-gradient(180deg,rgba(253,253,252,.96),rgba(226,229,233,.96));
-  border-color:rgba(60,70,80,.45);
+  border-color:rgba(43,127,184,.42);
   box-shadow:0 0 12px rgba(80,90,100,.12),inset 0 0 14px rgba(255,255,255,.5)}
 .sao-ui[data-theme="light"] .sao-main:hover .sao-skin,
 .sao-ui[data-theme="light"] .sao-main.open .sao-skin,
@@ -4237,7 +4763,7 @@ body:not([data-ds-dark-theme]) ${SEL.chatFlow}[data-sao-quest]:not([data-sao-que
 
 /* 楔形箭头：它是 .sao-ui 的直接子节点，**不是 .sao-left 的子节点** ——
    面板和 .sao-left 在 JSX 里是分开 push 的，箭头跟着 children 走，只能落在 .sao-ui 下。
-   上一版写成 .sao-left> 导致规则一条都没命中：箭头没有宽高 → 落成 300×150 的默认 SVG，
+   上一版写成 .sao-left> 导致规则一条都没命中：箭头没有宽高 → 落成 300×150 的默认 SVG；
    于是二级菜单没箭头、屏幕左下角多出一个大三角。
    left 直接写「面板左边缘 - 11」这个绝对量：二级 202-11=191、三级 431-11=420，
    根部严丝合缝贴在面板左边缘上，tip 指向父钮。
@@ -4527,7 +5053,7 @@ html[data-sao-menu="octa"] .sao-ui .sao-ico svg{width:22px;height:22px}
 /* 亮色主题：四套形态的内描边都要压深 */
 html[data-sao-menu] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
 html[data-sao-menu] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
-  border-color:rgba(60,70,80,.42)}
+  border-color:rgba(43,127,184,.42)}
 html[data-sao-menu="bracket"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
 html[data-sao-menu="bracket"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
   --sao-brk:rgba(43,127,184,.62);
@@ -4548,6 +5074,20 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-
 html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
   background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.92),transparent 62%),
     linear-gradient(180deg,rgba(253,253,252,.96),rgba(226,229,233,.96))}
+/* v54.4：亮色下 sao 罗盘环的 1px 边框 + 3px 内圈原本是深灰/近黑
+   （rgba(60,70,80,.42) + inset rgba(4,10,18,.55)），在白按钮上像一圈黑边。
+   改成同一蓝系的浅蓝外圈 + 很淡的内环，外部投影也从黑换成蓝灰。 */
+html[data-sao-menu="sao"] body .sao-ui[data-theme="light"] .sao-main .sao-skin,
+html[data-sao-menu="sao"] body .sao-ui[data-theme="light"] .sao-btn .sao-skin,
+html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-main .sao-skin,
+html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-skin{
+  border-color:rgba(43,127,184,.50);
+  box-shadow:
+    inset 0 0 0 3px rgba(43,127,184,.15),
+    inset 0 0 16px rgba(255,255,255,.42),
+    0 0 14px rgba(43,127,184,.15)}
+.sao-ui[data-theme="light"] .sao-main,
+.sao-ui[data-theme="light"] .sao-btn{filter:drop-shadow(0 5px 12px rgba(24,62,90,.20))}
 
 /* ================================================================
    血条：两种形态（贴图 / 纯 CSS），由 data-hp 切换
@@ -4568,10 +5108,13 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-s
   -webkit-mask:var(--sao-mask-hp-main,none) center/100% 100% no-repeat;
   mask:var(--sao-mask-hp-main,none) center/100% 100% no-repeat;
   background:linear-gradient(120deg,rgba(26,56,88,.95),rgba(5,13,23,.97));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.24)}
+  box-shadow:inset 0 0 0 1px rgba(127,208,255,.24),
+    inset 0 0 0 1000px rgba(170,22,32,var(--sao-danger,0));
+  transition:box-shadow .45s linear}
 .sao-ui[data-hp="mask"] .sao-hp-extra::before{
   background:linear-gradient(120deg,rgba(26,56,88,.92),rgba(5,13,23,.95));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.20)}
+  box-shadow:inset 0 0 0 1px rgba(127,208,255,.20),
+    inset 0 0 0 1000px rgba(170,22,32,var(--sao-danger,0))}
 .sao-ui[data-theme="light"][data-hp="mask"] .sao-hp-main::before{
   background:linear-gradient(120deg,rgba(250,252,254,.96),rgba(222,233,243,.97))}
 .sao-ui[data-theme="light"][data-hp="mask"] .sao-hp-extra::before{
@@ -4591,18 +5134,22 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-s
 .sao-ui[data-hp="mask"] .sao-hp-extra .sao-mp-val{top:37px;left:205px;width:92px;text-align:right;
   font-size:12px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
 .sao-ui[data-hp="mask"] .sao-hp-extra .sao-bal{top:37px;left:305px;font-size:11px;
-  color:var(--accent);letter-spacing:.02em;white-space:nowrap}
+  color:var(--accent);letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.sao-ui[data-hp="mask"] .sao-hp-extra .sao-bal:hover{text-decoration:underline}
 
 /* --- 形态二：纯 CSS（切角底板 + 斜头填充），素材缺失时启用 --- */
 .sao-ui[data-hp="css"] .sao-hp-main::before,.sao-ui[data-hp="css"] .sao-hp-extra::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(120deg,rgba(16,38,62,.93),rgba(5,12,22,.96));
-  box-shadow:inset 0 0 0 1px rgba(127,208,255,.26);
+  box-shadow:inset 0 0 0 1px rgba(127,208,255,.26),
+    inset 0 0 0 1000px rgba(170,22,32,var(--sao-danger,0));
+  transition:box-shadow .45s linear;
   clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
 .sao-ui[data-theme="light"][data-hp="css"] .sao-hp-main::before,
 .sao-ui[data-theme="light"][data-hp="css"] .sao-hp-extra::before{
   background:linear-gradient(120deg,rgba(252,254,255,.96),rgba(226,236,245,.97));
-  box-shadow:inset 0 0 0 1px rgba(43,127,184,.28)}
+  box-shadow:inset 0 0 0 1px rgba(43,127,184,.28),
+    inset 0 0 0 1000px rgba(170,22,32,var(--sao-danger,0))}
 .sao-ui[data-hp="css"] .sao-hp-track{position:absolute;left:78px;top:14px;width:258px;height:18px;
   overflow:hidden}
 .sao-ui[data-hp="css"] .sao-hp-fill{position:absolute;left:0;top:0;height:100%;
@@ -4620,7 +5167,8 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-s
 .sao-ui[data-hp="css"] .sao-hp-extra .sao-mp-val{left:205px;top:37px;width:92px;text-align:right;
   font-size:12px;color:var(--ink);letter-spacing:.02em;white-space:nowrap}
 .sao-ui[data-hp="css"] .sao-hp-extra .sao-bal{left:305px;top:37px;font-size:11px;
-  color:var(--accent);letter-spacing:.02em;white-space:nowrap}
+  color:var(--accent);letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.sao-ui[data-hp="css"] .sao-hp-extra .sao-bal:hover{text-decoration:underline}
 
 /* ================================================================
    时钟（v40）
@@ -4701,13 +5249,18 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-s
       rgba(226,238,248,.42) 86%,
       rgba(240,246,252,.18) 95%);
   box-shadow:0 0 18px rgba(43,127,184,.18),inset 0 0 16px rgba(43,127,184,.14)}
-/* 表盘刻度（conic-gradient + 环形 mask，圆心同 (30,40)） */
+/* 表盘刻度：12 根 DOM 刻度（圆心同 (30,40)）。
+   v54.2：原来用 repeating-conic-gradient + 环形 mask 画 12 根 1.4° 宽的刻度，
+   径向长度在 160Hz / 缩放下不到 1px，12/3/6/9 这四个正好压在整数像素/象限边界上的
+   刻度会被抗锯齿抹掉。改成独立元素后每根都有明确宽高，整点再加粗加长。 */
 .sao-ui .sao-clock-ticks{position:absolute;left:12px;top:10px;width:60px;height:60px;pointer-events:none;
-  background:repeating-conic-gradient(from -1deg,
-    rgba(127,208,255,.92) 0deg 1.4deg, transparent 1.4deg 30deg);
-  -webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 21px,#000 21px 27px,transparent 27px);
-  mask:radial-gradient(circle at 50% 50%,transparent 0 21px,#000 21px 27px,transparent 27px);
-  filter:drop-shadow(0 0 4px rgba(127,208,255,.55));opacity:.8}
+  /* 刻度/指针必须压在表盘面（::before z-index:1）之上。 */
+  z-index:2}
+.sao-ui .sao-tick{position:absolute;left:50%;top:50%;width:1.4px;height:5px;
+  margin:-2.5px 0 0 -.7px;border-radius:1px;background:var(--accent);opacity:.72;
+  box-shadow:0 0 3px rgba(127,208,255,.35)}
+.sao-ui .sao-tick.major{width:2.4px;height:8px;margin:-4px 0 0 -1.2px;border-radius:1.2px;
+  opacity:1;box-shadow:0 0 5px rgba(127,208,255,.55)}
 /* 表盘与文字之间的分隔线 */
 .sao-ui .sao-clock-div{position:absolute;left:108px;top:15px;bottom:15px;width:1px;
   background:linear-gradient(180deg,transparent,rgba(127,208,255,.46) 22%,rgba(127,208,255,.46) 78%,transparent)}
@@ -4735,21 +5288,33 @@ html[data-sao-menu="sao"] body:not([data-ds-dark-theme]) .sao-ui .sao-btn .sao-s
   color:var(--accent);opacity:.88;text-align:right;white-space:nowrap;pointer-events:none}
 .sao-ui .sao-clock-code b{font-weight:400;font-size:10px;letter-spacing:.14em;
   color:var(--ink-dim);opacity:.95}
-.sao-ui .sao-hand{position:absolute;transform-origin:50% 100%;background:var(--accent);border-radius:1px;
+.sao-ui .sao-hand{position:absolute;z-index:3;transform-origin:50% 100%;background:var(--accent);border-radius:1px;
   box-shadow:0 0 6px var(--accent);opacity:.9}
 /* 表盘圆心：clock-bg.png 的圆面中心在 (30,40)（实测亮环 x 2..57 / y 12..67）。
    原型注释写的 (55,38) 偏右 25px —— 按实测值放，指针才不会跑到圆外。 */
 .sao-ui .sao-hand.h{width:2px;height:16px;margin-left:-1px;left:42px;bottom:40px}
 .sao-ui .sao-hand.m{width:1.5px;height:22px;margin-left:-.75px;left:42px;bottom:40px;opacity:.75}
-.sao-ui .sao-pivot{position:absolute;left:40px;top:38px;width:4px;height:4px;border-radius:50%;
+.sao-ui .sao-pivot{position:absolute;z-index:4;left:40px;top:38px;width:4px;height:4px;border-radius:50%;
   background:var(--accent);box-shadow:0 0 8px var(--accent)}
 /* 亮色主题：刻度/竖线加深，扫描更淡 */
-.sao-ui[data-theme="light"] .sao-clock-ticks{
-  background:repeating-conic-gradient(from -1deg,
-    rgba(43,127,184,.85) 0deg 1.4deg, transparent 1.4deg 30deg);
-  filter:none}
+.sao-ui[data-theme="light"] .sao-tick{background:#2b7fb8;opacity:.48;box-shadow:none}
+.sao-ui[data-theme="light"] .sao-tick.major{
+  background:#2b7fb8;opacity:.92;
+  box-shadow:0 0 0 .4px rgba(255,255,255,.65)}
 .sao-ui[data-theme="light"] .sao-clock-div{
   background:linear-gradient(180deg,transparent,rgba(43,127,184,.42) 22%,rgba(43,127,184,.42) 78%,transparent)}
+/* v54.1：亮色表盘是近白蓝底，青蓝指针 + 2px/1.5px 太细。加粗、完全不透明，
+   并加一圈很细的亮边，隔着玻璃面也一眼能分清。
+   v54.3：v54.1 的 #0d3a5c 在近白盘面上像纯黑，和蓝色表盘/边线不搭；改成同一套
+   蓝系的深钢蓝 #1c5f8a（往 --accent #2b7fb8 压暗一档），整点刻度直接用 accent。 */
+.sao-ui[data-theme="light"] .sao-hand{
+  background:#1c5f8a;opacity:1;
+  box-shadow:0 0 0 .5px rgba(255,255,255,.66),0 0 4px rgba(28,95,138,.22)}
+.sao-ui[data-theme="light"] .sao-hand.h{width:3px;height:16px;margin-left:-1.5px;border-radius:2px}
+.sao-ui[data-theme="light"] .sao-hand.m{width:2px;height:22px;margin-left:-1px;border-radius:2px;opacity:1}
+.sao-ui[data-theme="light"] .sao-pivot{
+  background:#1c5f8a;
+  box-shadow:0 0 0 1px rgba(255,255,255,.72),0 0 5px rgba(28,95,138,.22)}
 .sao-ui[data-theme="light"] .sao-clock-t{text-shadow:0 1px 1px rgba(255,255,255,.7)}
 .sao-ui[data-theme="light"] .sao-clock-scan{opacity:0 !important;animation:none}
 
@@ -4847,16 +5412,18 @@ body:not([data-ds-dark-theme]) [data-composer-card] > :last-child > :last-child 
   color:#17618f !important;
   box-shadow:0 0 10px rgba(43,127,184,.20),inset 0 0 10px rgba(255,255,255,.5)}
 
-/* HP 危险态：底板泛红 + 屏幕边缘红光 */
-.sao-ui[data-danger="1"] .sao-hp-main::before,
-.sao-ui[data-danger="1"] .sao-hp-extra::before{
-  background:linear-gradient(120deg,rgba(96,26,34,.96),rgba(28,6,10,.98)) !important}
+/* HP 危险态：底板红色由 ::before 的 inset 阴影随 --sao-danger 渐显；
+   屏幕红光同样读该变量。两块都只改颜色/透明度，不改变原有层叠关系。 */
 .sao-ui .sao-danger-vignette{position:fixed;inset:0;pointer-events:none;z-index:14;
+  opacity:var(--sao-danger,0);transition:opacity .45s linear}
+.sao-ui .sao-danger-vignette::before{content:"";position:absolute;inset:0;
   background:radial-gradient(118% 90% at 50% 50%,transparent 46%,rgba(200,25,35,.55) 100%);
   animation:saoDangerPulse 2.4s ease-in-out infinite}
-@keyframes saoDangerPulse{50%{opacity:.5}}
+@keyframes saoDangerPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.55}}
 
-/* 四套对话外观的样式全部在下面的 SCHEME_CSS；这里不再有自有浮窗 */
+/* 两套对话外观（A / C）的样式全部在下面的 SCHEME_CSS；这里不再有自有浮窗 */
 /* ================================================================
    设置页
    ================================================================ */
@@ -4933,7 +5500,7 @@ body:not([data-ds-dark-theme]) [data-composer-card] > :last-child > :last-child 
 @media (prefers-reduced-motion:reduce){
   .sao-lv1.on .sao-btn{animation:none;opacity:1;transform:none}
   .sao-lv1,.sao-glyph,.sao-ico,.sao-skin{transition:none}
-  .sao-ui .sao-danger-vignette{animation:none}
+  .sao-ui .sao-danger-vignette::before{animation:none}
 }
 `
 
@@ -5000,9 +5567,25 @@ body:not([data-ds-dark-theme]) [data-composer-card] > :last-child > :last-child 
       return fill <= 0.25 ? 'danger' : fill <= 0.5 ? 'warn' : 'ok'
     }
 
+    /**
+     * 危险态强度：跟着「剩余上下文」连续变化，而不是一个开关。
+     * 剩余 ≥50% 不显示；50% → 0% 用 smoothstep 平滑升到 1。
+     * @param {number} hpValue 0..1（1 = 上下文全空）
+     * @returns {number} 0..1
+     */
+    function dangerLevelOf(hpValue) {
+      const t = Math.max(0, Math.min(1, (0.5 - hpValue) / 0.5))
+      return t * t * (3 - 2 * t)
+    }
+
     /* ================================================================ *
-     * 四套对话外观：纯 CSS 变换真实 DOM（不接管 conversation.chat.node）
+     * 对话外观（v50：只保留 A / C 两套 + 原生）
      *
+     * B 任务日志与 A 太接近（都靠左侧类型徽章，B 只是多一个等宽字体和轮次号），
+     * D 双栏实际只是把消息列收窄 + 加一条竖线，用户反馈「看起来没啥区别」——
+     * 两套都删掉，减少设置项与选择成本。老的 `b` 回落到 A，`d` 回落到原生。
+     *
+     * 纯 CSS 变换真实 DOM（不接管 conversation.chat.node）
      * 只在 html[SCHEME_ATTR] 存在时生效；选「原生」时该属性被移除 —— 零残留。
      * 依赖的钩子全部是 data-* 属性（见 docs/DOM-NOTES.md「对话区」）：
      *   [data-chat-flow]       消息列（flex column）
@@ -5030,15 +5613,51 @@ html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="assistant-step"]::
 html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="tool-call"]::before{
   content:"SKILL";color:#8ee6a8;background:rgba(142,230,168,.12);border-color:rgba(142,230,168,.45)}
 html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="turn-process"]::before{
-  content:"THINK";color:#b39ddb;background:rgba(179,157,219,.12);border-color:rgba(179,157,219,.45)}
-/* 咏唱条：思考中的行底部走一条紫色流光 */
-html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="turn-process"]{position:relative}
-html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="turn-process"]::after{
-  content:"";position:absolute;left:64px;right:0;bottom:1px;height:2px;border-radius:1px;
-  background-image:linear-gradient(90deg,transparent,rgba(179,157,219,.85),transparent);
+  /* v53.3：THINK 只留给咏唱条（运行行），思考过程行改叫 STEP */
+  content:"STEP";color:#b39ddb;background:rgba(179,157,219,.12);border-color:rgba(179,157,219,.45)}
+/* ============ 咏唱条（v53 / v55）：紫色流光 + 宿主动态用时 ============
+   宿主 RunningStatus 的根节点带稳定属性 [data-chat-running]（见 docs/DOM-NOTES.md §7.1）。
+   两个模式由 html[data-sao-chant] 决定：
+     replace = 本插件画的 SAO 咏唱条（THINK 徽章 + 宿主实时用时 + 流动流光），默认
+     属性不存在 = native（原生行不动，零残留）
+   v55 起不再整段隐藏宿主的「深度求索中，用时 …」：只摘鲸鱼图标与分隔线，
+   文字跟随宿主每秒更新，保留读屏状态文本。 */
+html[${CHANT_ATTR}="replace"] [data-chat-running]{
+  position:relative;flex-direction:row;align-items:center;gap:9px;min-height:24px;
+  --dsw-alias-label-shimmer:#e9dcff}
+/* v55/v56：宿主导出「深度求索中，用时 23秒 ···」；v56 的 THINK 已说明前半句，
+   所以隐藏原生文字节点，用同步写入的 data-sao-run 只显示「用时 23秒 ···」。
+   保留读屏状态文本、鲸鱼以外的结构；原生 data-shimmer-text 不改，切回原生即恢复。 */
+html[${CHANT_ATTR}="replace"] [data-chat-running] > span:not(:first-child):not(:last-child){display:none}
+html[${CHANT_ATTR}="replace"] [data-chat-running] > span:last-child{
+  display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;height:auto;
+  margin-top:0;gap:0;color:#c9baea;font-size:11px;line-height:18px;
+  letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;
+  text-shadow:0 0 10px rgba(179,157,219,.28)}
+html[${CHANT_ATTR}="replace"] [data-chat-running] > span:last-child > span[aria-hidden="true"]{display:none}
+html[${CHANT_ATTR}="replace"] [data-chat-running] > span:last-child > span:last-child{
+  display:none}
+html[${CHANT_ATTR}="replace"] [data-chat-running] > span:last-child::after{
+  content:attr(data-sao-run);min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[${CHANT_ATTR}="replace"] [data-chat-running]::before{
+  content:"THINK";flex:none;padding:1px 6px;border-radius:1px;
+  font-family:"Segoe UI",system-ui,sans-serif;font-size:9px;letter-spacing:.14em;
+  color:#b39ddb;background:rgba(179,157,219,.12);border:1px solid rgba(179,157,219,.45)}
+html[${CHANT_ATTR}="replace"] [data-chat-running]::after{
+  content:"";flex:1;min-width:24px;height:3px;border-radius:2px;
+  background-color:rgba(179,157,219,.14);
+  background-image:linear-gradient(90deg,transparent,rgba(179,157,219,.9),transparent);
   background-size:38% 100%;background-repeat:no-repeat;
+  box-shadow:0 0 9px rgba(179,157,219,.32);
   animation:saoChant 2s linear infinite}
 @keyframes saoChant{0%{background-position:-40% 0}100%{background-position:140% 0}}
+@media (prefers-reduced-motion:reduce){
+  html[${CHANT_ATTR}] [data-chat-running]::after{animation:none}
+}
+html[${CHANT_ATTR}="replace"] body:not([data-ds-dark-theme]) [data-chat-running]{
+  --dsw-alias-label-shimmer:#6b4ea8}
+html[${CHANT_ATTR}="replace"] body:not([data-ds-dark-theme]) [data-chat-running] > span:last-child{
+  color:#6a509f;text-shadow:none}
 /* 折叠的步骤组头：不展开也能看到 SKILL 标记 */
 html[${SCHEME_ATTR}="a"] [data-chat-group-key]::before{
   content:"SKILL";display:inline-block;margin:0 0 4px 2px;padding:1px 6px;
@@ -5053,26 +5672,6 @@ html[${SCHEME_ATTR}="a"] ${SEL.chatSeat}[data-chat-flow-kind="tool-call"]{
   border-left:2px solid rgba(142,230,168,.75);padding-top:4px;padding-bottom:4px;
   background:linear-gradient(90deg,rgba(142,230,168,.06),transparent 60%)}
 
-/* ============ B 任务日志：等宽 + 类型前缀 + 轮次号 + 分隔线 ============ */
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}{
-  font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
-  font-size:12.5px;line-height:1.6;padding:6px 70px 6px 64px;
-  border-bottom:1px solid rgba(127,208,255,.12)}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}::before{
-  content:attr(data-chat-flow-kind);position:absolute;left:0;top:7px;width:58px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-family:"Segoe UI",system-ui,sans-serif;font-size:9px;letter-spacing:.14em;
-  text-transform:uppercase;color:#7fd0ff;opacity:.92}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}::after{
-  content:"T" attr(data-chat-turn);position:absolute;right:0;top:7px;width:60px;
-  text-align:right;font-family:"Segoe UI",system-ui,sans-serif;
-  font-size:10px;letter-spacing:.08em;color:#5f7c92}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}[data-chat-flow-kind="user"]::before{content:"INPUT";color:#ffd479}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}[data-chat-flow-kind="assistant-step"]::before{content:"REPLY"}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}[data-chat-flow-kind="tool-call"]::before{content:"SKILL";color:#8ee6a8}
-html[${SCHEME_ATTR}="b"] ${SEL.chatSeat}[data-chat-group-part="response"]{
-  border-top:1px solid rgba(127,208,255,.30);margin-top:6px;padding-top:8px}
-
 /* ============ C NPC 对话框：圆角卡片 + 强调边（半透明，避免叠成死色） ============ */
 html[${SCHEME_ATTR}="c"] ${SEL.chatSeat}{
   margin:10px 0;padding:12px 18px;border-radius:10px;
@@ -5085,23 +5684,183 @@ html[${SCHEME_ATTR}="c"] ${SEL.chatSeat}[data-chat-flow-kind="user"]{
 html[${SCHEME_ATTR}="c"] ${SEL.chatSeat}[data-chat-flow-kind="tool-call"]{
   border-left-color:rgba(142,230,168,.75)}
 
-/* ============ D 双栏：收窄消息列 + 竖向分隔线（不放任何假数字） ============ */
-html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
-  --dsh-chat-content-width:680px;
-  padding-right:22px;border-right:1px solid rgba(127,208,255,.30)}
-`
+/* ================================================================ *
+ * v55 / v56 / v57 对话收尾：动作栏 + 运行用时
+ *
+ * 按反馈重做：不再给操作栏 / 完成用时加底框、切角或英文状态标签，只用 DSH 的
+ * 一条 0.5px 细线把收尾区与正文分开；按钮完全沿用宿主原生动作行（顺序、间距、
+ * aria、Tooltip、点击、hover 显隐都不动），第三方 assistant-actions 也自动入列。
+ *
+ * 对话方案适配（保留原有三种模式：原生 / 任务HUD / NPC对话框）：
+ *   A 任务HUD：收尾行留在 64px 正文缩进内，取消 turn-tail 类型徽章；
+ *   C NPC对话框：完成用时 + 输出内容 + 收尾操作栏拼成同一个连续 NPC 卡片
+ *   （v57，卡片分段由 syncCgroups 写成 data-sao-cgroup，不移动 React 节点）；
+ *   原生：不加壳，只在动作行上方加一条细线。
+ * 不再新增独立的收尾设置；外观跟着主题走，深度思考显示仍只控制运行行。
+ * ================================================================ */
+html[${SCHEME_ATTR}="a"] [data-chat-flow-kind="turn-tail"]::before{content:none;display:none}
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="turn-process"],
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="turn-tail"]{
+  margin:0;padding:0 18px;border:0;border-radius:0;background:none;box-shadow:none}
+/* v57：C / NPC 模式 —— 把同一回合的 turn-process（完成用时）、中间输出、turn-tail
+   （收尾操作栏）缝成一张连续的卡片。syncCgroups 只给这些现有 seat 打 data-sao-cgroup
+   标记：start 画顶边+上圆角，mid 只留左右边，end 画底边+下圆角；背景用同一块
+   半透明纯色，避免逐段渐变产生接缝。不改 DOM、不移动宿主节点。 */
+html[${SCHEME_ATTR}="c"] [data-sao-cgroup]{
+  margin-top:0 !important;margin-bottom:0 !important;padding:12px 18px;
+  border:1px solid rgba(127,208,255,.22);border-left:3px solid rgba(127,208,255,.65);
+  border-top:0;border-bottom:0;border-radius:0;
+  background:rgba(18,42,66,.34);box-shadow:none}
+html[${SCHEME_ATTR}="c"] [data-sao-cgroup="start"]{
+  margin-top:16px !important;margin-bottom:0 !important;padding:10px 18px 0;
+  border-top:1px solid rgba(127,208,255,.22);border-radius:10px 10px 0 0}
+html[${SCHEME_ATTR}="c"] [data-sao-cgroup="mid"]{
+  margin-top:0 !important;margin-bottom:0 !important;padding:12px 18px}
+html[${SCHEME_ATTR}="c"] [data-sao-cgroup="end"]{
+  margin-top:0 !important;margin-bottom:10px !important;padding:0 18px 10px;
+  border-bottom:1px solid rgba(127,208,255,.22);border-radius:0 0 10px 10px}
+/* v58：NPC卡片是灰蓝半透明底，原生 tertiary 的图标 / 用量 / 时钟在上面发灰。
+   只在 C 方案里把文字色提高对比：亮色用深海军蓝，暗色用冰蓝；星期/时间用琥珀。
+   不改尺寸、边框、背景或按钮本身的原生交互样式。 */
+html[${SCHEME_ATTR}="c"]{
+  --sao-c-act-ink:#d6efff;--sao-c-act-hover:#ffe4ac;--sao-c-act-amber:#ffd479}
+html[${SCHEME_ATTR}="c"] body:not([data-ds-dark-theme]){
+  --sao-c-act-ink:#103d58;--sao-c-act-hover:#7d4600;--sao-c-act-amber:#7d4600}
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"],
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button,
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] > span:last-child{
+  color:var(--sao-c-act-ink)}
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] > span:last-child > span:last-child{
+  color:var(--sao-c-act-amber)}
+@media (hover:hover){
+  html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button:not(:disabled):hover,
+  html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button[aria-haspopup="dialog"]:hover{
+    color:var(--sao-c-act-hover)}
+}
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button:focus-visible{
+  color:var(--sao-c-act-hover)}
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button:is([aria-pressed="true"],[data-active]),
+html[${SCHEME_ATTR}="c"] [data-turn-tail] [data-clock="end"] button:is([data-read-aloud="loading"],[data-read-aloud="playing"]){
+  color:var(--sao-c-act-amber)}
+/* C 的完成用时行也在卡内；原生 tertiary 同样提高一档。 */
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="turn-process"] [data-turn-process]{
+  color:var(--sao-c-act-ink)}
+@media (hover:hover){
+  html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="turn-process"] [data-turn-process]:hover:not(:disabled){
+    color:var(--sao-c-act-hover)}
+}
+/* 用户消息的复制/时间行同样在 C 卡片里，使用同一档对比色。 */
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="user"] [data-clock="start"],
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="user"] [data-clock="start"] button,
+html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="user"] [data-clock="start"] > span:first-child{
+  color:var(--sao-c-act-ink)}
+@media (hover:hover){
+  html[${SCHEME_ATTR}="c"] [data-chat-flow-kind="user"] [data-clock="start"] button:not(:disabled):hover{
+    color:var(--sao-c-act-hover)}
+}
+/* 动作栏：沿用宿主完整原生样式，只补一条与正文分隔的细线（DSH 同款 0.5px token）。
+   不再有外框 / 填充 / 切角 / 重画按钮；native 的 Tooltip 气泡也不会被裁剪。 */
+html[data-sao-ui] [data-turn-tail] [data-clock="end"]{
+  box-sizing:border-box;height:auto;min-height:calc(28px + var(--dsh-content-font-delta,0px));
+  margin-top:4px;padding-top:5px;
+  border-top:0.5px solid var(--dsw-alias-border-l2);
+  background:none;box-shadow:none}
+/* v59：重启后宿主会把已完成回合的 [data-actions-reveal] 落回 "hover"，收尾栏就默认
+   opacity:0、要鼠标移上去才出现。主题不再等这个状态：最后一个已完成的助手回合
+   收尾操作栏常显（不把它前面的历史回合也一起改成常显）；用户消息的复制行仍照 DSH 原样。 */
+html[data-sao-ui] [data-turn-tail]:not(:has(~ [data-turn-tail])) [data-clock="end"]{opacity:1 !important}
+/* 完成用时：去掉 v55 的英文时间标签 / 紫框，恢复宿主 [data-turn-process] 原按钮；
+   它自带 border-bottom 细线与折叠箭头，A 方案里仍有既有的 STEP 徽章。 */`
+
+    /** 合法取值（v50 删掉 b / d）。 */
+    const SCHEME_VALUES = ['native', 'a', 'c']
+
+    /**
+     * 规范化对话外观：老配置里的 `b` 回落到 A、`d` 与任何未知值回落到原生。
+     * @param {unknown} value
+     * @returns {'native'|'a'|'c'}
+     */
+    function normalizeScheme(value) {
+      const next = value === undefined || value === null || value === '' ? 'native' : String(value)
+      if (next === 'b') return 'a'
+      return SCHEME_VALUES.includes(next) ? next : 'native'
+    }
 
     /**
      * 套用对话外观。选「原生」时移除属性 —— 一条样式都不留。
-     * @param {string} value native|a|b|c|d
+     * @param {string} value native|a|c
      */
     function applyScheme(value) {
       const root = document.documentElement
-      const next = value === undefined || value === null || value === '' ? 'native' : String(value)
+      const next = normalizeScheme(value)
       if (next === 'native') root.removeAttribute(SCHEME_ATTR)
       else root.setAttribute(SCHEME_ATTR, next)
     }
 
+    /**
+     * 规范化咏唱条用法：认不出 / 没设过 / 老值（如已删掉的 overlay）→ replace。
+     * @param {unknown} value
+     * @returns {'replace'|'native'}
+     */
+    function normalizeChant(value) {
+      const next = typeof value === 'string' ? value : ''
+      return CHANT_FORMS.includes(next) ? next : 'replace'
+    }
+
+    /**
+     * 套用咏唱条用法：只加/删 html 属性，样式由 SCHEME_CSS 的 saoChant 段负责。
+     * 选「原生」时移除属性（零残留）。
+     * @param {string} value replace|native
+     */
+    function applyChant(value) {
+      const root = document.documentElement
+      const next = normalizeChant(value)
+      if (next === 'native') root.removeAttribute(CHANT_ATTR)
+      else root.setAttribute(CHANT_ATTR, next)
+    }
+
+    /**
+     * v56：咏唱条只保留实时用时。THINK 徽章已经说明「深度求索中」，
+     * 因此把「深度求索中，用时 …」裁成「用时 …」；未出现「用时」时退回去掉前缀；
+     * 英文等其它语言先原样保留（不猜文案）。
+     * @param {unknown} raw 宿主 data-shimmer-text 的原始文本
+     * @returns {string}
+     */
+    function runClockText(raw) {
+      const text = typeof raw === 'string' ? raw : ''
+      const i = text.indexOf('用时')
+      if (i >= 0) return text.slice(i)
+      if (text.indexOf('深度求索中') === 0) return text.replace(/^深度求索中[，,·\s]*/u, '')
+      return text
+    }
+
+    /**
+     * v57：C（NPC 对话框）模式下，把同一回合的
+     * 「turn-process 完成用时 → 中间输出 → turn-tail 收尾操作栏」标成一张连续卡片。
+     * 只给宿主原本就有的 seat 写 data-sao-cgroup = start|mid|end，不移动节点、不改结构；
+     * 其他方案下这些属性不匹配任何样式。由下游的 rAF 同步效果调用。
+     */
+    function syncCgroups() {
+      const flows = document.querySelectorAll('[data-slot="conversation.chat.flow"]')
+      for (const flow of flows) {
+        for (const stale of flow.querySelectorAll('[data-sao-cgroup]')) stale.removeAttribute('data-sao-cgroup')
+        const kids = Array.from(flow.children)
+        let group = []
+        for (const child of kids) {
+          const kind = child.getAttribute('data-chat-flow-kind')
+          if (kind === 'turn-process') { group = [child]; continue }
+          if (group.length === 0) continue
+          if (kind || child.hasAttribute('data-chat-turn') || child.hasAttribute('data-chat-group-key')) group.push(child)
+          if (kind !== 'turn-tail') continue
+          if (group.length >= 2) {
+            group[0].setAttribute('data-sao-cgroup', 'start')
+            for (let i = 1; i < group.length - 1; i += 1) group[i].setAttribute('data-sao-cgroup', 'mid')
+            group[group.length - 1].setAttribute('data-sao-cgroup', 'end')
+          }
+          group = []
+        }
+      }
+    }
 
     /* ================================================================ *
      * 覆盖层
@@ -5146,6 +5905,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
     function SaoLayer(props) {
       const prefs = usePrefs()
       useAssets() // 订阅素材变化：换目录/降级切换后本层要重渲染
+      /* v54：先消费上次保存的布局快照，再初始化各窗口 state（首帧即恢复）。 */
+      const startupLayout = consumeStartupLayout()
       const [domPanels, setDomPanels] = React.useState(() => readPanels())
       const registryPanels = useSlotPanels()
       const [open, setOpen] = React.useState(false)
@@ -5161,15 +5922,41 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       const [frameRect, setFrameRect] = React.useState(() => winGeom.chat)
       const [rightOpen, setRightOpen] = React.useState(false)
       const [rightFullscreen, setRightFullscreen] = React.useState(false)
-      const [setWin, setSetWin] = React.useState(false)
+      const [setWin, setSetWin] = React.useState(() => settingsWindowOpen)
       const [nativeSetOpen, setNativeSetOpen] = React.useState(false)
       const [captionReady, setCaptionReady] = React.useState(() => Boolean(captionMenuHost()))
       const [aboutOpen, setAboutOpen] = React.useState(false)
       const [aboutEnv, setAboutEnv] = React.useState('')
       /* v46：工作区浮动窗口（原二级级联菜单）。wsSel = 选中的工作区下标，
          ARCHIVED_ROW 表示左栏的「已归档会话」；-1 = 跟随当前会话所在的工作区。 */
-      const [wsWin, setWsWin] = React.useState(false)
-      const [wsSel, setWsSel] = React.useState(-1)
+      const [wsWin, setWsWin] = React.useState(() => wsWindowOpen)
+      const [wsSel, setWsSel] = React.useState(() => (Number.isInteger(wsSelNow) ? wsSelNow : -1))
+      /* v54.11：wsSel 现在同时承担「鼠标悬停预览」+「点击后的正式选择」。
+         wsCommitRef 单独记住正式选择（点击工作区 / 会话、或从菜单打开时带入），
+         鼠标离开整个工作区浮窗时用它把预览还原 —— 这样悬停可即时预看会话列表，
+         但离开/没点击不会把临时行留下当选中项。 */
+      const wsCommitRef = React.useRef(wsSelNow)
+      /* v54.12：悬停高亮由 CSS :hover 立即给；右侧列表的 setState 预览等指针在
+         同一行停稳 120ms 才触发（期间每进一行就重置计时）。原来 onMouseEnter 里
+         同步 setWsSel 会立刻触发整层 React 重渲染，把 hover 的首次绘制堵在后面；
+         加长防抖后快速扫过工作区时完全不会触发 React 渲染，高亮就纯 CSS 即时。 */
+      const wsPreviewTimer = React.useRef(0)
+      const cancelWsPreview = () => {
+        if (wsPreviewTimer.current) {
+          window.clearTimeout(wsPreviewTimer.current)
+          wsPreviewTimer.current = 0
+        }
+      }
+      const previewWsSel = (value) => {
+        window.clearTimeout(wsPreviewTimer.current)
+        wsPreviewTimer.current = window.setTimeout(() => {
+          wsPreviewTimer.current = 0
+          setWsSel(value)
+        }, 120)
+      }
+      /* v49.2：会话（工作区里的对话任务）右键菜单 / 重命名对话框 */
+      const [wsMenu, setWsMenu] = React.useState(null)
+      const [wsRename, setWsRename] = React.useState(null)
       const winMin = useWinState()
 
 
@@ -5208,9 +5995,110 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       React.useEffect(() => {
         window.dispatchEvent(new Event('sao-ui:overlay-mounted'))
         refreshSlotPanels()
-        // 自动抓一次诊断（Host 侧有 /debug 就落盘，方便定位右栏/浮窗问题）
-        const timer = window.setTimeout(() => { void reportDiagnostics() }, 2200)
-        return () => window.clearTimeout(timer)
+        /* v54.7：不再自动抓 / POST 诊断。DSH 0.3 的前缀路由对 POST 返回 405，启动时
+           这笔「诊断」只会留下失败请求，还会对几万节点的 DOM 做一次强制布局快照。
+           reportDiagnostics 保留给手动排查用。 */
+        return undefined
+      }, [])
+
+      /* v54：模块级镜像（真实值写在 React 外，供事件回调保存）。必须放在
+         下面的「恢复布局」effect 之前：挂载那一轮 layoutHydrated 还是 false，
+         它们会跳过，避免把还没恢复的默认值写回去。 */
+      React.useEffect(() => {
+        if (!layoutHydrated) return
+        activePanelIdNow = activePanelId === undefined || activePanelId === null
+          ? null : String(activePanelId)
+        saveLayoutState()
+      }, [activePanelId])
+
+      React.useEffect(() => {
+        if (!layoutHydrated) return
+        wsSelNow = Number.isInteger(wsCommitRef.current) ? wsCommitRef.current : -1
+        saveLayoutState()
+      }, [wsWin])
+
+      /* v54：恢复上次布局。主面板可能要等它的 main 注册就绪；原生设置页
+         要先点开宿主触发器再等 DOM 出现。恢复完成前不写布局快照，避免
+         「默认的未打开状态」覆盖上次保存的状态。 */
+      const layoutRestoreRef = React.useRef(false)
+      React.useEffect(() => {
+        if (layoutRestoreRef.current) return undefined
+        layoutRestoreRef.current = true
+        let alive = true
+        let panelTimer = 0
+        let nativeTimer = 0
+        const finish = () => {
+          if (!alive || layoutHydrated) return
+          layoutHydrated = true
+          /* 关闭「记住窗口布局」时保留旧快照不动，重新打开后还能接着用。 */
+          saveLayoutState()
+        }
+
+        if (startupLayout && startupLayout.activePanel) {
+          let tries = 0
+          const tick = () => {
+            if (!alive) return
+            if (selectPanelById(startupLayout.activePanel)) return
+            tries += 1
+            if (tries < 30) panelTimer = window.setTimeout(tick, 100)
+          }
+          tick()
+        }
+
+        const wantNative = Boolean(
+          startupLayout && startupLayout.open.nativeSettings && prefs.float !== false)
+        if (!wantNative) {
+          finish()
+          return () => {
+            alive = false
+            if (panelTimer) window.clearTimeout(panelTimer)
+          }
+        }
+
+        let tries = 0
+        const tickNative = () => {
+          if (!alive) return
+          if (findNativeSettingsDialog()) {
+            nativeSetOpenNow = true
+            if (startupLayout && startupLayout.min.nativeSettings && !nativeSetMinimized) {
+              nativeSetMinimized = true
+              document.documentElement.setAttribute('data-sao-nset-min', '')
+              if (winGeom.native) writeNativeSettingsVars(winGeom.native)
+              notifyWin()
+            }
+            setNativeSetOpen(true)
+            finish()
+            return
+          }
+          if (tries === 0) openNativeSettings()
+          tries += 1
+          if (tries < 30) nativeTimer = window.setTimeout(tickNative, 100)
+          else finish()
+        }
+        tickNative()
+        return () => {
+          alive = false
+          if (panelTimer) window.clearTimeout(panelTimer)
+          if (nativeTimer) window.clearTimeout(nativeTimer)
+        }
+      }, [])
+
+      /* v54：打开状态 / 选中项变化后自动保存（最小化与开关的即时保存见
+         toggle* / open* / close* 函数）。 */
+      React.useEffect(() => {
+        if (!layoutHydrated) return
+        saveLayoutState()
+      }, [setWin, wsWin, nativeSetOpen, activePanelId, wsSel, prefs.layoutRestore])
+
+      /* v54：等首屏和恢复的窗口都挂载、主线程闲下来后，才启动 Link Start。
+         桌面版兜底加载把脚本设成 NoAuto，这里显式调 startAuto()；服务端
+         注入已自动播过的场景，startup.js 的 started 守卫会让调用变成空操作。 */
+      React.useEffect(() => {
+        let alive = true
+        ensureStartupFallback().then((api) => {
+          if (alive && api) queueStartupAuto()
+        })
+        return () => { alive = false }
       }, [])
 
       React.useEffect(() => {
@@ -5336,7 +6224,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         }
         let alive = true
         let timer = 0
-        let reportTimer = 0
+        let retryTimer = 0
+        let retryCount = 0
         const sync = () => {
           if (!alive) return
           const panel = findRightPanel()
@@ -5356,14 +6245,22 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           applyRightWindow()
           setRightFullscreen(fullscreen)
           setRightOpen(true)
-          // 右栏每次打开都自动抓一份诊断：用户只要刷新 + 打开右栏，
-          // 工作区 .debug/client-dump.json 里就有「浮签为什么出不去」的事实。
-          window.clearTimeout(reportTimer)
-          reportTimer = window.setTimeout(() => {
-            if (alive) void reportDiagnostics()
-          }, 700)
         }
         sync()
+        /* v54.7：右栏可能比 SaoLayer 晚挂载。原监听只 observe attributes，而 React
+           是在插入前就写好了 data-sidebar-right-open —— 新子树挂上不会触发 attribute
+           回调，刷新后 RIGHTBAR 标题层就一直不出现，直到手动收起再展开。这里在
+           挂载后的前几秒做少量有限重试，看到面板即停。 */
+        const retryUntilPanel = () => {
+          if (!alive || findRightPanel() || retryCount >= 12) return
+          retryCount += 1
+          retryTimer = window.setTimeout(() => {
+            if (!alive) return
+            sync()
+            if (!findRightPanel()) retryUntilPanel()
+          }, retryCount <= 4 ? 120 : 300)
+        }
+        retryUntilPanel()
         const observer = new MutationObserver(() => {
           if (!alive) return
           sync()
@@ -5381,7 +6278,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         return () => {
           alive = false
           window.clearTimeout(timer)
-          window.clearTimeout(reportTimer)
+          window.clearTimeout(retryTimer)
           observer.disconnect()
           window.removeEventListener('resize', onResize)
           window.removeEventListener('sao-ui:right-changed', onResize)
@@ -5394,6 +6291,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       React.useEffect(() => {
         if (prefs.float === false) {
           clearNativeSettings()
+          nativeSetOpenNow = false
           setNativeSetOpen(false)
           return undefined
         }
@@ -5403,11 +6301,14 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           if (!alive) return
           const dialog = findNativeSettingsDialog()
           if (!dialog) {
+            const wasOpen = nativeSetOpenNow
+            nativeSetOpenNow = false
             setNativeSetOpen(false)
             if (nativeSetMinimized) {
               nativeSetMinimized = false
               document.documentElement.removeAttribute('data-sao-nset-min')
             }
+            if (wasOpen) saveLayoutState()
             return
           }
           if (!winGeom.native) {
@@ -5421,7 +6322,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             settingsWindowOpen = false
             setSetWin(false)
           }
+          nativeSetOpenNow = true
           setNativeSetOpen(true)
+          saveLayoutState()
         }
         sync()
         const observer = new MutationObserver(() => {
@@ -5525,7 +6428,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         entries.push({
           kind: 'panel',
           key: panel.id || panel.label || 'panel-' + index,
-          label: prefs.naming === 'game' ? gameNameOf(panel.label) : panel.label,
+          label: prefs.naming === 'game' ? gameNameOf(panel.label, panel.id) : panel.label,
           panel,
         })
       })
@@ -5573,7 +6476,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       const columnHeight = entries.length * 64 + Math.max(0, entries.length - 1) * 6
       const hoverEntry = hover >= 0 && hover < entries.length ? entries[hover] : null
       /* v47：工作区恢复成 v45 的悬浮级联（二级工作区列表 + 三级会话）；
-         长按二级面板才「激活」成浮动窗口（见 wsWin 渲染块与长按计时器）。 */
+         点一级「工作区」按钮才「激活」成浮动窗口（见 wsWin 渲染块）。 */
       const showWorkspaces = open && hoverEntry !== null && hoverEntry.kind === 'workspaces'
       const showSettingsMenu = open && hoverEntry !== null && hoverEntry.kind === 'settings'
       const searchVisible = open && hoverEntry !== null && hoverEntry.kind === 'search'
@@ -5720,29 +6623,29 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
 
       const setStyleVar = (name, value) => document.documentElement.style.setProperty(name, value)
 
-      /* 拖动会话窗口：只写 CSS 变量（窗口与括号同一帧移动），不触发重渲染 */
+      /* 拖动会话窗口：只给窗口 / 括号写 transform（同一帧移动），松手才落 CSS 变量 */
       const startDrag = React.useCallback((event) => {
         if (typeof event.button === 'number' && event.button !== 0) return
         const base = winGeom.chat
         if (!base) return
         event.preventDefault()
-        const startX = event.clientX
-        const startY = event.clientY
         const vp = viewportSize()
         const top = chromeTop()
-        const move = (ev) => {
-          const x = clampNum(base.x + ev.clientX - startX, -base.w + 160, vp.w - 120)
-          const y = clampNum(base.y + ev.clientY - startY, top, vp.h - WIN_HEAD_H - 4)
-          winGeom.chat = { ...base, x: Math.round(x), y: Math.round(y) }
-          writeChatVars(winGeom.chat, winMinimized)
-        }
-        const up = () => {
-          document.removeEventListener('pointermove', move)
-          document.removeEventListener('pointerup', up)
-          saveWinGeom()
-        }
-        document.addEventListener('pointermove', move)
-        document.addEventListener('pointerup', up)
+        const targets = [document.querySelector('[data-sao-frame]')]
+          .concat(Array.from(document.querySelectorAll('.sao-ui .sao-win.sao-win-chat')))
+        startPreviewDrag(event, {
+          targets,
+          compute: (mx, my) => {
+            const x = Math.round(clampNum(base.x + mx, -base.w + 160, vp.w - 120))
+            const y = Math.round(clampNum(base.y + my, top, vp.h - WIN_HEAD_H - 4))
+            return { dx: x - base.x, dy: y - base.y }
+          },
+          commit: (delta) => {
+            winGeom.chat = { ...base, x: base.x + delta.dx, y: base.y + delta.dy }
+            writeChatVars(winGeom.chat, winMinimized)
+            saveWinGeom()
+          },
+        })
       }, [])
 
       /* 拖动右栏窗口：只改几何变量 */
@@ -5763,26 +6666,42 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         }
         const base = winGeom.right
         if (!base) return
+        const panel = document.querySelector('[' + RIGHT_ATTR + ']') || findRightPanel()
+        if (!panel) return
         event.preventDefault()
-        const startX = event.clientX
-        const startY = event.clientY
         const vp = viewportSize()
         const top = chromeTop()
-        const move = (ev) => {
-          winGeom.right = {
-            ...base,
-            x: Math.round(clampNum(base.x + ev.clientX - startX, -base.w + 140, vp.w - 120)),
-            y: Math.round(clampNum(base.y + ev.clientY - startY, top, vp.h - 60)),
-          }
-          writeRightVars(winGeom.right)
-        }
-        const up = () => {
-          document.removeEventListener('pointermove', move)
-          document.removeEventListener('pointerup', up)
-          saveWinGeom()
-        }
-        document.addEventListener('pointermove', move)
-        document.addEventListener('pointerup', up)
+        const overlay = document.querySelector('.sao-ui .sao-win.sao-win-right')
+        const box = { x: base.x, y: base.y }
+        let styled = false
+        const stopGlass = () => { panel.classList.remove('sao-rw-dragging') }
+        /* 右栏面板里挂着 position:fixed 的 dockkit 浮签，面板本身不能挂 transform
+           （那会让浮签变成相对面板定位、被拽回右栏）。拖动中只改它的 left/top；
+           根节点 CSS 变量和其余五个行内属性留到松手时一次性写。 */
+        startPreviewDrag(event, {
+          targets: overlay ? [overlay] : [],
+          compute: (mx, my) => {
+            box.x = Math.round(clampNum(base.x + mx, -base.w + 140, vp.w - 120))
+            box.y = Math.round(clampNum(base.y + my, top, vp.h - 60))
+            return { dx: box.x - base.x, dy: box.y - base.y }
+          },
+          paint: () => {
+            /* 真正开始移动后才关掉大块玻璃滤镜，避免单击也闪一下。 */
+            if (!styled) { styled = true; panel.classList.add('sao-rw-dragging') }
+            panel.style.setProperty('left', box.x + 'px', 'important')
+            panel.style.setProperty('top', box.y + 'px', 'important')
+          },
+          commit: () => {
+            stopGlass()
+            winGeom.right = { ...base, x: box.x, y: box.y }
+            writeRightVars(winGeom.right)
+            saveWinGeom()
+          },
+          cancel: () => {
+            stopGlass()
+            writeRightVars(base)
+          },
+        })
       }, [])
 
       /* 拖右栏窗口的边/角改大小（左上角留给拖动） */
@@ -5836,25 +6755,22 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         const base = winGeom.native
         if (!base) return
         event.preventDefault()
-        const startX = event.clientX
-        const startY = event.clientY
         const vp = viewportSize()
         const top = chromeTop()
-        const move = (ev) => {
-          winGeom.native = {
-            ...base,
-            x: Math.round(clampNum(base.x + ev.clientX - startX, -base.w + 160, vp.w - 120)),
-            y: Math.round(clampNum(base.y + ev.clientY - startY, top, vp.h - 60)),
-          }
-          writeNativeSettingsVars(winGeom.native)
-        }
-        const up = () => {
-          document.removeEventListener('pointermove', move)
-          document.removeEventListener('pointerup', up)
-          saveWinGeom()
-        }
-        document.addEventListener('pointermove', move)
-        document.addEventListener('pointerup', up)
+        startPreviewDrag(event, {
+          targets: [document.querySelector('[' + NATIVE_SET_ATTR + ']'),
+            document.querySelector('.sao-ui .sao-win.sao-win-setn')],
+          compute: (mx, my) => {
+            const x = Math.round(clampNum(base.x + mx, -base.w + 160, vp.w - 120))
+            const y = Math.round(clampNum(base.y + my, top, vp.h - 60))
+            return { dx: x - base.x, dy: y - base.y }
+          },
+          commit: (delta) => {
+            winGeom.native = { ...base, x: base.x + delta.dx, y: base.y + delta.dy }
+            writeNativeSettingsVars(winGeom.native)
+            saveWinGeom()
+          },
+        })
       }
 
       const startNativeSettingsResize = (edge, event) => {
@@ -5894,23 +6810,21 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         const base = winGeom.settings
         if (!base) return
         event.preventDefault()
-        const startX = event.clientX
-        const startY = event.clientY
         const vp = viewportSize()
         const top = chromeTop()
-        const move = (ev) => {
-          const x = clampNum(base.x + ev.clientX - startX, -base.w + 160, vp.w - 120)
-          const y = clampNum(base.y + ev.clientY - startY, top, vp.h - WIN_HEAD_H - 4)
-          winGeom.settings = { ...base, x: Math.round(x), y: Math.round(y) }
-          writeSettingsVars(winGeom.settings)
-        }
-        const up = () => {
-          document.removeEventListener('pointermove', move)
-          document.removeEventListener('pointerup', up)
-          saveWinGeom()
-        }
-        document.addEventListener('pointermove', move)
-        document.addEventListener('pointerup', up)
+        startPreviewDrag(event, {
+          targets: [document.querySelector('.sao-ui .sao-win.sao-win-set')],
+          compute: (mx, my) => {
+            const x = Math.round(clampNum(base.x + mx, -base.w + 160, vp.w - 120))
+            const y = Math.round(clampNum(base.y + my, top, vp.h - WIN_HEAD_H - 4))
+            return { dx: x - base.x, dy: y - base.y }
+          },
+          commit: (delta) => {
+            winGeom.settings = { ...base, x: base.x + delta.dx, y: base.y + delta.dy }
+            writeSettingsVars(winGeom.settings)
+            saveWinGeom()
+          },
+        })
       }
 
       /* 拖右边/下边/右下角改窗口大小：同样只写变量 */
@@ -5989,14 +6903,23 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         if (prefs.float === false) return undefined
         const interactive = 'button, a, input, textarea, select, [role="tab"], [role="menuitem"], [data-dockkit-tab], [data-dockkit-float], [data-dockkit-float-grip]'
         const onMove = (event) => {
+          /* v54.6：拖动中（buttons 非 0）不要动光标。原先每次 pointermove 都对整块右栏
+             getBoundingClientRect 并无条件写 panel.style.cursor —— 右栏里浮窗一多，
+             这一个光标维护动作就会在每一帧把几万节点重新排队样式，拖起来自然不跟手。 */
+          if (event.buttons) return
           const target = event.target
           if (!target || typeof target.closest !== 'function') return
           const panel = target.closest('[data-sidebar-right-panel][data-sidebar-right-open]')
           if (!panel) return
+          if (target.closest('[data-dockkit-float]')) {
+            if (panel.style.cursor) panel.style.cursor = ''
+            return
+          }
           const rect = panel.getBoundingClientRect()
           const inStrip = event.clientY - rect.top <= 34
           const overInteractive = target.closest(interactive)
-          panel.style.cursor = inStrip && !overInteractive ? 'grab' : ''
+          const want = inStrip && !overInteractive ? 'grab' : ''
+          if (panel.style.cursor !== want) panel.style.cursor = want
         }
         document.addEventListener('pointermove', onMove, true)
         return () => document.removeEventListener('pointermove', onMove, true)
@@ -6020,12 +6943,14 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           startNativeSettingsDrag(event)
         }
         const onMove = (event) => {
+          if (event.buttons) return
           const target = event.target
           const dialog = dialogAt(target)
           if (!dialog) return
           const rect = dialog.getBoundingClientRect()
           const strip = event.clientY - rect.top <= 56
-          dialog.style.cursor = strip && !target.closest(interactive) ? 'grab' : ''
+          const want = strip && !target.closest(interactive) ? 'grab' : ''
+          if (dialog.style.cursor !== want) dialog.style.cursor = want
         }
         document.addEventListener('pointerdown', onDown, true)
         document.addEventListener('pointermove', onMove, true)
@@ -6046,6 +6971,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         writeSettingsVars(winGeom.settings)
         settingsWindowOpen = true
         setSetWin(true)
+        saveLayoutState()
       }
 
       const closeSettingsWin = () => {
@@ -6053,62 +6979,115 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         settingsWindowOpen = false
         settingsMinimized = false
         setSetWin(false)
+        saveLayoutState()
       }
 
       /* ================================================================ *
-       * v47：工作区浮动窗口
+       * v49.4：工作区浮动窗口（点一下一级「工作区」按钮打开）
        *
-       * 主交互仍是 v45 的悬浮级联（工作区 → 会话）；**长按二级面板**才把它
-       * 「激活」成这个窗口 —— 窗口就开在面板原位，样式沿用同一套浅色面板/
-       * 行（.sao-item），顶部换成带 ⟲ — ✕ 的标题条，可拖、可缩放、可收起。
+       * 主交互仍是 v45 的悬浮级联（工作区 → 会话）；点一级「工作区」按钮就把
+       * 二级面板的位置交给这个窗口 —— 窗口开在面板原位，样式沿用同一套浅色
+       * 面板/行（.sao-item），顶部是带 — ✕ 的标题条，可拖、可缩放、可收起。
+       * （v47 的「长按二级面板」在 v49.4 按反馈改成了点击。）
        * ================================================================ */
-      const wsPressRef = React.useRef({ timer: 0, x: 0, y: 0 })
+      const lv2Ref = React.useRef(null)
 
-      const cancelWsLongPress = () => {
-        const st = wsPressRef.current
-        if (st.timer) {
-          window.clearTimeout(st.timer)
-          st.timer = 0
+      /** 把当前二级面板的位置交给浮动窗口，然后收起菜单 */
+      const openWsWindowFromPanel = () => {
+        let rect = null
+        try {
+          const panel = lv2Ref.current
+          rect = panel && typeof panel.getBoundingClientRect === 'function'
+            ? panel.getBoundingClientRect() : null
+        } catch { rect = null }
+        const picked = sub
+        closeMenu()
+        openWsWin({ rect, sel: picked })
+      }
+
+      /* ================================================================ *
+       * v49.2：会话（工作区里的「对话任务」）右键菜单：重命名 / 归档
+       *
+       * 目标改成**会话**（三级面板 / 窗口右栏 / 已归档会话面板）。
+       *   重命名 → 宿主 sessions.using(...).binding.session.rename(title)
+       *            （和宿主自己的「重命名会话」同一条通道；拿不到就 toast）。
+       *   归档 / 恢复 → 已有的 uiWorkspace.archiveSession / unarchiveSession
+       * 工作区行不再挂这个菜单（上一版挂错了对象）
+       * ================================================================ */
+      const openSessionMenu = (event, session, archived) => {
+        try {
+          event.preventDefault()
+          event.stopPropagation()
+        } catch { /* 合成事件 */ }
+        const vp = viewportSize()
+        const x = Math.max(8, Math.min(Number(event.clientX) || 0, vp.w - 176))
+        const y = Math.max(8, Math.min(Number(event.clientY) || 0, vp.h - 104))
+        setWsMenu({ id: session.id, title: session.title, archived: Boolean(archived), x, y })
+      }
+
+      const archiveSession = (id) => {
+        setWsMenu(null)
+        playUiSound('archive')
+        archiveSessionById(id)
+      }
+
+      const restoreSession = (id) => {
+        setWsMenu(null)
+        playUiSound('unarchive')
+        unarchiveSessionById(id)
+      }
+
+      const startSessionRename = (session) => {
+        setWsMenu(null)
+        setWsRename({ id: session.id, title: session.title, value: session.title })
+      }
+
+      const submitWsRename = () => {
+        const target = wsRename
+        if (!target) return
+        const title = String(target.value || '').trim()
+        setWsRename(null)
+        if (title === '' || title === target.title) return
+        Promise.resolve()
+          .then(() => renameSessionById(target.id, title))
+          .then((ok) => {
+            if (ok) playUiSound('tap')
+            else toastSao('重命名失败：宿主没有提供会话改名通道（名字没改）')
+          })
+          .catch(() => toastSao('重命名失败：宿主没有响应'))
+      }
+
+      /* 右键菜单 / 重命名框：点外面或 Esc 都关闭。*/
+      React.useEffect(() => {
+        if (!wsMenu && !wsRename) return undefined
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          setWsMenu(null)
+          setWsRename(null)
         }
-      }
-
-      /* 面板被卸掉（菜单关掉 / 换 hover 项）时别让计时器还活着，否则会在 (0,0) 开窗 */
-      React.useEffect(() => () => {
-        const st = wsPressRef.current
-        if (st.timer) window.clearTimeout(st.timer)
-      }, [])
-
-      /* 按住后面板会跟着鼠标动：移动超过 8px 就当拖拽，取消长按 */
-      const moveWsLongPress = (event) => {
-        const st = wsPressRef.current
-        if (!st.timer) return
-        if (Math.abs(event.clientX - st.x) > 8 || Math.abs(event.clientY - st.y) > 8) cancelWsLongPress()
-      }
-
-      const beginWsLongPress = (event) => {
-        if (typeof event.button === 'number' && event.button !== 0) return
-        cancelWsLongPress()
-        const panel = event.currentTarget
-        const st = wsPressRef.current
-        st.x = event.clientX
-        st.y = event.clientY
-        st.timer = window.setTimeout(() => {
-          st.timer = 0
-          let rect = null
-          try { rect = panel.getBoundingClientRect() } catch { rect = null }
-          const picked = sub
-          closeMenu()
-          openWsWin({ rect, sel: picked })
-        }, 520)
-      }
+        const onDown = (event) => {
+          const target = event.target
+          if (target && typeof target.closest === 'function'
+            && (target.closest('.sao-ctx') || target.closest('.sao-rename'))) return
+          setWsMenu(null)
+          setWsRename(null)
+        }
+        document.addEventListener('keydown', onKey)
+        document.addEventListener('pointerdown', onDown, true)
+        return () => {
+          document.removeEventListener('keydown', onKey)
+          document.removeEventListener('pointerdown', onDown, true)
+        }
+      }, [wsMenu, wsRename])
 
       /**
        * 打开工作区窗口。
        * @param {{rect?:{left:number,top:number}, sel?:number}} [options]
-       *   rect = 长按那一刻面板的位置（窗口开在原地）；sel = 顺带选中的工作区
+       *   rect = 点按钮那一刻面板的位置（窗口开在原地）；sel = 顺带选中的工作区
        */
       const openWsWin = (options) => {
         playUiSound('panelOpen')
+        cancelWsPreview()
         wsWinMinimized = false
         const rect = options && options.rect
         if (rect) {
@@ -6122,16 +7101,24 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         } else {
           winGeom.ws = winGeom.ws ? clampRect(winGeom.ws) : wsDefaultRect()
         }
-        if (options && typeof options.sel === 'number') setWsSel(options.sel)
+        if (options && typeof options.sel === 'number') {
+          wsCommitRef.current = options.sel
+          setWsSel(options.sel)
+        }
         saveWinGeom()
         writeWsVars(winGeom.ws)
+        wsWindowOpen = true
         setWsWin(true)
+        saveLayoutState()
       }
 
       const closeWsWin = () => {
         playUiSound('panelClose')
+        cancelWsPreview()
         wsWinMinimized = false
+        wsWindowOpen = false
         setWsWin(false)
+        saveLayoutState()
       }
 
       /* 拖动工作区窗口 */
@@ -6140,23 +7127,21 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         const base = winGeom.ws
         if (!base) return
         event.preventDefault()
-        const startX = event.clientX
-        const startY = event.clientY
         const vp = viewportSize()
         const top = chromeTop()
-        const move = (ev) => {
-          const x = clampNum(base.x + ev.clientX - startX, -base.w + 160, vp.w - 120)
-          const y = clampNum(base.y + ev.clientY - startY, top, vp.h - WIN_HEAD_H - 4)
-          winGeom.ws = { ...base, x: Math.round(x), y: Math.round(y) }
-          writeWsVars(winGeom.ws)
-        }
-        const up = () => {
-          document.removeEventListener('pointermove', move)
-          document.removeEventListener('pointerup', up)
-          saveWinGeom()
-        }
-        document.addEventListener('pointermove', move)
-        document.addEventListener('pointerup', up)
+        startPreviewDrag(event, {
+          targets: [document.querySelector('.sao-ui .sao-wswin')],
+          compute: (mx, my) => {
+            const x = Math.round(clampNum(base.x + mx, -base.w + 160, vp.w - 120))
+            const y = Math.round(clampNum(base.y + my, top, vp.h - WIN_HEAD_H - 4))
+            return { dx: x - base.x, dy: y - base.y }
+          },
+          commit: (delta) => {
+            winGeom.ws = { ...base, x: base.x + delta.dx, y: base.y + delta.dy }
+            writeWsVars(winGeom.ws)
+            saveWinGeom()
+          },
+        })
       }
 
       /* 工作区窗口缩放：右边 / 下边 / 右下角 */
@@ -6199,11 +7184,6 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             : Array.from((root || document).querySelectorAll('[data-dockkit-float]'))
           for (const floatEl of list) clearFloatContainingBlocks(floatEl)
         }
-        let reportTimer = 0
-        const scheduleReport = () => {
-          window.clearTimeout(reportTimer)
-          reportTimer = window.setTimeout(() => { void reportDiagnostics() }, 800)
-        }
         const observer = new MutationObserver((records) => {
           for (const record of records) {
             for (const node of record.addedNodes) {
@@ -6212,11 +7192,13 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 clearFloatContainingBlocks(node)
                 window.requestAnimationFrame(() => clearFloatContainingBlocks(node))
                 window.setTimeout(() => reanchorFloat(node), 120)
-                scheduleReport()
+              } else if (node.closest && node.closest('[data-dockkit-float]')) {
+                /* v54.5：已位于浮窗内部的新增节点不可能再包住另一个浮窗。Git 文件树
+                   一次插入两千行时，原来逐块 querySelector 扫整棵子树会拖住主线程。 */
+                continue
               } else if (node.querySelector && node.querySelector('[data-dockkit-float]')) {
                 sweep(node)
                 window.setTimeout(reanchorAllFloats, 120)
-                scheduleReport()
               }
             }
           }
@@ -6228,6 +7210,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           const floatEl = target.closest('[data-dockkit-float]')
           if (!floatEl) return
           clearFloatAnchor(floatEl)
+          /* v54.13：已经显示在屏幕上的浮窗，按自己的标题条 / 缩放手柄拖动时不需要
+             每次 pointerdown 再沿祖先链 getComputedStyle 清一遍包含块（两次强制样式
+             读取在 5 万节点页面上会给起手第一帧拖出 100ms+ 的停顿）。清理仍在浮窗
+             第一次出现、从页签拖出、右栏打开、窗口尺寸变化时执行；点在浮窗内容区
+             时也照旧。 */
+          if (target.closest('[data-dockkit-float-grip], [data-dockkit-float-resize]')) return
           clearFloatContainingBlocks(floatEl)
           window.requestAnimationFrame(() => clearFloatContainingBlocks(floatEl))
         }
@@ -6244,10 +7232,158 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         window.addEventListener('resize', onResize)
         return () => {
           observer.disconnect()
-          window.clearTimeout(reportTimer)
           document.removeEventListener('pointerdown', onDown, true)
           document.removeEventListener('pointerup', onUp, true)
           window.removeEventListener('resize', onResize)
+        }
+      }, [prefs.float])
+
+      /* ================================================================ *
+       * v54.13：dockkit 浮窗拖动预览（宿主 FloatLayer 每帧 setPreview 的替代）
+       *
+       * 宿主 drag() 的 pointermove → setPreview({rect}) 会让 FloatLayer 每帧重渲染、
+       * 给被拖的浮窗改 inline left/top/top，并让页面参与布局 / 合成；在多浮窗 +
+       * Git 树（几万节点）的页面上实测每帧 230ms 起。插件现在只在 window 的捕获
+       * 阶段截住指针移动：自己用 transform 给被拖浮窗做合成层预览，完全不让
+       * 宿主的 setPreview 链跑到；pointerup 仍然放行给宿主，由它照常提交
+       * moveFloat / 边缘回弹 / raise，所以持久化、停靠与前后行为都保持原样。
+       * 预览几何照抄宿主 resistedRect / legalFloatRect，松手时不会跳位。
+       * ================================================================ */
+      React.useEffect(() => {
+        if (prefs.float === false) return undefined
+        const DRAG_CLASS = 'sao-dock-dragging'
+        let active = null
+
+        const restoreVisual = (a) => {
+          const el = a && a.el
+          if (!el || !el.style) return
+          el.classList.remove(DRAG_CLASS)
+          if (a.origTransform[0]) el.style.setProperty('transform', a.origTransform[0], a.origTransform[1])
+          else el.style.removeProperty('transform')
+        }
+
+        const applyMove = () => {
+          const a = active
+          if (!a || a.phase !== 'dragging') return
+          a.rafId = 0
+          const desired = {
+            x: a.rect.x + (a.lastX - a.startX),
+            y: a.rect.y + (a.lastY - a.startY),
+            width: a.rect.width,
+            height: a.rect.height,
+          }
+          const drawn = dockkitDrawnRect(desired, a.bounds, a.reduceMotion)
+          const dx = drawn.x - a.rect.x
+          const dy = drawn.y - a.rect.y
+          if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return
+          if (!a.started) {
+            a.started = true
+            a.el.classList.add(DRAG_CLASS)
+          }
+          a.el.style.setProperty('transform',
+            'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)', 'important')
+        }
+
+        const onDownCapture = (event) => {
+          if (event.button !== 0) return
+          const target = event.target
+          if (!target || typeof target.closest !== 'function') return
+          const grip = target.closest('[data-dockkit-float-grip]')
+          if (!grip) return
+          if (target.closest('button, a, input, textarea, select, [role="tab"], [role="menuitem"], [contenteditable="true"]')) return
+          const el = grip.closest('[data-dockkit-float]')
+          if (!el || !el.style || typeof el.getBoundingClientRect !== 'function') return
+          const rect = el.getBoundingClientRect()
+          if (!(rect.width > 20 && rect.height > 20)) return
+          /* 上一次拖动收尾的 rAF 还没跑（极快的连续点击）：先把旧预览清掉。 */
+          if (active) {
+            if (active.rafId) cancelAnimationFrame(active.rafId)
+            if (active.cleanupRaf) cancelAnimationFrame(active.cleanupRaf)
+            restoreVisual(active)
+            active = null
+          }
+          let width = parseFloat(el.style.getPropertyValue('--dsh-dockkit-float-width'))
+          let height = parseFloat(el.style.getPropertyValue('--dsh-dockkit-float-height'))
+          if (!(width > 0)) width = parseFloat(el.style.width)
+          if (!(height > 0)) height = parseFloat(el.style.height)
+          if (!(width > 0) || !(height > 0)) {
+            try {
+              const cs = window.getComputedStyle(el)
+              if (!(width > 0)) width = parseFloat(cs.width)
+              if (!(height > 0)) height = parseFloat(cs.height)
+            } catch { /* 读不到就用实际矩形 */ }
+          }
+          if (!(width > 0)) width = rect.width
+          if (!(height > 0)) height = rect.height
+          let reduceMotion = false
+          try {
+            reduceMotion = typeof window.matchMedia === 'function'
+              && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          } catch { /* 没有 matchMedia 就按正常阻尼 */ }
+          active = {
+            el,
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            lastX: event.clientX,
+            lastY: event.clientY,
+            rect: { x: rect.left, y: rect.top, width, height },
+            bounds: dockkitFloatBounds(),
+            reduceMotion,
+            phase: 'dragging',
+            rafId: 0,
+            cleanupRaf: 0,
+            started: false,
+            origTransform: [el.style.getPropertyValue('transform'), el.style.getPropertyPriority('transform')],
+          }
+        }
+
+        const onMoveCapture = (event) => {
+          const a = active
+          if (!a || a.phase !== 'dragging') return
+          if (typeof event.pointerId === 'number' && typeof a.pointerId === 'number'
+            && event.pointerId !== a.pointerId) return
+          /* 只截住宿主的 window pointermove，不 intercept pointerup：松手仍由宿主提交。 */
+          event.stopPropagation()
+          a.lastX = event.clientX
+          a.lastY = event.clientY
+          if (!a.rafId) a.rafId = requestAnimationFrame(applyMove)
+        }
+
+        const finish = (event, cancelled) => {
+          const a = active
+          if (!a || a.phase !== 'dragging') return
+          if (typeof event.pointerId === 'number' && typeof a.pointerId === 'number'
+            && event.pointerId !== a.pointerId) return
+          if (a.rafId) { cancelAnimationFrame(a.rafId); a.rafId = 0 }
+          a.phase = 'done'
+          /* pointerup 在本监听（window 捕获）之后还会冒泡到宿主的 window 监听。
+             等宿主 commit 的那一帧渲染完再摘掉 transform，避免松手闪回。 */
+          a.cleanupRaf = requestAnimationFrame(() => {
+            a.cleanupRaf = 0
+            if (active === a) active = null
+            restoreVisual(a)
+          })
+          void cancelled
+        }
+
+        const onUpCapture = (event) => finish(event, false)
+        const onCancelCapture = (event) => finish(event, true)
+        window.addEventListener('pointerdown', onDownCapture, true)
+        window.addEventListener('pointermove', onMoveCapture, true)
+        window.addEventListener('pointerup', onUpCapture, true)
+        window.addEventListener('pointercancel', onCancelCapture, true)
+        return () => {
+          window.removeEventListener('pointerdown', onDownCapture, true)
+          window.removeEventListener('pointermove', onMoveCapture, true)
+          window.removeEventListener('pointerup', onUpCapture, true)
+          window.removeEventListener('pointercancel', onCancelCapture, true)
+          if (active) {
+            if (active.rafId) cancelAnimationFrame(active.rafId)
+            if (active.cleanupRaf) cancelAnimationFrame(active.cleanupRaf)
+            restoreVisual(active)
+            active = null
+          }
         }
       }, [prefs.float])
 
@@ -6283,15 +7419,17 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       // 左缘压暗
       children.push(h('div', { className: 'sao-scrim', key: 'scrim' }))
 
-      // 危险态红光
-      if (prefs.danger === 'on') children.push(h('div', { className: 'sao-danger-vignette', key: 'danger' }))
-
       // 时钟（v42：横版底板 + 左边圆形表盘；v43.1 按要求整段退回，只保留圆形表盘）
       const WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
       children.push(h('div', { className: 'sao-clock', key: 'clock' },
         h('div', { className: 'sao-clock-skin' }),
         h('div', { className: 'sao-clock-scan' }),
-        h('div', { className: 'sao-clock-ticks' }),
+        h('div', { className: 'sao-clock-ticks', 'aria-hidden': 'true' },
+          [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => h('i', {
+            key: 'tick-' + i,
+            className: 'sao-tick' + (i % 3 === 0 ? ' major' : ''),
+            style: { transform: 'rotate(' + (i * 30) + 'deg) translateY(-24px)' },
+          }))),
         h('i', { className: 'sao-hand h', style: { transform: 'rotate(' + (hh * 30 + mm * 0.5) + 'deg)' } }),
         h('i', { className: 'sao-hand m', style: { transform: 'rotate(' + (mm * 6) + 'deg)' } }),
         h('i', { className: 'sao-pivot' }),
@@ -6311,6 +7449,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         ? formatTokens(pressure.usedTokens) + '/' + formatTokens(pressure.contextWindow)
         : DEMO.hpVal
       const hpTone = toneOf(hpValue)
+      /* 危险态总开关：auto = 按剩余上下文渐显；off = 完全关闭 */
+      const dangerLevel = prefs.danger === 'off' ? 0 : dangerLevelOf(hpValue)
+      children.push(h('div', { className: 'sao-danger-vignette', key: 'danger' }))
       const turns = Number.isFinite(pressure.turns) ? pressure.turns : domTurnCount()
       const lvText = 'LV:' + (turns === null ? '—' : String(turns))
       const cacheHit = Number.isFinite(pressure.cacheHit) ? pressure.cacheHit : null
@@ -6352,7 +7493,11 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               : h('i', { className: 'sao-hp-fill', 'data-tone': mpTone, style: { '--fill': mpValue } })),
           h('span', { className: 'sao-hp-label' }, '缓存命中'),
           h('span', { className: 'sao-hp-label sao-mp-val' }, mpText),
-          h('span', { className: 'sao-hp-label sao-bal', title: balance.title }, balance.text))))
+          h('span', {
+            className: 'sao-hp-label sao-bal',
+            title: balance.title,
+            onClick: () => { playUiSound('tap'); fetchBalance(true) },
+          }, balance.text))))
 
 
       // 左栏菜单
@@ -6389,13 +7534,14 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                   role: 'menuitem',
                   className: 'sao-btn has-sub' + (showWorkspaces || activeWorkspace ? ' active' : ''),
                   style: { '--sao-delay': delay },
-                  title: entry.label + ' · ' + cascade.workspaces.length + ' 个工作区（长按二级菜单弹出窗口）',
+                  title: entry.label + ' · ' + cascade.workspaces.length + ' 个工作区（点一下变浮动窗口）',
                   'aria-label': entry.label,
                   'aria-haspopup': 'menu',
                   'aria-expanded': showWorkspaces,
                   onMouseEnter: () => { setHover(index) },
                   onFocus: () => { setHover(index) },
-                  onClick: () => { playUiSound('tap'); setHover(index) },
+                  /* v49.4：点一下 = 把二级面板换成浮动窗口（长按激活已去掉） */
+                  onClick: () => { playUiSound('panelOpen'); setHover(index); openWsWindowFromPanel() },
                 },
                 h('span', { className: 'sao-skin' }),
                 ico('item/folder.png'))
@@ -6483,7 +7629,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 },
               },
               h('span', { className: 'sao-skin' }),
-              ico(iconKeyFor(panel.label)))
+              ico(iconKeyFor(panel.label, panel.id)))
             }))))
 
         /* 悬停标题气泡：只给没有子菜单的面板按钮（工作区由二级标题条代替） */
@@ -6495,7 +7641,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           }, hoverEntry.label))
         }
 
-        /* 二级：工作区（长按整块面板 → 激活成浮动窗口，见 wsWin） */
+        /* 二级：工作区（点一级「工作区」按钮 → 换成浮动窗口，见 openWsWindowFromPanel） */
         if (showWorkspaces) {
           children.push(panelArrow('lv2', lv2ArrowTop))
           children.push(h('div', {
@@ -6503,17 +7649,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             key: 'lv2',
             role: 'menu',
             'aria-label': '工作区',
-            title: '长按面板可弹出浮动窗口',
+            title: '点一级「工作区」按钮可变成浮动窗口',
+            ref: lv2Ref,
             style: { top: lv2Top },
-            onPointerDown: beginWsLongPress,
-            onPointerUp: cancelWsLongPress,
-            onPointerLeave: cancelWsLongPress,
-            onPointerMove: moveWsLongPress,
-            onPointerCancel: cancelWsLongPress,
           },
           h('div', { className: 'sao-lv2-cap' },
-            prefs.naming === 'game' ? '通讯 ／ 好友与队伍' : '工作区 ／ 工作区与会话',
-            h('b', { className: 'sao-lv2-cap-hint' }, '长按弹出')),
+            prefs.naming === 'game' ? '通讯 ／ 好友与队伍' : '工作区 ／ 工作区与会话'),
           cascade.workspaces.length === 0 && cascade.archivedSessions.length === 0
             ? h('div', { className: 'sao-item sao-item-empty', key: 'ws-empty' }, '暂无工作区')
             : [
@@ -6581,14 +7722,10 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               type: 'button',
               role: 'menuitem',
               className: 'sao-item' + (session.active ? ' active' : '') + (session.running ? ' running' : ''),
-              title: session.title + '（右键归档）',
+              title: session.title + '（右键：重命名 / 归档）',
+              'aria-haspopup': 'menu',
               onClick: () => { playUiSound('tap'); openSessionById(session.id); closeMenu() },
-              onContextMenu: (event) => {
-                event.preventDefault()
-                playUiSound('archive')
-                archiveSessionById(session.id)
-                closeMenu()
-              },
+              onContextMenu: (event) => openSessionMenu(event, session, false),
             },
             itemIco('symbol/msg.png'),
             h('span', { className: 'sao-item-txt' }, session.title),
@@ -6744,7 +7881,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               role: 'menuitem',
               className: 'sao-item',
               title: '恢复：' + session.title,
+              'aria-haspopup': 'menu',
               onClick: () => { playUiSound('unarchive'); unarchiveSessionById(session.id); closeMenu() },
+              onContextMenu: (event) => openSessionMenu(event, session, true),
             },
             itemIco('item/items.png'),
             h('span', { className: 'sao-item-txt' }, session.title),
@@ -6929,9 +8068,10 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             h('span', { className: 'sao-set-note' }, '意见反馈 / 退出登录 也可从左栏「设置」的二级菜单直接进。')))))
       }
 
-      /* v47：工作区浮动窗口 —— 长按二级面板才激活。
+      /* v47：工作区浮动窗口 —— 点一级「工作区」按钮才激活。
          外观沿用 v45 的浅色面板 + .sao-item 行（不是另起一套窗口皮肤）：
-         顶条就是原来的头部条（加高到 28px），右边放 ⟲ — ✕；下面两栏。 */
+         顶条就是原来的头部条（加高到 28px），右边放 ⟲ — ✕；下面两栏是
+         v49.2：右栏的会话行右键 = 重命名 / 归档。*/
       if (wsWin) {
         const game = prefs.naming === 'game'
         const activeIndex = cascade.workspaces.findIndex((ws) => ws.active)
@@ -6954,9 +8094,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             type: 'button',
             className: 'sao-item' + (index === selected ? ' selected' : '') + (ws.active ? ' active' : ''),
             title: ws.title,
-            onMouseEnter: () => setWsSel(index),
-            onFocus: () => setWsSel(index),
-            onClick: () => setWsSel(index),
+            onMouseEnter: () => previewWsSel(index),
+            onFocus: () => { cancelWsPreview(); setWsSel(index) },
+            onClick: () => { cancelWsPreview(); wsCommitRef.current = index; setWsSel(index) },
           },
           wsIco('item/folder.png'),
           h('span', { className: 'sao-item-txt' }, ws.title),
@@ -6966,9 +8106,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           type: 'button',
           className: 'sao-item sao-item-archived' + (archivedOn ? ' selected' : ''),
           title: '已归档会话（点开可恢复）',
-          onMouseEnter: () => setWsSel(ARCHIVED_ROW),
-          onFocus: () => setWsSel(ARCHIVED_ROW),
-          onClick: () => setWsSel(ARCHIVED_ROW),
+          onMouseEnter: () => previewWsSel(ARCHIVED_ROW),
+          onFocus: () => { cancelWsPreview(); setWsSel(ARCHIVED_ROW) },
+          onClick: () => { cancelWsPreview(); wsCommitRef.current = ARCHIVED_ROW; setWsSel(ARCHIVED_ROW) },
         },
         wsIco('item/items.png'),
         h('span', { className: 'sao-item-txt' }, '已归档会话'),
@@ -6981,7 +8121,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               type: 'button',
               className: 'sao-item',
               title: '恢复：' + session.title,
+              'aria-haspopup': 'menu',
               onClick: () => { playUiSound('unarchive'); unarchiveSessionById(session.id) },
+              onContextMenu: (event) => openSessionMenu(event, session, true),
             },
             wsIco('item/items.png'),
             h('span', { className: 'sao-item-txt' }, session.title),
@@ -6993,10 +8135,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                 type: 'button',
                 className: 'sao-item sao-item-new',
                 title: '在「' + picked.title + '」新建会话',
+                /* v49.4：窗口留着不关，新会话会直接出现在右栏 */
                 onClick: () => {
                   playUiSound('newSession')
+                  cancelWsPreview()
+                  wsCommitRef.current = selected
                   startSessionFor(picked.id)
-                  closeWsWin()
                 },
               },
               wsIco('item/add.png'),
@@ -7007,17 +8151,16 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
                   key: session.id,
                   type: 'button',
                   className: 'sao-item' + (session.active ? ' active' : '') + (session.running ? ' running' : ''),
-                  title: session.title + '（右键归档）',
+                  title: session.title + '（右键：重命名 / 归档）',
+                  'aria-haspopup': 'menu',
+                  /* v49.4：点会话只切换主视图，窗口不自动关（用户要它常驻） */
                   onClick: () => {
                     playUiSound('tap')
+                    cancelWsPreview()
+                    wsCommitRef.current = selected
                     openSessionById(session.id)
-                    closeWsWin()
                   },
-                  onContextMenu: (event) => {
-                    event.preventDefault()
-                    playUiSound('archive')
-                    archiveSessionById(session.id)
-                  },
+                  onContextMenu: (event) => openSessionMenu(event, session, false),
                 },
                 wsIco('symbol/msg.png'),
                 h('span', { className: 'sao-item-txt' }, session.title),
@@ -7030,6 +8173,9 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         children.push(h('div', {
           className: 'sao-wswin',
           key: 'wswin',
+          /* v54.11：鼠标只是在左列滑过时右侧列表会预览；只有离开整个工作区窗口
+             （或离开后又没点任何工作区/会话）才把 wsSel 还原到上次正式选择。 */
+          onPointerLeave: () => { cancelWsPreview(); setWsSel(wsCommitRef.current) },
         },
         h('div', {
           className: 'sao-wswin-cap',
@@ -7052,7 +8198,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         h('button', {
           type: 'button',
           className: 'sao-wswin-btn close',
-          title: '关闭工作区窗口（再长按工作区二级菜单可打开）',
+          title: '关闭工作区窗口（再点一级「工作区」按钮可打开）',
           'aria-label': '关闭工作区窗口',
           onPointerDown: (e) => { e.stopPropagation() },
           onClick: closeWsWin,
@@ -7076,6 +8222,80 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           h('div', { key: 'wsse', className: 'sao-wswin-rh se', title: '拖动调整大小',
             onPointerDown: (e) => startWsResize('se', e) }),
         ]))
+      }
+
+      /* v49.2：会话右键菜单（重命名 / 归档；已归档的会话显示「恢复」） */
+      if (wsMenu) {
+        const archived = Boolean(wsMenu.archived)
+        children.push(h('div', {
+          className: 'sao-ctx',
+          key: 'ses-ctx',
+          role: 'menu',
+          'aria-label': '会话操作',
+          style: { left: wsMenu.x + 'px', top: wsMenu.y + 'px' },
+        },
+        h('button', {
+          type: 'button',
+          role: 'menuitem',
+          className: 'sao-ctx-row',
+          title: '重命名这个会话',
+          onClick: () => startSessionRename({ id: wsMenu.id, title: wsMenu.title }),
+        },
+        h('span', { className: 'sao-ctx-ico', dangerouslySetInnerHTML: { __html: iconMarkup('app/edit.png') } }),
+        h('span', { className: 'sao-ctx-txt' }, '重命名')),
+        h('button', {
+          type: 'button',
+          role: 'menuitem',
+          className: 'sao-ctx-row' + (archived ? '' : ' danger'),
+          title: archived ? '把这条会话恢复到列表」' : '归档这条会话（可在「已归档会话」里恢复」',
+          onClick: () => {
+            if (archived) restoreSession(wsMenu.id)
+            else archiveSession(wsMenu.id)
+          },
+        },
+        h('span', { className: 'sao-ctx-ico', dangerouslySetInnerHTML: { __html: iconMarkup('item/archive.png') } }),
+        h('span', { className: 'sao-ctx-txt' }, archived ? '恢复' : '归档'))))
+      }
+
+      /* v49.2：重命名会话（SAO 浅色小卡 + 输入框，Enter 确定 / Esc 取消） */
+      if (wsRename) {
+        children.push(h('div', {
+          className: 'sao-rename-scrim',
+          key: 'ws-rename',
+          role: 'presentation',
+          onClick: () => setWsRename(null),
+        },
+        h('div', {
+          className: 'sao-rename',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': '重命名会话',
+          onClick: (event) => { event.stopPropagation() },
+        },
+        h('div', { className: 'sao-rename-cap' }, '重命名会话'),
+        h('input', {
+          className: 'sao-rename-input',
+          value: wsRename.value,
+          autoFocus: true,
+          spellCheck: false,
+          'aria-label': '会话名称',
+          onChange: (event) => setWsRename({ ...wsRename, value: event.target.value }),
+          onKeyDown: (event) => {
+            if (event.key === 'Enter') { event.preventDefault(); submitWsRename() }
+            else if (event.key === 'Escape') { event.preventDefault(); setWsRename(null) }
+          },
+        }),
+        h('div', { className: 'sao-rename-foot' },
+          h('button', {
+            type: 'button',
+            className: 'sao-rename-btn',
+            onClick: () => setWsRename(null),
+          }, '取消'),
+          h('button', {
+            type: 'button',
+            className: 'sao-rename-btn primary',
+            onClick: submitWsRename,
+          }, '确定')))))
       }
 
       /* 原生设置窗的 SAO 窗框：四角括号 + ⟲ + 右/下缩放手柄。
@@ -7157,7 +8377,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         'data-theme': prefs.theme,
         'data-hp': hpMode,
         'data-clk': hpMode === 'mask' ? 'mask' : 'css',
-        'data-danger': prefs.danger,
+        'data-danger': dangerLevel.toFixed(3),
+        style: { '--sao-danger': dangerLevel.toFixed(3) },
       }, children)
     }
 
@@ -7386,16 +8607,6 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               h('span', { className: 'sao-we-name' }, item.title))
           }))
           : null,
-        cat.found && matched.length > shown.length
-          ? h('div', { className: 'sao-set-note' },
-            '只画前 ' + shown.length + ' 项（共 ' + matched.length + ' 项匹配），输入过滤词可缩小范围。')
-          : null,
-        h('div', { className: 'sao-set-note' },
-          '视频壁纸用你本机的 mp4 直接播（可调倍速 / 音量 / 画面效果）；'
-          + '**Scene 类由随包的 WebWallGL 实时渲染**（WebGL2，不需要 WE 在后台跑），'
-          + '渲染失败或引擎缺失时自动退回作者预览图；'
-          + '**网页类（Web）在跨源沙箱 iframe 里真跑**；图片项目按 WE 里设的间隔交叉淡化轮播。'
-          + '极少数 Scene 用到 WE 官方公共贴图，效果是程序化近似 —— 要逐像素一致可点下面的「用 Wallpaper Engine 播放这张」。'),
         h('div', { className: 'sao-we-dir' },
           h('input', {
             className: 'sao-dir-input', value: dirDraft,
@@ -7530,96 +8741,78 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           h('button', {
             type: 'button', className: 'sao-dir-btn',
             onClick: () => { playUiSound('apply'); store.set({ wallX: 50, wallY: 50, wallScale: 100 }) },
-          }, '取景回到中心')),
-        h('div', { className: 'sao-set-note' },
-          '效果只作用在壁纸层：亮度/对比度/饱和度/色相/模糊走 CSS filter，'
-          + '缩放/取景/翻转走 transform，不改 UI 的毛玻璃；视频的倍速与音量是原生属性，改完立刻生效、不重载视频。'
-          + 'Scene 实时渲染由随包的 WebWallGL 提供，失败时自动退回作者预览图。'))
+          }, '取景回到中心')))
+    }
+
+    /* ---------------------------------------------------------------- *
+     * 本地壁纸（v49）
+     *
+     * 和「壁纸库」（Wallpaper Engine）**完全分开**：这里只认用户手填的一张本机图片，
+     * 不再自动探测插件包里的测试壁纸 —— 没设置就是没设置，不会再冒出一张你没选过的图。
+     * 设置项存 localStorage 的 `wallpaper`；Host 的 `/wallpaper` 只读、不下发非图片。
+     * ---------------------------------------------------------------- */
+    function LocalWallpaper({ prefs }) {
+      const wall = useWallpaperState()
+      const [draft, setDraft] = React.useState(prefs.wallpaper || '')
+      const [hint, setHint] = React.useState('')
+
+      React.useEffect(() => { setDraft(prefs.wallpaper || '') }, [prefs.wallpaper])
+
+      const status = prefs.weWall
+        ? '当前显示的是「壁纸库」那张；应用本地壁纸会切回这张图。'
+        : wall.found && wall.path
+          ? '已加载：' + wall.path
+          : '未设置：填一张本机图片的绝对路径'
+
+      const apply = async () => {
+        const next = draft.trim()
+        playUiSound('apply')
+        if (next !== '' && !/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(next)) {
+          setHint('只接受图片文件：png / jpg / jpeg / webp / gif / avif / bmp')
+          return
+        }
+        /* 先验证再落盘：路径写错时不要动正在显示的那张壁纸 */
+        if (next !== '' && !(await probeWallpaper(next))) {
+          setHint('这张图读不到：检查路径是否存在、是不是图片文件')
+          return
+        }
+        store.set({ wallpaper: next, weWall: '' })
+        setHint('')
+        void loadWallpaper(next).then(() => applyWallpaper())
+      }
+
+      const clear = async () => {
+        playUiSound('apply')
+        setDraft('')
+        setHint('')
+        store.set({ wallpaper: '', weWall: '' })
+        await loadWallpaper('')
+        applyWallpaper()
+      }
+
+      return h('div', { className: 'sao-we' },
+        h('div', { className: 'sao-we-bar' },
+          h('input', {
+            className: 'sao-dir-input',
+            value: draft,
+            placeholder: '图片绝对路径，例如 D:\\Pictures\\asuna.jpg',
+            spellCheck: false,
+            onChange: (e) => setDraft(e.target.value),
+          }),
+          h('button', {
+            type: 'button', className: 'sao-dir-btn',
+            onClick: () => { void apply() },
+          }, '应用'),
+          h('button', {
+            type: 'button', className: 'sao-dir-btn',
+            disabled: !prefs.wallpaper && draft === '',
+            onClick: () => { void clear() },
+          }, '清除')),
+        h('div', { className: 'sao-set-note' }, hint || status))
     }
 
     function SaoSettings() {
       const prefs = usePrefs()
-      const wall = useWallpaperState()
-      const [dirDraft, setDirDraft] = React.useState(prefs.assetsDir || '')
-      const [wallDraft, setWallDraft] = React.useState(prefs.wallpaper || '')
-      const [probe, setProbe] = React.useState({ state: 'loading', info: null })
-      const [diag, setDiag] = React.useState('')
-      /* v39：用 WE 本体真渲染（scene 类）的调用状态 + WE 本体是否找得到 */
-      const [wePlay, setWePlay] = React.useState({ state: 'idle' })
-      const [weEngine, setWeEngine] = React.useState({ state: 'loading', found: false, exe: null })
-
-      React.useEffect(() => {
-        let alive = true
-        try {
-          fetch(WE_ROUTE + '/engine', { credentials: 'same-origin' })
-            .then((res) => res.json())
-            .then((data) => {
-              if (!alive) return
-              setWeEngine({
-                state: 'done',
-                found: Boolean(data && data.found),
-                exe: (data && data.exe) || null,
-                scene: (data && data.sceneEngine) || null,
-              })
-            })
-            .catch(() => { if (alive) setWeEngine({ state: 'done', found: false, exe: null }) })
-        } catch { /* 非浏览器环境 / 旧版 Host 没有这个端点 */ }
-        return () => { alive = false }
-      }, [])
-
-      const reprobe = React.useCallback(async (dir) => {
-        setProbe({ state: 'loading', info: null })
-        const result = await loadAssets(dir)
-        applyAssetVars()
-        setProbe({ state: 'done', info: result })
-      }, [])
-
-      React.useEffect(() => { void reprobe(prefs.assetsDir) }, [reprobe, prefs.assetsDir])
-
-      const status = probe.state === 'loading'
-        ? h('div', { className: 'sao-dir-status' }, '正在探测素材目录…')
-        : probe.info && probe.info.found
-          ? h('div', { className: 'sao-dir-status' },
-            h('span', { className: 'sao-ok' }, '已找到素材目录（血条/时钟使用贴图形态）'),
-            h('br'), probe.info.root, h('br'),
-            '可用素材 ' + probe.info.available.length + ' / ' + Object.keys(ASSET_MAP).length + ' 个')
-          : h('div', { className: 'sao-dir-status' },
-            h('span', { className: 'sao-warn' }, '未找到素材目录：血条与时钟切换为纯 CSS 形态（功能不受影响）'),
-            h('br'), '可在此填写路径，或在插件配置里设置 assetsDir。')
-
-      const wallStatus = wall.found
-        ? h('div', { className: 'sao-dir-status' },
-          h('span', { className: 'sao-ok' },
-            wall.kind === 'video'
-              ? '视频壁纸已加载：铺满整屏 + UI 半透明已生效'
-              : wall.kind === 'scene'
-                ? 'Scene 壁纸已加载：WebWallGL 实时渲染中'
-                : wall.kind === 'picture'
-                  ? '图片项目已加载：' + wall.slides.length + ' 张交叉淡化轮播'
-                  : wall.kind === 'web'
-                    ? '网页壁纸已加载：在跨源沙箱 iframe 里真跑（不是截图）'
-                    : '壁纸已加载：UI 半透明 + 毛玻璃已生效'),
-          h('br'),
-          wall.weId ? (wall.title + '（Wallpaper Engine ' + wall.weId + '）') : wall.path,
-          h('br'),
-          wall.kind === 'scene'
-            ? '场景包 ' + Math.max(1, Math.round((Number(wall.size) || 0) / 1048576)) + ' MB · 帧率 ' + sceneFpsOf()
-              + ' · 倍速/音量只对视频生效'
-            : wall.kind === 'web'
-              ? '网页 · 不裁不缩放，按你自己的布局铺满'
-              : (wall.width && wall.height ? '源头 ' + wall.width + '×' + wall.height + ' · ' : '')
-                + (wall.kind === 'video'
-                  ? '视频 ' + Math.max(1, Math.round(wall.size / 1048576)) + ' MB · '
-                    + (prefs.wallPlaying === false ? '已暂停' : '播放中 ' + (Number(prefs.wallRate) || 1) + '×')
-                    + (prefs.wallMuted !== false ? ' · 静音' : ' · 音量 ' + Math.round(Number(prefs.wallVolume) || 0) + '%')
-                  : '大小 ' + Math.max(1, Math.round(wall.size / 1024)) + ' KB'),
-          wall.error
-            ? h('div', null, h('span', { className: 'sao-warn' },
-              '已降级：' + String(wall.error) + '（显示作者预览图）'))
-            : null)
-        : h('div', { className: 'sao-dir-status' },
-          h('span', { className: 'sao-warn' }, '没有找到壁纸：只保留 SAO 覆盖层，其他功能不受影响'),
-          h('br'), '从上面的壁纸库挑一张，或填一个图片绝对路径（也可以放到插件包同级的测试壁纸.png）。')
 
       /* 启动画面：脚本是 <head> 注入的，这里只问 Host 要「本机有哪些语音 / 音效」，
          再看注入的脚本在不在（插件配置里 startup:false 时它不会被注入）。 */
@@ -7643,7 +8836,13 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
       }, [])
 
       React.useEffect(() => {
-        setStartupReady(Boolean(window.__saoStartup && typeof window.__saoStartup.play === 'function'))
+        let alive = true
+        const mark = () => {
+          if (alive) setStartupReady(Boolean(window.__saoStartup && typeof window.__saoStartup.play === 'function'))
+        }
+        mark()
+        ensureStartupFallback().then(mark)
+        return () => { alive = false }
       }, [])
 
       const currentVoice = typeof prefs.startupVoice === 'string' && prefs.startupVoice !== ''
@@ -7661,23 +8860,6 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         sfxOptions.push([currentSfx, SFX_LABELS[currentSfx] || currentSfx])
       }
       const volumeValue = typeof prefs.startupVolume === 'number' ? prefs.startupVolume : 0.7
-
-      const startupStatus = h('div', { className: 'sao-set-note' },
-        prefs.startup === false
-          ? '启动动画已关闭：下次刷新生效，直接把页面打开。'
-          : '语音、音效、音量改完点「播放一次」立刻按新设置试听；只有上面的开/关需要刷新。',
-        h('br'),
-        voices.length > 0
-          ? '本机可用语音 ' + voices.length + ' 条（Sounds/LinkStart.*.wav）'
-          : '素材目录里没有 Sounds/LinkStart.*.wav：动画照常播，只是没有语音。',
-        h('br'),
-        sfxList.length > 0
-          ? '可用加载音效 ' + sfxList.length + ' 种（Sounds/Startup.*.wav），默认 NerveGear 下潜音。'
-          : '素材目录里没有 Sounds/Startup.*.wav：只有光柱，没有下潜音效。',
-        h('br'),
-        '所有音频都在运行时从你本机的 SAO Utils 主题包读，插件包内不含任何音频。',
-        startupReady ? '' : h('br'),
-        startupReady ? '' : h('span', { className: 'sao-warn' }, 'Host 没有注入启动脚本（插件配置里的 startup 被关掉了）。'))
 
       return h('div', { className: 'sao-set' },
         h('div', { className: 'sao-set-row' },
@@ -7716,19 +8898,29 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             disabled: !startupReady,
             title: startupReady
               ? '立即播放一次（语音与音量按上面的设置）'
-              : 'Host 未注入启动脚本：检查插件配置里的 startup',
+              : '启动脚本尚未加载（桌面版会由客户端自动兜底加载；持续不可用时请检查插件配置里的 startup）',
             onClick: () => {
               playUiSound('apply')
-              if (startupReady) window.__saoStartup.play()
+              if (window.__saoStartup && typeof window.__saoStartup.play === 'function') {
+                window.__saoStartup.play()
+              }
             },
           }, startupReady ? '播放一次' : '不可用')),
-        h('div', { className: 'sao-set-row' }, startupStatus),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '对话方案'),
           h(Seg, {
-            value: prefs.scheme,
-            options: [['native', '原生'], ['a', 'A 任务 HUD'], ['b', 'B 任务日志'], ['c', 'C NPC 对话框'], ['d', 'D 双栏']],
+            value: normalizeScheme(prefs.scheme),
+            /* v50：删掉 B（和 A 太像）与 D（实际只是收窄加竖线）；老值由 normalizeScheme 迁移 */
+            options: [['native', '原生'], ['a', '任务HUD'], ['c', 'NPC对话框']],
             onChange: (v) => store.set({ scheme: v }),
+          })),
+        /* v53：深度思考显示 —— 只留两挡：咏唱条（替换，默认）/ 原生 */
+        h('div', { className: 'sao-set-row' },
+          h('div', { className: 'sao-set-label' }, '深度思考显示', h('small', null, '咏唱条 + 用时')),
+          h(Seg, {
+            value: normalizeChant(prefs.chant),
+            options: [['replace', '咏唱条'], ['native', '原生']],
+            onChange: (v) => store.set({ chant: v }),
           })),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '菜单命名'),
@@ -7763,12 +8955,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           h('div', { className: 'sao-set-label' }, '壁纸库', h('small', null, 'Wallpaper Engine')),
           h(WePicker, { wallId: prefs.weWall, dir: prefs.weDir })),
         h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '壁纸虚化'),
-          h(Seg, {
-            value: prefs.blur,
-            options: [['6', '6px'], ['8', '8px'], ['12', '12px'], ['16', '16px']],
-            onChange: (v) => store.set({ blur: v }),
-          })),
+          h('div', { className: 'sao-set-label' }, '本地壁纸', h('small', null, '非 Wallpaper Engine')),
+          h(LocalWallpaper, { prefs })),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '界面材质', h('small', null, '窗口与面板')),
           h(Seg, {
@@ -7792,68 +8980,18 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             onChange: (v) => store.set({ chamfer: v }),
           })),
         h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '壁纸文件'),
-          h('input', {
-            className: 'sao-dir-input', value: wallDraft, placeholder: '留空 = 自动探测（图片绝对路径）',
-            spellCheck: false, onChange: (e) => setWallDraft(e.target.value),
-          }),
-          h('button', {
-            type: 'button', className: 'sao-dir-btn',
-            onClick: () => {
-              const next = wallDraft.trim()
-              /* 手填图片路径 = 不再用壁纸库那张（两者互斥，避免"改了没反应"） */
-              store.set({ wallpaper: next, weWall: '' })
-              void loadWallpaper(next).then(() => applyWallpaper())
-            },
-          }, '应用')),
-        h('div', { className: 'sao-set-row' }, wallStatus),
-        /* v39：交给 Wallpaper Engine 本体真渲染（scene/application 类唯一的路） */
-        h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '真渲染', h('small', null, '交给 WE')),
-          h('div', { className: 'sao-we' },
-            h('div', { className: 'sao-we-bar' },
-              h('button', {
-                type: 'button', className: 'sao-dir-btn',
-                disabled: !wall.weId || wePlay.state === 'loading',
-                title: wall.weId
-                  ? '让 Wallpaper Engine 开一个独立弹窗播放这张（不动你桌面上的壁纸）'
-                  : '先在壁纸库里选一张',
-                onClick: async () => {
-                  playUiSound('apply')
-                  setWePlay({ state: 'loading' })
-                  const result = await playInWallpaperEngine(wall.weId)
-                  setWePlay({ state: 'done', result })
-                },
-              }, wePlay.state === 'loading' ? '正在唤起 WE…' : '用 Wallpaper Engine 播放这张'),
-              wePlay.state === 'done'
-                ? (wePlay.result && wePlay.result.ok
-                  ? h('span', { className: 'sao-ok' }, '已交给 WE（弹窗「' + (wePlay.result.window || 'SAO 壁纸') + '」）')
-                  : h('span', { className: 'sao-warn' }, '没成功：' + String((wePlay.result && wePlay.result.reason) || 'unknown')))
-                : null,
-              h('span', {
-                className: weEngine.found ? 'sao-ok' : 'sao-warn',
-                title: weEngine.exe || '',
-              }, weEngine.state === 'loading'
-                ? '正在查找 WE…'
-                : weEngine.found ? '已找到 WE' : '未找到 WE'),
-              h('span', {
-                className: weEngine.scene && weEngine.scene.found ? 'sao-ok' : 'sao-warn',
-                title: (weEngine.scene && weEngine.scene.path) || '',
-              }, weEngine.state === 'loading'
-                ? ''
-                : (weEngine.scene && weEngine.scene.found
-                  ? '场景引擎：' + (weEngine.scene.source === 'vendor' ? '随包' : '已安装')
-                  : '场景引擎：缺失（Scene 用静帧）')),),
-            h('div', { className: 'sao-set-note' },
-              '浏览器里没有 Wallpaper Engine 的渲染器（scene 是私有场景图 + .tex 贴图 + 私有 shader），'
-              + '所以「动态」和「网页」类能在 DSH 里真跑，而 scene / application 类必须交给 WE 本体画 —— '
-              + '点这里会用官方命令行让 WE 开一个独立弹窗，画质/动画/粒子与桌面完全一致，且不改动你当前的桌面壁纸。'))),
-        h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '浮窗模式'),
           h(Seg, {
             value: prefs.float === false ? 'off' : 'on',
             options: [['on', '开（可拖动）'], ['off', '关']],
             onChange: (v) => store.set({ float: v === 'on' }),
+          })),
+        h('div', { className: 'sao-set-row' },
+          h('div', { className: 'sao-set-label' }, '记住窗口布局', h('small', null, '下次启动自动恢复')),
+          h(Seg, {
+            value: prefs.layoutRestore === false ? 'off' : 'on',
+            options: [['on', '开'], ['off', '关']],
+            onChange: (v) => store.set({ layoutRestore: v === 'on' }),
           })),
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, '窗口位置'),
@@ -7868,8 +9006,8 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         h('div', { className: 'sao-set-row' },
           h('div', { className: 'sao-set-label' }, 'HP 危险态'),
           h(Seg, {
-            value: prefs.danger,
-            options: [['off', '关'], ['on', '开']],
+            value: prefs.danger === 'off' ? 'off' : 'auto',
+            options: [['auto', '自动'], ['off', '关']],
             onChange: (v) => store.set({ danger: v }),
           })),
         h('div', { className: 'sao-set-row' },
@@ -7879,53 +9017,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             options: [['on', '开'], ['off', '关']],
             onChange: (v) => store.set({ sound: v === 'on' }),
           })),
-        h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-note' },
-            '除了点击、菜单、窗口按钮，事件也会响：对话跑完 → 程序自带的 ',
-            h('code', null, 'ProgramStart.wav'), '（4.1s 下潜音，音量压到 14%）；'
-            + '需要你做选择时（提问/授权弹层出现）→ ',
-            h('code', null, 'PopupPanel.wav'), '（0.93s）。',
-            h('br'),
-            '菜单收起 / 新建会话 / 关窗这几个位置，v36 已按你的分配换成 Popup.ALO.Message / '
-            + 'Ready.ALO.Welcome / Notify.SAO.System。')),
-        h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '诊断'),
-          h('button', {
-            type: 'button',
-            className: 'sao-dir-btn',
-            onClick: async () => {
-              playUiSound('apply')
-              const snapshot = await reportDiagnostics()
-              setDiag(JSON.stringify(snapshot, null, 2))
-            },
-          }, '抓一份右栏/浮窗诊断'),
-          h('button', {
-            type: 'button',
-            className: 'sao-dir-btn',
-            onClick: () => { setDiag('') },
-          }, '清除')),
-        diag ? h('pre', { className: 'sao-diag' }, diag) : h('div', { className: 'sao-set-note' },
-          '抓诊断会把当前右栏面板的定位属性、祖先链上的可疑 CSS、浮动页签坐标写进 ',
-          h('code', null, '.debug/client-dump.json'),
-          '，也显示在下面（可直接复制）。'),
-        h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-label' }, '素材目录'),
-          h('input', {
-            className: 'sao-dir-input', value: dirDraft, placeholder: '留空 = 自动探测',
-            spellCheck: false, onChange: (e) => setDirDraft(e.target.value),
-          }),
-          h('button', {
-            type: 'button', className: 'sao-dir-btn',
-            onClick: () => { store.set({ assetsDir: dirDraft.trim() }); void reprobe(dirDraft.trim()) },
-          }, '应用')),
-        h('div', { className: 'sao-set-row' }, status),
-        h('div', { className: 'sao-set-row' },
-          h('div', { className: 'sao-set-note' },
-            '素材来自你本机的 SAO Utils 主题包（血条与时钟贴图），插件本身不包含任何第三方图片或音效。',
-            h('br'),
-            '壁纸是你自己的图片文件，经本机 Host 路由读取（不打包、不上传）；打开后 UI 会自动切成半透明 + 毛玻璃。',
-            h('br'),
-            '菜单来自宿主的面板注册表，第三方插件注册的面板会自动出现。')))
+      )
     }
 
     /* ================================================================ *
@@ -7934,6 +9026,17 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
     return {
       inject: ['slots'],
       apply(ctx) {
+        // 0.5) v54：桌面版 0.3 的启动脚本兜底加载 —— 必须在挂载前尽早开始，
+        //      会同步先铺白幕（若启动动画开启），再异步拉取 /startup?script=1。
+        window.__saoStartupClearCover = clearStartupCover
+        ctx.effect(() => {
+          ensureStartupFallback()
+          return () => {
+            if (window.__saoStartupClearCover === clearStartupCover) delete window.__saoStartupClearCover
+            clearStartupCover()
+          }
+        })
+
         // 0) 探针：把"客户端是否加载 / 覆盖层是否挂上"直接画在界面上（无法看控制台时靠它定位）
         ctx.effect(() => {
           const probe = document.createElement('div')
@@ -8060,7 +9163,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
         ctx.effect(() => {
           let cancelled = false
           const run = async () => {
-            await loadAssets(store.prefs.assetsDir)
+            await loadAssets()
             if (cancelled) return
             applyAssetVars()
           }
@@ -8258,13 +9361,63 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           }
         })
 
-        // 3) 对话外观：只加/删 html 属性，样式由 SCHEME_CSS 负责（即时生效、可完全复原）
+        // 3) 对话外观 + 深度思考咏唱条：只加/删 html 属性，样式由 SCHEME_CSS 负责（即时生效、可完全复原）
         ctx.effect(() => {
           applyScheme(store.prefs.scheme)
-          const unsubscribe = store.subscribe((prefs) => applyScheme(prefs.scheme))
+          applyChant(store.prefs.chant)
+          const unsubscribe = store.subscribe((prefs) => {
+            applyScheme(prefs.scheme)
+            applyChant(prefs.chant)
+          })
           return () => {
             unsubscribe()
             applyScheme('native')
+            applyChant('native')
+          }
+        })
+
+        // 3.1) v56：咏唱条模式下把重复的「深度求索中」去掉，只显示宿主动态用时。
+        //      另存 data-sao-run 给 CSS ::after 覆盖，原 data-shimmer-text 一字不动，
+        //      所以切回「原生」时宿主原句立即恢复。MutationObserver 由 rAF 节流。
+        //      v57：同一个 rAF 里给 C 方案的同回合 seat 标 data-sao-cgroup（拼 NPC 卡片）。
+        ctx.effect(() => {
+          let scheduled = false
+          let raf = 0
+          const sync = () => {
+            scheduled = false
+            for (const row of document.querySelectorAll('[data-chat-running]')) {
+              const host = row.lastElementChild
+              const source = row.querySelector('[data-shimmer-text]')
+              const raw = source !== null
+                ? source.getAttribute('data-shimmer-text')
+                : (host === null ? '' : host.textContent)
+              const clean = runClockText(raw)
+              if (host !== null && host.getAttribute('data-sao-run') !== clean) {
+                host.setAttribute('data-sao-run', clean)
+              }
+            }
+            syncCgroups()
+          }
+          const schedule = () => {
+            if (scheduled) return
+            scheduled = true
+            raf = window.requestAnimationFrame(sync)
+          }
+          const mo = new MutationObserver(schedule)
+          mo.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-shimmer-text'],
+          })
+          const unsubscribe = store.subscribe(schedule)
+          schedule()
+          return () => {
+            unsubscribe()
+            mo.disconnect()
+            if (raf) window.cancelAnimationFrame(raf)
+            document.querySelectorAll('[data-sao-run]').forEach((el) => el.removeAttribute('data-sao-run'))
+            document.querySelectorAll('[data-sao-cgroup]').forEach((el) => el.removeAttribute('data-sao-cgroup'))
           }
         })
 
@@ -8285,8 +9438,21 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           const sync = () => {
             let next = []
             try {
-              if (typeof slots.entries === 'function') {
-                next = slots.entries('sidebar.panellist')
+              /*
+               * v54 / DSH 0.3：sidebar.panellist 支持同 id 的优先级覆盖
+               * （dsh-market 用一个 priority=-1 的装饰条目接管原生「插件」图标）。
+               * raw `entries()` 会把被覆盖的旧条目也返回，直接画就会出现
+               * 两个「插件」+ 一个「插件市场」三个齿轮。entriesOfSlot() 才返回
+               * 每个 id 的生效赢家；老宿主没有它时退回 entries()。
+               */
+              let raw = []
+              if (typeof slots.entriesOfSlot === 'function') {
+                raw = slots.entriesOfSlot('sidebar.panellist')
+              } else if (typeof slots.entries === 'function') {
+                raw = slots.entries('sidebar.panellist')
+              }
+              if (Array.isArray(raw)) {
+                next = raw
                   .map((entry) => {
                     const options = (entry && entry.options) || {}
                     if (options.id === undefined || options.id === null) return null
@@ -8372,6 +9538,22 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
               try { void svc.unarchiveSession(sessionId) } catch { /* 失败就不要动界面 */ }
             }
           }
+          /* v49.2：会话重命名 —— 和宿主「重命名会话」同一条通道。
+             sessions.using(id, { source:'workspaceOperation' }, ref => ref.binding.session.rename(title)) */
+          renameSessionById = (sessionId, title) => {
+            let svc
+            try { svc = ctx.get('sessions') } catch { svc = undefined }
+            if (!svc || typeof svc.using !== 'function') return Promise.resolve(false)
+            try {
+              return Promise.resolve(svc.using(
+                sessionId,
+                { source: 'workspaceOperation' },
+                (reference) => reference.binding.session.rename(title),
+              )).then((result) => !(result && result.ok === false), () => false)
+            } catch {
+              return Promise.resolve(false)
+            }
+          }
           searchSessionsAction = (query, signal) => {
             let svc
             try { svc = ctx.get('sessions') } catch { svc = undefined }
@@ -8385,6 +9567,7 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
             startSessionFor = () => {}
             archiveSessionById = () => {}
             unarchiveSessionById = () => {}
+            renameSessionById = () => Promise.resolve(false)
             searchSessionsAction = () => Promise.resolve(null)
           }
         })
@@ -8412,29 +9595,12 @@ html[${SCHEME_ATTR}="d"] ${SEL.chatFlow}{
           label: 'SAO 界面皮肤',
         }, SaoSettings))
 
-        // 8) 账户余额：读 settings-account 插件提供的 accountUi 快照（每 8s 一次 + 变更事件）
+        // 8) 账户余额：Host 的 /sao-ui-assets/balance 主动拉（API key 优先 / 账号兜底）
+        //    首帧读一次，之后 60s 轮询；点余额数字走 ?refresh=1 强制穿透 Host 缓存。
         ctx.effect(() => {
-          const read = () => {
-            let service
-            try { service = ctx.get('accountUi') } catch { service = undefined }
-            if (!service || typeof service.getSnapshot !== 'function') {
-              publishBalance({ text: '—', title: '账户余额：账号插件未启用' })
-              return
-            }
-            let snapshot
-            try { snapshot = service.getSnapshot() } catch { snapshot = undefined }
-            publishBalance(balanceFromSnapshot(snapshot) || { text: '—', title: '账户余额：数据未就绪' })
-          }
-          read()
-          const timer = window.setInterval(read, 8000)
-          let off = null
-          try {
-            if (typeof ctx.on === 'function') off = ctx.on('account-ui/change', read)
-          } catch { /* 老版本宿主没有这个事件，靠轮询 */ }
-          return () => {
-            window.clearInterval(timer)
-            if (typeof off === 'function') { try { off() } catch { /* 已释放 */ } }
-          }
+          fetchBalance(false)
+          const timer = window.setInterval(() => { fetchBalance(false) }, BALANCE_POLL_MS)
+          return () => { window.clearInterval(timer) }
         }, 'sao-ui: account balance')
 
         // 9) 真实 HP：会话作用域里的不可见探针，读 contextPressure 投影

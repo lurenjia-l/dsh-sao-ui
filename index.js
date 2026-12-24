@@ -1,20 +1,24 @@
 /**
  * dsh-sao-ui — Host 半
  *
- * 职责很窄：把用户本机 SAO Utils 主题目录里的**白名单素材**通过一个 HTTP 前缀路由
- * 暴露给同源的 Web 客户端。所有 UI 都在 client.js。
+ * 职责很窄：把插件包内的**贴图、音频与字体**通过一个 HTTP 前缀路由暴露给同源的 Web 客户端。
+ * 所有 UI 都在 client.js。
+ *
+ * v52 起贴图（12 张，`assets/images/`）、音频（35 个，`assets/audio/`）与 SAOUI 字体
+ * （`assets/fonts/`）全部随插件打包，经 `/asset?src=bundled` 与 `/font` 从包内下发，
+ * 不再读本机 SAO Utils 目录；文件缺失时客户端退回纯 CSS / 静音 / 系统字体。
  *
  * v37 起同一个前缀下还挂了**Wallpaper Engine 壁纸库**（`/we`、`/we/media`）。
  * v48 起 Host 额外起一个只监听回环的**媒体源**：Scene 渲染页、WebWallGL 引擎与整份壁纸
  * 目录（`scene.pkg` 走 Range/206），客户端据此把 Scene 实时渲染出来；视频 / 图片 /
- * 幻灯片仍走应用源。素材仍然一个字节都不打包（见 lib/wallpaper-engine.js）。
+ * 幻灯片仍走应用源。壁纸仍然一个字节都不打包（见 lib/wallpaper-engine.js）。
  *
  * 之所以用 HTTP 路由而不是包内 RPC：本版本的打包插件没有可用的
  * `harness.handle` / `host.call`（那是动态插件求值器的 builtin），
  * 而 `webServer.register` 是文档化的 Host 侧对外通道。详见 docs/DOM-NOTES.md 与 REPORT.md。
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { readFileSync, statSync } from 'node:fs'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { extname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,56 +26,64 @@ import {
   classify,
   contentTypeOf,
   checkFileSize,
-  checkTotalSize,
   NEEDED_ASSETS,
-  ROOT_MARKER,
-  STARTUP_SFX_PREFIX,
-  STARTUP_VOICE_PREFIX,
   MAX_SOUND_BYTES,
-  APP_ROOT_MARKER,
 } from './lib/whitelist.js'
+import {
+  AUDIO_DIR,
+  AUDIO_FILES,
+  audioFileNameOf,
+  bundledSfx,
+  bundledVoices,
+} from './lib/audio-manifest.js'
+import {
+  IMAGE_DIR,
+  IMAGE_FILES,
+  imageRelOf,
+} from './lib/image-manifest.js'
 import { createWallpaperEngineApi } from './lib/wallpaper-engine.js'
 import { readImageSize } from './lib/media-size.js'
 
 export const name = 'dsh-sao-ui'
 
-/** spec §3.2 的自动探测候选（按顺序，存在即用）。 */
-export const AUTO_CANDIDATES = [
-  'E:\\SteamLibrary\\steamapps\\common\\SAO Utils 2\\Packages\\com.gpbeta.theme.sao',
-]
+/** 插件根目录（dev 工作区 / 已安装包都指向 index.js 所在目录）。 */
+const PLUGIN_DIR = fileURLToPath(new URL('.', import.meta.url))
 
 /** 路由前缀。指向客户端可见的素材端点。 */
 export const ROUTE_PREFIX = '/sao-ui-assets'
+
+/* ================================================================ *
+ * 余额查询（v49.3）
+ *
+ * 照「小鲸鱼」挂件那套：Host 主动去要余额，前端定时轮询 + 点击强制刷新。
+ *   ① 优先用 DSH 凭据里的 DEEPSEEK_API_KEY 打 https://api.deepseek.com/user/balance；
+ *   ② 没有 key（或 key 路失败）时退回 DSH 账号服务 `deepseekAccount.getBalance()`，
+ *      只登录账号、没配 key 的用户也能看到余额；
+ *   ③ 结果缓存 25s，避免前端轮询把平台接口打爆；force（?refresh=1）穿透缓存。
+ * 两条路都失败时**不缓存错误**，下一次请求立刻重试。
+ * ================================================================ */
+const BALANCE_URL = 'https://api.deepseek.com/user/balance'
+const BALANCE_TTL_MS = 25 * 1000
+const BALANCE_TIMEOUT_MS = 8000
 
 /** 客户端默认会索取的素材清单（与 prototype 用到的贴图/音效对应）。 */
 export { NEEDED_ASSETS }
 
 /* ================================================================ *
- * SAO UI 字体（v31）
+ * SAO UI 字体（v31，v52 起随包）
  *
  * 时钟/血条/窗框标题的「刀剑神域感」有一半来自 SAO Utils 的拉丁字体
- * （SAOUI-Regular.otf）。和贴图一样，字体**不随包分发**，运行时从用户本机
- * 的 SAO Utils 安装目录读取：
+ * （SAOUI-Regular.otf）。v52 起字体也复制进插件包：
  *
- *   <主题包>/../../Fonts/SAOUI-Regular.otf
- *   例：E:\SteamLibrary\steamapps\common\SAO Utils 2\Packages\com.gpbeta.theme.sao
- *       → E:\SteamLibrary\steamapps\common\SAO Utils 2\Fonts\SAOUI-Regular.otf
+ *   <插件根>/assets/fonts/SAOUI-Regular.otf
  *
- * 也接受 config.fontPath（显式文件路径）与插件工作区里的原型字体副本
- * （dev 布局，只在本地存在时生效）。读不到就退回系统字体，界面不受影响。
+ * 不再读取用户本机的 SAO Utils 安装目录；文件缺失时客户端退回系统字体。
  * ================================================================ */
 export const FONT_FILE = 'SAOUI-Regular.otf'
 export const FONT_MAX_BYTES = 512 * 1024
 export const FONT_TYPE = 'font/otf'
-
-/**
- * 由主题包根目录推导 SAO Utils 安装目录里的字体路径（可能不存在）。
- * @param {string} themeRoot
- * @returns {string}
- */
-function fontBesideThemeRoot(themeRoot) {
-  return resolve(themeRoot, '..', '..', 'Fonts', FONT_FILE)
-}
+export const FONT_DIR = 'assets/fonts'
+const FONT_PATH = resolve(PLUGIN_DIR, ...FONT_DIR.split('/'), FONT_FILE)
 
 /* ================================================================ *
  * Link Start 启动画面（v34）
@@ -81,8 +93,8 @@ function fontBesideThemeRoot(themeRoot) {
  * 客户端模块执行 —— 这是唯一能在「首帧之前」盖住页面的位置（客户端插件挂上时
  * 界面已经画出来了，动画只能从头补一帧白，会闪）。
  *
- * 注入的都是本包内的自有代码：第三方素材（语音 wav）仍然走 /asset 白名单
- * 从用户本机的 SAO Utils 主题包读，包里一个字节的音视频都没有。
+ * 注入的都是本包内的自有代码；启动语音 / 下潜音效（v50 起）也随包放在
+ * `assets/audio/Sounds/`，经 `/asset?src=bundled` 读取，不再依赖本机素材目录。
  * ================================================================ */
 
 export const STARTUP_FILE = fileURLToPath(new URL('./startup.js', import.meta.url))
@@ -135,33 +147,6 @@ export function startupScriptOf(settings) {
   return cachedStartup.text.replace(STARTUP_TOKEN, () => json)
 }
 
-/** 素材目录里实际存在的启动语音（`Sounds/LinkStart.<id>.wav` → id 列表）。 */
-export function voicesInSync(root) {
-  return soundsInSync(root, STARTUP_VOICE_PREFIX)
-}
-
-/** 素材目录里实际存在的启动加载音效（`Sounds/Startup.<id>.wav` → id 列表）。 */
-export function sfxInSync(root) {
-  return soundsInSync(root, STARTUP_SFX_PREFIX)
-}
-
-/** 扫 Sounds/ 下 `<prefix><id>.wav`，返回 id 列表（排序、去重）。 */
-function soundsInSync(root, prefix) {
-  try {
-    const names = readdirSync(join(root, 'Sounds'))
-    const escaped = prefix.replace(/\./g, '\\.')
-    const pattern = new RegExp('^' + escaped + '([A-Za-z0-9]+(?:\\.[A-Za-z0-9]+)*)\\.wav$', 'i')
-    const ids = []
-    for (const name of names) {
-      const match = pattern.exec(name)
-      if (match && !ids.includes(match[1])) ids.push(match[1])
-    }
-    return ids.sort()
-  } catch {
-    return []
-  }
-}
-
 /* ================================================================ *
  * 壁纸
  *
@@ -172,22 +157,40 @@ function soundsInSync(root, prefix) {
  *   - 只接受图片扩展名（png/jpg/jpeg/webp/gif/avif/bmp）
  *   - 单文件 ≤ 32MB
  *   - 只读文件，不做任何写操作
- * 解析顺序：请求参数 path → 插件配置 wallpaperPath → 插件包同级的内置候选
- * （工作区里的测试壁纸 / 原型壁纸，方便开箱即用；没有就纯透明，不报错）。
+ * 解析顺序：请求参数 path → 插件配置 wallpaperPath → 候选列表（v49 起为空）。
+ * 没有就纯透明，不报错。
  * ================================================================ */
 
-/** 壁纸目录/文件相对插件包的位置（dev 工作区布局，找不到就算了）。 */
-const PLUGIN_DIR = fileURLToPath(new URL('.', import.meta.url))
+/** 随包音频根：`<插件根>/assets/audio`。 */
+const AUDIO_ROOT = resolve(PLUGIN_DIR, ...AUDIO_DIR.split('/'))
 
-/** 本机/开发布局里可能存在的 SAOUI 字体副本（按顺序尝试，找不到就算了）。 */
-export const FONT_CANDIDATES = [
-  resolve(PLUGIN_DIR, '..', 'prototype', 'assets', 'sao', FONT_FILE),
-]
+/** 随包贴图根：`<插件根>/assets/images`。 */
+const IMAGE_ROOT = resolve(PLUGIN_DIR, ...IMAGE_DIR.split('/'))
 
-export const WALLPAPER_CANDIDATES = [
-  resolve(PLUGIN_DIR, '..', '测试壁纸.png'),
-  resolve(PLUGIN_DIR, '..', 'prototype', 'assets', 'wallpaper.png'),
-]
+/**
+ * 随包素材的磁盘路径。只接受两份清单里的相对路径，
+ * 并且再过一次 containedPath，防止任何拼接逃逸。
+ * @param {string} rel
+ * @returns {string | undefined}
+ */
+function bundledAssetPath(rel) {
+  const image = imageRelOf(rel)
+  if (image !== undefined) return containedPath(IMAGE_ROOT, image.split('/'))
+  const audio = audioFileNameOf(rel)
+  if (audio !== undefined) return containedPath(AUDIO_ROOT, ['Sounds', audio])
+  return undefined
+}
+
+/**
+ * 本地壁纸的自动候选（v49 起**故意为空**）。
+ *
+ * 旧版会兜底到插件包同级的「测试壁纸.png」/ 原型壁纸，结果用户在设置页看到一张
+ * 自己从没选过的图被当成"已加载"。现在本地壁纸只认两条来源：
+ *   1. 插件配置 `wallpaperPath`
+ *   2. 设置页「本地壁纸」里用户手填的绝对路径
+ * 都没有就是没有（纯 SAO 覆盖层 + 宿主底色），不再替用户做决定。
+ */
+export const WALLPAPER_CANDIDATES = []
 
 export const WALLPAPER_MAX_BYTES = 32 * 1024 * 1024
 
@@ -255,38 +258,6 @@ function text(body, status) {
 }
 
 /**
- * 解析素材根目录。要求目录里真的有标志文件，不能只信路径字符串。
- * @returns {Promise<{ dir: string, source: 'request'|'config'|'auto' } | undefined>}
- */
-async function resolveRoot({ dirParam, configured, autoCandidates }) {
-  const candidates = []
-  if (typeof dirParam === 'string' && dirParam.trim() !== '') {
-    candidates.push({ dir: dirParam.trim(), source: 'request' })
-  }
-  if (typeof configured === 'string' && configured.trim() !== '') {
-    candidates.push({ dir: configured.trim(), source: 'config' })
-  }
-  for (const c of autoCandidates) candidates.push({ dir: c, source: 'auto' })
-
-  for (const candidate of candidates) {
-    let dir
-    try {
-      dir = resolve(candidate.dir)
-    } catch {
-      continue
-    }
-    const marker = join(dir, ...ROOT_MARKER.split('/'))
-    try {
-      const info = await stat(marker)
-      if (info.isFile()) return { dir, source: candidate.source }
-    } catch {
-      // 候选不存在，继续下一个
-    }
-  }
-  return undefined
-}
-
-/**
  * 把白名单相对路径拼成绝对路径，并再次确认落在根目录内（防符号链接/拼接逃逸）。
  * @returns {string | undefined}
  */
@@ -306,28 +277,27 @@ function limitsOf() {
 }
 
 /**
- * 素材端点实现。独立成工厂函数是为了让降级路径可被测试注入
- * （测试里传空 autoCandidates 就能模拟「本机没有素材目录」）。
- * @param {{ configured?: string, autoCandidates?: string[] }} options
+ * 素材端点实现。独立成工厂函数是为了让字体/壁纸路径可被测试注入。
+ * @param {{ fontFile?: string }} options
  */
 export function createAssetApi(options = {}) {
-  const configured = typeof options.configured === 'string' ? options.configured : ''
-  const autoCandidates = Array.isArray(options.autoCandidates)
-    ? options.autoCandidates
-    : AUTO_CANDIDATES
   const wallpaperPath = typeof options.wallpaperPath === 'string' ? options.wallpaperPath : ''
   const wallpaperCandidates = Array.isArray(options.wallpaperCandidates)
     ? options.wallpaperCandidates
     : WALLPAPER_CANDIDATES
-  const fontPath = typeof options.fontPath === 'string' ? options.fontPath : ''
-  const fontCandidates = Array.isArray(options.fontCandidates)
-    ? options.fontCandidates
-    : FONT_CANDIDATES
+  /* 字体默认读包内文件；测试可传一个不存在的路径模拟「字体缺失」。 */
+  const fontFile = typeof options.fontFile === 'string' && options.fontFile.trim() !== ''
+    ? resolve(options.fontFile.trim())
+    : FONT_PATH
   const startup = options.startup && typeof options.startup === 'object'
     ? options.startup
     : DEFAULT_STARTUP
-  /** 程序自带 Sounds 根：显式路径（留空则从主题包根往上两级推导）。 */
-  const appSoundsDir = typeof options.appSoundsDir === 'string' ? options.appSoundsDir : ''
+  /* v49.3：余额查询要用的宿主服务（apply 里注入；测试可传假对象）。 */
+  const services = typeof options.services === 'function' ? options.services : () => ({})
+  /* v49.3：可注入的 fetch（单测不联网）。 */
+  const fetchImpl = typeof options.fetch === 'function' ? options.fetch : globalThis.fetch
+  /** v49.3：余额缓存（每个 api 实例一份，单测互不影响）。 */
+  let balanceCache = { at: 0, body: null }
 
   /**
    * Wallpaper Engine 壁纸库（v37）。
@@ -346,9 +316,6 @@ export function createAssetApi(options = {}) {
       webwallglPath: typeof options.webwallglPath === 'string' ? options.webwallglPath : '',
       ...(typeof options.spawn === 'function' ? { spawn: options.spawn } : {}),
     })
-
-  /** 每个根目录的累计下发字节数，用于 spec §1 的 4MB 总量上限。 */
-  const budget = new Map()
 
   /**
    * 壁纸端点。
@@ -403,89 +370,22 @@ export function createAssetApi(options = {}) {
   }
 
   /**
-   * 找 SAOUI 字体文件。候选顺序：config.fontPath（显式文件）→ 从素材根推导
-   * SAO Utils 安装目录 → 插件工作区里的原型副本。
-   * @param {string[]} roots 主题包根目录候选（可能不存在）
+   * 包内 SAOUI 字体信息；文件缺失或超过上限时返回 undefined。
    * @returns {Promise<{ path: string, size: number } | undefined>}
    */
-  async function resolveFont(roots) {
-    const list = []
-    if (fontPath.trim() !== '') list.push(fontPath.trim())
-    for (const root of roots) list.push(fontBesideThemeRoot(root))
-    for (const candidate of fontCandidates) list.push(candidate)
-
-    for (const candidate of list) {
-      let full
-      try {
-        full = isAbsolute(candidate) ? candidate : resolve(candidate)
-      } catch {
-        continue
-      }
-      if (full.includes('\0')) continue
-      if (extname(full).toLowerCase() !== '.otf') continue
-      let info
-      try {
-        info = await stat(full)
-      } catch {
-        continue
-      }
-      if (!info.isFile()) continue
-      if (info.size <= 0 || info.size > FONT_MAX_BYTES) continue
-      return { path: full, size: info.size }
+  async function fontInfo() {
+    try {
+      const info = await stat(fontFile)
+      if (!info.isFile() || info.size <= 0 || info.size > FONT_MAX_BYTES) return undefined
+      return { path: fontFile, size: info.size }
+    } catch {
+      return undefined
     }
-    return undefined
-  }
-
-  /** 当前参与字体探测的主题包根目录候选。 */
-  function rootCandidates(dirParam) {
-    const list = []
-    if (typeof dirParam === 'string' && dirParam.trim() !== '') list.push(dirParam.trim())
-    if (configured.trim() !== '') list.push(configured.trim())
-    for (const auto of autoCandidates) list.push(auto)
-    return list
   }
 
   /**
-   * 解析第二个素材根：SAO Utils 2 的**安装根**（路径形状仍然是 `Sounds/<名>.wav`，
-   * 和主题包那套分类共用一套相对路径规则）。
-   *
-   * 候选的 `Sounds/` 目录顺序：显式 `dir` → config.appSoundsDir → 从每个主题包根往上两级推导
-   * （`…\\Packages\\com.gpbeta.theme.sao` → `…\\SAO Utils 2\\Sounds`）。
-   * 必须看到 `FeedbackClick.wav` 才认，光有路径不算；返回的是它的**上一级**。
-   * @param {{ dirParam?: string, themeRoots: string[] }} options
-   * @returns {Promise<string | undefined>}
-   */
-  async function resolveAppRoot({ dirParam, themeRoots }) {
-    const soundDirs = []
-    if (typeof dirParam === 'string' && dirParam.trim() !== '') soundDirs.push(dirParam.trim())
-    if (appSoundsDir.trim() !== '') soundDirs.push(appSoundsDir.trim())
-    for (const root of themeRoots) {
-      try {
-        soundDirs.push(resolve(root, '..', '..', 'Sounds'))
-      } catch {
-        // 路径非法就跳过
-      }
-    }
-    for (const candidate of soundDirs) {
-      let sounds
-      try {
-        sounds = resolve(candidate)
-      } catch {
-        continue
-      }
-      try {
-        const info = await stat(join(sounds, APP_ROOT_MARKER))
-        if (info.isFile()) return resolve(sounds, '..')
-      } catch {
-        // 这个候选没有标志文件，继续下一个
-      }
-    }
-    return undefined
-  }
-
-  /**
-   * SAOUI 字体端点。
-   *   GET /font?meta=1 → { ok, found, path?, size? }
+   * SAOUI 字体端点（v52 起从插件包内读）。
+   *   GET /font?meta=1 → { ok, found, size?, bundled }
    *   GET /font         → 字体字节（HEAD 同）
    */
   async function handleFont(url, request) {
@@ -493,19 +393,18 @@ export function createAssetApi(options = {}) {
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
     }
     const meta = url.searchParams.get('meta') === '1'
-    const found = await resolveFont(rootCandidates(url.searchParams.get('dir') || ''))
+    const found = await fontInfo()
     if (found === undefined) {
-      if (meta) return json({ ok: true, found: false })
+      if (meta) return json({ ok: true, found: false, bundled: true })
       return json({ ok: false, reason: 'no-font' }, 404)
     }
     const headers = {
       'content-type': FONT_TYPE,
       'content-length': String(found.size),
       'x-content-type-options': 'nosniff',
-      // 字体不常变：允许浏览器缓存，避免每次刷新都重读磁盘
-      'cache-control': 'private, max-age=3600',
+      'cache-control': 'private, max-age=86400',
     }
-    if (meta) return json({ ok: true, found: true, path: found.path, size: found.size })
+    if (meta) return json({ ok: true, found: true, size: found.size, bundled: true })
     let bytes
     try {
       bytes = await readFile(found.path)
@@ -548,60 +447,64 @@ export function createAssetApi(options = {}) {
   }
 
   /**
-   * 启动画面元数据。
-   *   GET /startup?meta=1[&dir=] → { ok, startup, voices, sfx, root }
+   * 启动画面元数据（v51：语音 / 音效随包，列表直接来自 lib/audio-manifest.js）。
+   *   GET /startup?meta=1 → { ok, startup, voices, sfx, audio, images }
    *
-   * 客户端设置页靠它列出「本机真的有哪几条启动语音 / 哪几种加载音效」，避免 UI 里出现
-   * 一个点了没反应的选项（素材目录没配、或那份主题包里没有 LinkStart.* / Startup.*）。
+   * 客户端设置页靠它列出可选的启动语音 / 加载音效。只要插件装上了，
+   * 9 条语音和 4 种下潜音就都在包里。
    */
   async function handleStartup(url) {
-    const root = await resolveRoot({
-      dirParam: url.searchParams.get('dir') || '',
-      configured,
-      autoCandidates,
-    })
-    const voices = root === undefined ? [] : voicesInSync(root.dir)
-    const sfx = root === undefined ? [] : sfxInSync(root.dir)
+    /*
+     * v54：桌面版 0.3 的自定义协议页面不经过 WebServer 的 index 渲染，
+     * 首屏的 `webserver/index-inject` 又只在 Host 启动早期采集一次 —— 插件
+     * 监听挂上时可能已经错过采集，页面里就没有 window.__saoStartup。
+     *
+     * 因此额外提供完整脚本的端点，由客户端在启动早期自己加载；脚本正文与
+     * <head> 注入用的完全同一份（startupScriptOf），配置也在此时现写。
+     *   GET /startup?script=1 → JavaScript 文本
+     */
+    if (url && url.searchParams.get('script') === '1') {
+      try {
+        return new Response(startupScriptOf(startup), {
+          status: 200,
+          headers: {
+            'content-type': 'text/javascript; charset=utf-8',
+            'cache-control': 'no-store',
+            'x-content-type-options': 'nosniff',
+          },
+        })
+      } catch (error) {
+        return json({ ok: false, reason: 'startup-script-unavailable', message: String(error && error.message) }, 500)
+      }
+    }
     return json({
       ok: true,
       startup,
-      voices,
-      sfx,
-      root: root === undefined ? null : root.dir,
+      voices: bundledVoices(),
+      sfx: bundledSfx(),
+      root: null,
+      audio: { bundled: true, dir: AUDIO_DIR, count: AUDIO_FILES.length },
+      images: { bundled: true, dir: IMAGE_DIR, count: IMAGE_FILES.length },
     })
   }
 
   async function handleState(url) {
-    const dirParam = url.searchParams.get('dir') || ''
-    /* 页面每次加载都会先打这里（客户端的 loadAssets）：顺手把累计下发量清零，
-       否则「4MB 总量」会跨刷新累加，几轮之后整条素材路由变成 429。 */
-    budget.clear()
     const needRaw = url.searchParams.get('need')
-    const need = (needRaw === null || needRaw === '' ? NEEDED_ASSETS : needRaw.split(','))
+    const need = (
+      needRaw === null || needRaw === ''
+        ? [...NEEDED_ASSETS, ...AUDIO_FILES]
+        : needRaw.split(',')
+    )
       .map((s) => s.trim())
       .filter(Boolean)
-      .slice(0, 80)
+      .slice(0, 120)
 
-    const root = await resolveRoot({ dirParam, configured, autoCandidates })
-    if (root === undefined) {
-      const missingFont = await resolveFont(rootCandidates(dirParam))
-      return json({
-        ok: true,
-        found: false,
-        root: null,
-        source: null,
-        available: [],
-        font: missingFont === undefined ? { found: false } : { found: true, size: missingFont.size },
-        limits: limitsOf(),
-      })
-    }
-
+    /* v51：贴图与音频都只认包内文件，素材目录只用来给字体找路径。 */
     const available = []
     for (const rel of need) {
-      const cls = classify(rel)
+      const cls = classify(rel, 'bundled')
       if (!cls.ok) continue
-      const norm = rel.replace(/\\/g, '/').split('/')
-      const full = containedPath(root.dir, norm)
+      const full = bundledAssetPath(rel)
       if (full === undefined) continue
       try {
         const info = await stat(full)
@@ -609,16 +512,19 @@ export function createAssetApi(options = {}) {
         if (!checkFileSize(info.size, cls.kind).ok) continue
         available.push(rel)
       } catch {
-        // 文件不存在，跳过
+        // 已打包但文件缺失：跳过（测试会逐一核对清单与磁盘）
       }
     }
-    const font = await resolveFont(rootCandidates(dirParam))
+
+    const font = await fontInfo()
     return json({
       ok: true,
       found: true,
-      root: root.dir,
-      source: root.source,
+      root: null,
+      source: 'bundled',
       available,
+      images: { bundled: true, dir: IMAGE_DIR, count: IMAGE_FILES.length },
+      audio: { bundled: true, dir: AUDIO_DIR, count: AUDIO_FILES.length },
       font: font === undefined ? { found: false } : { found: true, size: font.size },
       limits: limitsOf(),
     })
@@ -629,29 +535,12 @@ export function createAssetApi(options = {}) {
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
     }
     const rel = url.searchParams.get('p') || ''
-    /* v36：两个素材根。src=app → SAO Utils 程序自带的 Sounds/（通用名音效）。 */
-    const src = url.searchParams.get('src') === 'app' ? 'app' : 'theme'
-    const cls = classify(rel, src)
+    /* v51：素材全部随包，`src` 只为兼容旧客户端；贴图与音频走同一份清单。 */
+    const cls = classify(rel, 'bundled')
     if (!cls.ok) return json({ ok: false, reason: cls.reason }, 403)
 
-    const dirParam = url.searchParams.get('dir') || ''
-    let rootDir
-    if (src === 'app') {
-      rootDir = await resolveAppRoot({ dirParam, themeRoots: rootCandidates(dirParam) })
-      if (rootDir === undefined) return json({ ok: false, reason: 'no-app-sound-root' }, 404)
-    } else {
-      const root = await resolveRoot({
-        dirParam,
-        configured,
-        autoCandidates,
-      })
-      if (root === undefined) return json({ ok: false, reason: 'no-asset-root' }, 404)
-      rootDir = root.dir
-    }
-
-    const segments = rel.replace(/\\/g, '/').split('/')
-    const full = containedPath(rootDir, segments)
-    if (full === undefined) return json({ ok: false, reason: 'escape' }, 403)
+    const full = bundledAssetPath(rel)
+    if (full === undefined) return json({ ok: false, reason: 'bundled-asset-not-allowed' }, 403)
 
     let info
     try {
@@ -664,26 +553,23 @@ export function createAssetApi(options = {}) {
     const sizeCheck = checkFileSize(info.size, cls.kind)
     if (!sizeCheck.ok) return json({ ok: false, reason: sizeCheck.reason }, 413)
 
-    const used = budget.get(rootDir) ?? 0
-    const totalCheck = checkTotalSize(used, info.size)
-    if (!totalCheck.ok) return json({ ok: false, reason: totalCheck.reason }, 429)
-
     let bytes
     try {
       bytes = await readFile(full)
     } catch {
       return json({ ok: false, reason: 'read-failed' }, 500)
     }
-    budget.set(rootDir, used + bytes.byteLength)
 
     const type = contentTypeOf(rel)
+    /* 包内素材文件名固定、随版本变化：允许浏览器缓存一天，避免反复读盘。 */
+    const cacheControl = 'private, max-age=86400'
     if (url.searchParams.get('dataurl') === '1') {
       return json({ ok: true, dataUrl: `data:${type};base64,${bytes.toString('base64')}` })
     }
     if (request.method === 'HEAD') {
       return new Response(null, {
         status: 200,
-        headers: { 'content-type': type, 'content-length': String(bytes.byteLength), 'cache-control': 'no-store' },
+        headers: { 'content-type': type, 'content-length': String(bytes.byteLength), 'cache-control': cacheControl },
       })
     }
     return new Response(bytes, {
@@ -691,9 +577,143 @@ export function createAssetApi(options = {}) {
       headers: {
         'content-type': type,
         'content-length': String(bytes.byteLength),
-        'cache-control': 'no-store',
+        'cache-control': cacheControl,
         'x-content-type-options': 'nosniff',
       },
+    })
+  }
+
+  /* ---------------- v49.3：余额（Host 主动拉，API key 优先 / 账号兜底） ---------------- */
+
+  function balanceNumber(value) {
+    const n = Number(value)
+    return Number.isFinite(n) ? Math.round(n * 1e8) / 1e8 : null
+  }
+
+  /** 官方 /user/balance 可能返回多个币种钱包：优先「CNY 且有余额」，再任意有余额，最后第一个。 */
+  function pickBalanceInfo(infos) {
+    if (!Array.isArray(infos) || infos.length === 0) return null
+    const amount = (x) => (x && x.total_balance !== undefined ? Number(x.total_balance) : NaN)
+    return infos.find((x) => x && x.currency === 'CNY' && amount(x) > 0)
+      || infos.find((x) => amount(x) > 0)
+      || infos.find((x) => x && x.currency === 'CNY')
+      || infos[0]
+  }
+
+  function shortReason(error) {
+    return String((error && error.message) || error || '未知错误').slice(0, 160)
+  }
+
+  /** 路 ①：DSH 凭据里的 DEEPSEEK_API_KEY → 官方余额接口。 */
+  async function keyBalance(credentials) {
+    if (!credentials || typeof credentials.resolve !== 'function') {
+      return { ok: false, reason: '未配置 DEEPSEEK_API_KEY' }
+    }
+    let cred
+    try {
+      cred = await credentials.resolve('DEEPSEEK_API_KEY')
+    } catch (error) {
+      return { ok: false, reason: '读取凭据失败：' + shortReason(error) }
+    }
+    const key = cred && typeof cred.value === 'string' ? cred.value : ''
+    if (key === '') return { ok: false, reason: '未配置 DEEPSEEK_API_KEY' }
+    if (typeof fetchImpl !== 'function') return { ok: false, reason: '当前 Node 没有 fetch' }
+
+    let response
+    try {
+      response = await fetchImpl(BALANCE_URL, {
+        headers: { authorization: 'Bearer ' + key },
+        signal: AbortSignal.timeout(BALANCE_TIMEOUT_MS),
+      })
+    } catch (error) {
+      return { ok: false, reason: '余额接口请求失败：' + shortReason(error) }
+    }
+    if (!response || response.ok !== true) {
+      return { ok: false, reason: '余额接口 HTTP ' + String(response && response.status) }
+    }
+    let data
+    try {
+      data = await response.json()
+    } catch {
+      return { ok: false, reason: '余额接口返回不是合法 JSON' }
+    }
+    const info = pickBalanceInfo(data && data.balance_infos)
+    if (!info) return { ok: false, reason: '余额接口返回结构异常' }
+    const total = balanceNumber(info.total_balance)
+    if (total === null) return { ok: false, reason: '余额接口缺少 total_balance' }
+    return {
+      ok: true,
+      source: 'apikey',
+      currency: String(info.currency || 'CNY').toUpperCase(),
+      total,
+      recharge: balanceNumber(info.topped_up_balance),
+      bonus: balanceNumber(info.granted_balance),
+      at: new Date().toISOString(),
+    }
+  }
+
+  /** 路 ②：DSH 账号登录态（只登录、没配 key 的用户）。 */
+  async function accountBalance(account) {
+    if (!account || typeof account.getBalance !== 'function') {
+      return { ok: false, reason: '当前 DSH 没有账号服务' }
+    }
+    let result
+    try {
+      result = await account.getBalance({
+        version: String(process.env.DSH_CLIENT_VERSION || process.env.DSH_VERSION || '') || 'unknown',
+        locale: String(process.env.DSH_LOCALE || '') || 'zh_CN',
+        timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60,
+      })
+    } catch (error) {
+      return { ok: false, reason: '账号余额接口调用失败：' + shortReason(error) }
+    }
+    if (!result) return { ok: false, reason: '未登录 DeepSeek 账号' }
+    if (result.status !== 'ready') {
+      return { ok: false, reason: '账号余额未就绪（' + String(result.status || 'unknown') + '）' }
+    }
+    const walletsOf = (list) => (Array.isArray(list) ? list : []).filter((w) => w && balanceNumber(w.balance) !== null)
+    const normal = walletsOf(result.value)
+    const bonusWallets = walletsOf(result.bonusWallets)
+    const all = normal.concat(bonusWallets)
+    if (all.length === 0) return { ok: false, reason: '账号没有余额钱包' }
+
+    const currencyOf = (w) => String((w && w.currency) || 'CNY').toUpperCase()
+    const nonZero = all.filter((w) => Number(w.balance) > 0)
+    const pick = nonZero.find((w) => currencyOf(w) === 'CNY') || nonZero[0]
+      || all.find((w) => currencyOf(w) === 'CNY') || all[0]
+    const currency = currencyOf(pick)
+    const sumOf = (list) => {
+      const same = list.filter((w) => currencyOf(w) === currency)
+      return same.length === 0 ? null : balanceNumber(same.reduce((acc, w) => acc + Number(w.balance), 0))
+    }
+    const recharge = sumOf(normal)
+    const bonus = sumOf(bonusWallets)
+    const total = balanceNumber((recharge || 0) + (bonus || 0))
+    return { ok: true, source: 'account', currency, total, recharge, bonus, at: new Date().toISOString() }
+  }
+
+  async function handleBalance(url) {
+    const force = url.searchParams.get('refresh') === '1'
+    if (!force && balanceCache.body !== null && Date.now() - balanceCache.at < BALANCE_TTL_MS) {
+      return json({ ...balanceCache.body, cached: true })
+    }
+    const { credentials, account } = services() || {}
+    const keyResult = await keyBalance(credentials)
+    if (keyResult.ok) {
+      balanceCache = { at: Date.now(), body: keyResult }
+      return json(keyResult)
+    }
+    const accountResult = await accountBalance(account)
+    if (accountResult.ok) {
+      balanceCache = { at: Date.now(), body: accountResult }
+      return json(accountResult)
+    }
+    /* 两条路都失败：不缓存错误，下一次请求立刻重试。 */
+    return json({
+      ok: false,
+      code: 'BOTH_FAILED',
+      reason: 'API key 路：' + keyResult.reason + '；账号路：' + accountResult.reason,
+      at: new Date().toISOString(),
     })
   }
 
@@ -712,6 +732,7 @@ export function createAssetApi(options = {}) {
       if (sub === '/state') return await handleState(url)
       if (sub === '/asset') return await handleAsset(url, request)
       if (sub === '/font') return await handleFont(url, request)
+      if (sub === '/balance') return await handleBalance(url)
       if (sub === '/wallpaper') return await handleWallpaper(url, request)
       /* v37：Wallpaper Engine 壁纸库（清单 + 预览图/视频字节，视频支持 Range） */
       if (sub === '/we' || sub.startsWith('/we/')) return await weApi.handle(url, request)
@@ -746,7 +767,6 @@ export function apply(ctx, config = {}) {
   const webServer = ctx.webServer
   const startup = startupSettingsOf(config)
   const api = createAssetApi({
-    configured: typeof config.assetsDir === 'string' ? config.assetsDir : '',
     wallpaperPath: typeof config.wallpaperPath === 'string' ? config.wallpaperPath : '',
     /* v37：Wallpaper Engine 创意工坊库根（留空 = 自动探测本机 Steam 库） */
     wallpaperEngineDir: typeof config.wallpaperEngineDir === 'string' ? config.wallpaperEngineDir : '',
@@ -754,9 +774,15 @@ export function apply(ctx, config = {}) {
     wallpaperEnginePath: typeof config.wallpaperEnginePath === 'string' ? config.wallpaperEnginePath : '',
     /* v48：Scene 实时渲染引擎（留空 = 随包 WebWallGL → 已安装 npm 包） */
     webwallglPath: typeof config.webwallglPath === 'string' ? config.webwallglPath : '',
-    fontPath: typeof config.fontPath === 'string' ? config.fontPath : '',
-    appSoundsDir: typeof config.appSoundsDir === 'string' ? config.appSoundsDir : '',
     startup,
+    /* v49.3：余额查询用到的两个宿主服务。都用可选读法——老宿主 / 未登录时
+       没有这两个服务，不能因为它们缺失就让整个插件不 activate。 */
+    services: () => {
+      const out = {}
+      try { out.credentials = ctx.get('credentials') } catch { /* 没有凭据服务 */ }
+      try { out.account = ctx.get('deepseekAccount') } catch { /* 没有账号服务 */ }
+      return out
+    },
   })
 
   /* v39：网页壁纸用的回环静态服务，插件卸载时关掉，不留监听端口。 */

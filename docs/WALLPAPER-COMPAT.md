@@ -66,11 +66,15 @@
   场景帧率（postMessage）、后台暂停（visibilitychange）。
 - **只有结构变化才重建层**：滑块改动只重写样式，不会重启视频；
   壁纸库网格用 `React.memo` 罩住，拖滑块时不重画上百张缩略图。
+- **本地壁纸独立成项（v49）**：设置页「本地壁纸（非 Wallpaper Engine）」只认用户手填的
+  图片绝对路径；Host 不再自动兜底插件包里的测试壁纸 —— 没设置就显示「未设置」。
+  应用前先向 Host 验证路径，写错不会把屏上正在显示的那张弄没。
 
 ## 4. 明确的边界
 
 - WebWallGL 是社区实现，不是 WE 引擎的等价物：引用 WE 官方公共贴图的效果是
-  **程序化近似**。要逐帧一致，仍用「用 Wallpaper Engine 播放这张」。
+  **程序化近似**。要逐帧一致，可直接在 Wallpaper Engine 里打开这个项目
+  （设置页已不再提供「交给 WE」按钮）。
 - **不做转码**：浏览器解不了的编码（部分 HEVC / AV1）会 `error` 后降级为预览图；
   参考实现默认也只做「帧率上限」的抽帧转码，不做编码兜底。
 - 没有 WebGL2 / 显卡驱动被禁用 → Scene 自动走静帧，不黑屏。
@@ -81,5 +85,5 @@
 ```sh
 node test/wallpaper-engine.test.mjs   # 扫库 / Range / 回环源 / Scene 页 / 幻灯片
 node test/scene-engine.test.mjs       # 引擎定位顺序与降级
-node ../scripts/verify-client-render.mjs   # 桩 DOM 里真跑 client.js（220 项断言）
+node scripts/verify-client-render.mjs      # 桩 DOM 里真跑 client.js（257 项断言）
 ```

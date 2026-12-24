@@ -13,11 +13,17 @@
  *   - 时间轴：0–220ms 入场、2900–4100ms 白底淡出、3700–4400ms 彩条淡出、
  *             4700ms 收工；点一下 / 按 Esc / 任何键立刻跳过
  *
- * 声音：从用户本机的 SAO Utils 主题包读（Host 的 /asset 白名单），插件包里
- * 没有任何音频文件。读不到、浏览器拒绝自动播放，都只是没声音，动画照常。
+ * 声音（v50 起随包）：assets/audio/Sounds/ 下的 LinkStart / Startup 两段，
+ * 由 Host 的 /asset?src=bundled 下发。读不到、浏览器拒绝自动播放，都只是没声音，
+ * 动画照常。
  *
  * 偏好：客户端设置页写 localStorage['dsh-sao-ui.startup.v1']，刷新即生效，
  * 不需要重启 Host。
+ *
+ * v54：DSH 0.3 桌面版不再把 webserver/index-inject 的 <head> 脚本直接写进
+ * 自定义协议页面。客户端会在界面挂载前用 /startup?script=1 兜底加载本脚本，
+ * 先由 prepare 盖住加载页，等首屏就绪后再调 startAuto() 播动画 —— 这样动画
+ * 不会和 React 首屏挂载抢主线程，也不会出现「先闪一下界面再白屏重来」。
  */
 ;(function saoStartupBoot() {
   'use strict'
@@ -36,6 +42,9 @@
     sceneMs: 4400,
     totalMs: 4700,
   }
+  /* Host 配置里是否允许启动动画。本地偏好只能把它再关掉，不能把
+     startup:false 重新打开（旧版在 startup:false 时根本不注入脚本）。 */
+  var hostEnabled = CFG.enabled
 
   try {
     /* Host 替换后这里是对象字面量；直接本地预览（没经 Host）时还是字符串 */
@@ -52,6 +61,7 @@
   } catch (error) {
     /* 直接本地预览（没经 Host 注入）时走默认值 */
   }
+  hostEnabled = CFG.enabled
 
   /**
    * 把「当前」偏好从 localStorage 读进 CFG。
@@ -354,11 +364,15 @@
     }
 
     var view = { width: 0, height: 0 }
+    /* v54：启动动画是全屏实时填充，DPR 2 + MSAA 在 2K/4K 屏上很容易被核显拖慢。
+       先把重采样上限压到 1.5，并在帧循环里按实际帧耗再自动降一档（见 start()）。 */
+    var qualityScale = 1
 
     function resize() {
       var width = Math.max(1, window.innerWidth || root.clientWidth || 1280)
       var height = Math.max(1, window.innerHeight || root.clientHeight || 720)
-      var dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((3840 * 2160) / (width * height)))
+      var base = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt((3840 * 2160) / (width * height)))
+      var dpr = Math.max(0.65, base * qualityScale)
       var pw = Math.round(width * dpr)
       var ph = Math.round(height * dpr)
       view.width = width
@@ -373,6 +387,11 @@
     return {
       particleCount: mesh.count,
       resize: resize,
+      setQuality: function (scale) {
+        var next = Number(scale)
+        qualityScale = Number.isFinite(next) ? Math.max(0.5, Math.min(1.5, next)) : 1
+        resize()
+      },
       dispose: function () {
         try {
           gl.deleteBuffer(posBuf)
@@ -438,9 +457,9 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * 声音
+   * 声音（v50：全部随插件打包，Host 的 /asset?src=bundled 从包内读）
    *
-   * 两轨，都从用户本机的主题包读（Host 的 /asset 白名单）：
+   * 两轨：
    *   Sounds/LinkStart.<voice>.wav  —— 角色语音（「Link Start!」约 1.0s），t=0 起
    *   Sounds/Startup.<sfx>.wav      —— 下潜／加载音效（NerveGear 约 3.9s），晚 0.62s 起
    * 两段正好接上：语音说完，光柱已经冲进隧道，「嗡——」的下潜声跟着走完。
@@ -448,7 +467,7 @@
 
   function soundUrl(prefix, id) {
     if (!id || id === 'none') return ''
-    return ROUTE + '/asset?p=' + encodeURIComponent('Sounds/' + prefix + id + '.wav')
+    return ROUTE + '/asset?src=bundled&p=' + encodeURIComponent('Sounds/' + prefix + id + '.wav')
   }
 
   function playSound(prefix, id, volume) {
@@ -502,6 +521,8 @@
       'transition:opacity 320ms linear',
       'pointer-events:auto',
       'cursor:pointer',
+      'will-change:opacity',
+      'contain:strict',
     ].join(';')
     host.appendChild(canvas)
 
@@ -525,6 +546,16 @@
   }
 
   /**
+   * v54：客户端在加载脚本前会先立一块白幕盖住 DSH 自己的加载页。真正的
+   * WebGL 画布一出现（或确认不播/不支持）就把它撤掉，避免两层同时留着。
+   */
+  function clearCover() {
+    try {
+      if (typeof window.__saoStartupClearCover === 'function') window.__saoStartupClearCover()
+    } catch (error) { /* 忽略 */ }
+  }
+
+  /**
    * 播一次启动画面。
    * @param {{ force?: boolean }} [options] force=true 时忽略 CFG.enabled（设置页的「预览」用）
    */
@@ -539,6 +570,8 @@
     started = true
 
     var overlay = createOverlay()
+    /* createOverlay 已经把白色 WebGL 画布盖在最上层了，可以撤掉静态白幕 */
+    clearCover()
     /* 前缀与 lib/whitelist.js 的 STARTUP_VOICE_PREFIX / STARTUP_SFX_PREFIX 保持一致 */
     var voiceAudio = playSound('LinkStart.', CFG.voice, CFG.volume)
     var scene = null
@@ -567,6 +600,19 @@
 
     var began = 0
     var finished = false
+    var lastStamp = 0
+    var lastDraw = 0
+    var frameTimes = []
+    var qualityStep = 0
+    var lastQualityAt = 0
+    var renderStats = {
+      frames: 0,
+      totalGap: 0,
+      maxGap: 0,
+      slowFrames: 0,
+      quality: 1,
+      reductions: 0,
+    }
     /* 当前这一次播放的可控句柄：teardown / 跳过 / 截图冻结都走它 */
     var live = {
       scene: scene,
@@ -603,6 +649,15 @@
     function teardown(removeNow) {
       if (finished) return
       finished = true
+      api.lastStats = {
+        frames: renderStats.frames,
+        avgGapMs: renderStats.frames ? Math.round((renderStats.totalGap / renderStats.frames) * 10) / 10 : 0,
+        maxGapMs: Math.round(renderStats.maxGap * 10) / 10,
+        slowFrames: renderStats.slowFrames,
+        quality: renderStats.quality,
+        reductions: renderStats.reductions,
+        durationMs: began ? Math.round(performance.now() - began) : 0,
+      }
       if (live.raf) window.cancelAnimationFrame(live.raf)
       if (live.watchdog) window.clearTimeout(live.watchdog)
       if (sfxTimer) {
@@ -654,12 +709,65 @@
     window.addEventListener('keydown', onSkip, true)
     window.addEventListener('resize', onResize, true)
 
+    function lowerQuality(now) {
+      if (qualityStep >= 3) return
+      qualityStep += 1
+      if (qualityStep === 1) {
+        try { scene.setQuality(0.75) } catch (error) { /* 保持原画质 */ }
+        renderStats.quality = 0.75
+      } else if (qualityStep === 2) {
+        try { scene.setQuality(0.6) } catch (error) { /* 保持原画质 */ }
+        renderStats.quality = 0.6
+      } else {
+        try { scene.setQuality(0.5) } catch (error) { /* 保持原画质 */ }
+        renderStats.quality = 0.5
+      }
+      renderStats.reductions = qualityStep
+      frameTimes = []
+      lastQualityAt = now
+    }
+
     function frame(now) {
       if (finished || live.halted) return
       if (!began) {
         began = now
+        lastStamp = now
         overlay.canvas.style.background = 'transparent'
       }
+      /*
+       * v54.7：自适应画质改成滚动窗口（18 帧），同时看 p90 和慢帧计数，
+       * 可连续降三档（0.75 → 0.6 → 0.5）。原先只看前 30 帧的中位数、只降一次：
+       * 偶发卡顿会被中位数抹平；如果慢帧发生在第 30 帧之后，更是永远不会降。
+       * 注意 >250ms 的长卡顿也要计入，它们正是用户能看到的「顿一下」。
+       */
+      if (lastStamp) {
+        var gap = now - lastStamp
+        lastStamp = now
+        if (gap > 0 && gap < 2000) {
+          frameTimes.push(gap)
+          if (frameTimes.length > 30) frameTimes.shift()
+          renderStats.frames += 1
+          renderStats.totalGap += gap
+          if (gap > renderStats.maxGap) renderStats.maxGap = gap
+          if (gap > 24) renderStats.slowFrames += 1
+          if (frameTimes.length >= 18 && qualityStep < 3 && now - lastQualityAt > 600) {
+            var sorted = frameTimes.slice().sort(function (a, b) { return a - b })
+            var p90 = sorted[Math.floor(sorted.length * 0.9)]
+            var slowCount = 0
+            for (var k = 0; k < frameTimes.length; k++) {
+              if (frameTimes[k] > 24) slowCount += 1
+            }
+            if (p90 > 22 || slowCount >= 3) lowerQuality(now)
+          }
+        }
+      }
+      /* v54.7：高刷屏（120/144/160Hz）不必用 3 倍 GPU 功耗去画一个约 60fps
+         就够顺的启动动画；两帧之间不到 11.5ms 就跳过绘制，既保持节拍又省 GPU。 */
+      if (lastDraw && now - lastDraw < 11.5) {
+        live.raf = window.requestAnimationFrame(frame)
+        return
+      }
+      lastDraw = now
       var elapsed = now - began
       scene.draw(elapsed)
       if (elapsed >= CFG.totalMs) {
@@ -702,6 +810,24 @@
     })
   }
   api.config = CFG
+
+  /**
+   * v54：尊重「启动动画」开关的自动播放入口。桌面版兜底加载时先设
+   * window.__saoStartupNoAuto，等首屏挂载稳定后客户端再调它；服务端 <head>
+   * 已自动播过的场景，start() 的 started 守卫会让这里直接变成 no-op。
+   */
+  api.startAuto = function startAuto() {
+    whenBody(function () {
+      readLocalConfig()
+      CFG.volume = Math.max(0, Math.min(1, Number(CFG.volume) || 0))
+      if (!hostEnabled || !CFG.enabled) {
+        clearCover()
+        mark('off')
+        return
+      }
+      start({})
+    })
+  }
 
   /**
    * 定格到某一毫秒（内部调试 / 截图验收用）。
@@ -755,21 +881,14 @@
     return true
   }
 
-  if (window.__saoStartupNoAuto === true) {
-    /* 截图 / 文档用：只暴露 API，不自动播 */
-    mark('manual')
-    return
-  }
-
-  if (!CFG.enabled) {
-    mark('off')
-    return
-  }
-  whenBody(function () {
-    try {
-      start({})
-    } catch (error) {
-      mark('error')
-    }
-  })
+  /*
+   * v54.7：不再在 <head> 里 whenBody(start) 抢播。
+   *
+   * DSH 0.3 桌面版有些启动会成功把本脚本注入 <head>；旧逻辑一看到 body 出现
+   * 就起 WebGL 动画，正好撞上 React 首次挂载、恢复窗口、异步拉 Git 大数据，
+   * 于是动画刚开始就掉几帧。现在不论脚本来自 <head> 注入还是客户端兜底加载，
+   * 都只安装 API；统一由客户端 SaoLayer 在首屏和恢复窗口稳定后调 startAuto()。
+   * 截图 / 预览仍走 window.__saoStartupNoAuto 或 api.play()，不受影响。
+   */
+  mark(window.__saoStartupNoAuto === true ? 'manual' : 'pending')
 })()

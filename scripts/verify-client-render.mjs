@@ -2,7 +2,7 @@
  * client.js 无浏览器渲染自检
  *
  * 为什么需要它：插件是「链接安装」的，改完只能靠人刷新浏览器目视；
- * 而之前的事故（DEMO / useClock 被删、selector hook 无参调用）用 `node --check` 抓不到 ——
+ * 而之前的事故（DEMO / useClock 被删、selector hook 无参调用）用 `node --check` 抓不到 —— 
  * 语法没问题，一渲染就 ReferenceError / TypeError。
  * 做法：用最小 React / DOM / slots 桩，把 client.js 真实加载一遍，跑完 apply() 的注册路径，
  * 再直接执行 SaoLayer() / SaoSettings() 的 render 体，检查产出的元素树与回调。
@@ -200,12 +200,16 @@ class MutationObserverStub {
   takeRecords() { return [] }
 }
 
+const STORAGE_WRITES = []
+
 function makeWindow(prefs) {
   return {
     __ModuleLoader__: { load(module) { this._module = module } },
     localStorage: {
       getItem: () => (prefs ? JSON.stringify(prefs) : null),
-      setItem() {},
+      /* v49.4：写入统一记到模块级 STORAGE_WRITES —— 点击回调里用的是「当前全局 window」，
+         所以不能按场景各存一份（跨场景读会读错对象）。 */
+      setItem(key, value) { STORAGE_WRITES.push({ key, value }) },
     },
     addEventListener() {},
     removeEventListener() {},
@@ -494,6 +498,17 @@ const withWsArchived = await runScenario('ws-archived', {
 const withAbout = await runScenario('about-card', {
   found: true, hookData: true, registry: true, overrides: { 17: true },
 })
+/* v49.2：会话（工作区里的对话任务）右键菜单（1） 重命名卡（2）
+
+   注意：这两个 useState 在 wsSel 之后，所以前面的下标不受影响。*/
+const withSesCtx = await runScenario('ses-ctx', {
+  found: true, hookData: true, registry: true,
+  overrides: { 21: { id: 's2', title: '素材管线梳理', archived: false, x: 200, y: 200 } },
+})
+const withSesRename = await runScenario('ses-rename', {
+  found: true, hookData: true, registry: true,
+  overrides: { 22: { id: 's2', title: '素材管线梳理', value: '素材管线梳理' } },
+})
 
 /* v37：Wallpaper Engine 壁纸库 —— 目录数据走 fetch 桩，检查「选中后挂的是 <video> 还是静帧」。*/
 const WE_ITEM_VIDEO = {
@@ -613,6 +628,12 @@ const withWeVideoFx = await runScenario('we-video-fx', {
   prefs: { weWall: '1001', weDir: '', wallRate: 1.5, wallMuted: false, wallVolume: 40 },
   fetchFor: weFetch,
 })
+/* v49：没有任何壁纸时，设置页要明说「未设置」，不能再冒出一张测试图 */
+const withNoWall = await runScenario('no-wall', {
+  found: true, hookData: false, registry: false,
+  prefs: { weWall: '', wallpaper: '', weDir: '' },
+  fetchFor: weFetch,
+})
 
 // 1) 覆盖层根 + 渲染
 check('SaoLayer render + effect 无异常', withSidebar.layerError === null,
@@ -672,20 +693,23 @@ check('二级工作区带会话数徽标（2 工作区 + 归档 = 3）',
 check('二级有「已归档会话」入口', Boolean(byTitle(withRegistry.layerTree, '已归档会话（点开可恢复）')))
 check('渲染出 .sao-lv3', hasClass(withRegistry.layerTree, 'sao-lv3'))
 check('三级有「新建会话」', Boolean(byTitle(withRegistry.layerTree, '在「刀剑神域主题ui」新建会话')))
-check('三级列出真实会话（M0 视觉原型）', Boolean(byTitle(withRegistry.layerTree, 'M0 视觉原型（右键归档）')))
-check('三级列出 running 会话（素材管线梳理）', Boolean(byTitle(withRegistry.layerTree, '素材管线梳理（右键归档）')))
+check('三级列出真实会话（M0 视觉原型）', Boolean(byTitle(withRegistry.layerTree, 'M0 视觉原型（右键：重命名 / 归档）')))
+check('三级列出 running 会话（素材管线梳理）', Boolean(byTitle(withRegistry.layerTree, '素材管线梳理（右键：重命名 / 归档）')))
 check('空白会话被过滤', !byTitle(withRegistry.layerTree, '空白会话'))
 check('归档会话被过滤', !byTitle(withRegistry.layerTree, '已归档会话'))
 check('running 会话有脉冲点', hasClass(withRegistry.layerTree, 'sao-item-run'))
-const cascadeSession = byTitle(withRegistry.layerTree, '素材管线梳理（右键归档）')
+const cascadeSession = byTitle(withRegistry.layerTree, '素材管线梳理（右键：重命名 / 归档）')
 if (cascadeSession && typeof cascadeSession.props.onClick === 'function') cascadeSession.props.onClick()
 check('点会话调用 openSession(s2)', withRegistry.calls.openSession[0] === 's2',
   '实际 ' + JSON.stringify(withRegistry.calls.openSession))
+/* v49.2：右键不再直接归档 —— 先弹菜单（阻止原生菜单），归档由菜单项触发*/
+const cascadeMenuEvent = { prevented: false, clientX: 120, clientY: 160, preventDefault() { this.prevented = true }, stopPropagation() {} }
 if (cascadeSession && typeof cascadeSession.props.onContextMenu === 'function') {
-  cascadeSession.props.onContextMenu({ preventDefault() {} })
+  cascadeSession.props.onContextMenu(cascadeMenuEvent)
 }
-check('右键会话调用 archiveSession(s2)', withRegistry.calls.archiveSession[0] === 's2',
-  '实际 ' + JSON.stringify(withRegistry.calls.archiveSession))
+check('右键会话弹菜单（阻止原生菜单，不直接归档）',
+  cascadeMenuEvent.prevented === true && withRegistry.calls.archiveSession.length === 0,
+  'prevented=' + cascadeMenuEvent.prevented + ' 归档=' + JSON.stringify(withRegistry.calls.archiveSession))
 
 // 6.4) 归档模式：三级列出已归档会话，点击恢复
 check('归档模式渲染出 .sao-lv3', hasClass(withArchived.layerTree, 'sao-lv3'))
@@ -694,13 +718,52 @@ if (cascadeArchived && typeof cascadeArchived.props.onClick === 'function') casc
 check('点归档会话调用 unarchiveSession(s5)', withArchived.calls.unarchiveSession[0] === 's5',
   '实际 ' + JSON.stringify(withArchived.calls.unarchiveSession))
 
-// 6.5) v47：长按二级面板 → 激活浮动窗口（外观仍是 v45 的浅色面板 + .sao-item 行）
-check('二级工作区面板挂了长按（onPointerDown）+「长按弹出」提示',
+// 6.45) v49.2：会话（工作区里的对话任务）右键菜单：重命名 / 归档
+check('v49.2 会话行带右键菜单（onContextMenu + aria-haspopup）',
   nodes(withRegistry.layerTree).some((n) => n.props
+    && String(n.props.className || '').split(/\s+/).includes('sao-item')
+    && String(n.props.title || '').startsWith('M0 视觉原型')
+    && typeof n.props.onContextMenu === 'function'
+    && String(n.props['aria-haspopup'] || '') === 'menu'))
+check('v49.2 工作区行没有右键菜单（选项挪到会话上了）',
+  !nodes(withRegistry.layerTree).some((n) => n.props
+    && String(n.props.className || '').split(/\s+/).includes('sao-item')
+    && String(n.props.title || '').startsWith('刀剑神域主题ui')
+    && typeof n.props.onContextMenu === 'function'))
+check('v49.2 右键菜单渲染出「重命名 / 归档」两行',
+  hasClass(withSesCtx.layerTree, 'sao-ctx')
+  && countClass(withSesCtx.layerTree, 'sao-ctx-row') === 2
+  && ['重命名', '归档'].every((label) => nodes(withSesCtx.layerTree).some((n) => n.props
+    && String(n.props.className || '').includes('sao-ctx-txt') && String(n.props.children) === label)))
+check('v49.2 重命名卡：浅色小卡 + 输入框 + 取消 / 确定，标题写「重命名会话」',
+  hasClass(withSesRename.layerTree, 'sao-rename')
+  && hasClass(withSesRename.layerTree, 'sao-rename-input')
+  && countClass(withSesRename.layerTree, 'sao-rename-btn') === 2
+  && nodes(withSesRename.layerTree).some((n) => n.props
+    && String(n.props.className || '') === 'sao-rename-cap' && String(n.props.children) === '重命名会话'))
+
+// 6.5) v49.4：点一级「工作区」按钮 → 浮动窗口（长按激活已去掉）
+check('v49.4 二级面板不再挂长按（没有 onPointerDown / 提示条）',
+  !nodes(withRegistry.layerTree).some((n) => n.props
     && String(n.props.className || '').split(/\s+/).includes('sao-lv2')
     && typeof n.props.onPointerDown === 'function')
-  && nodes(withRegistry.layerTree).some((n) => n.props
+  && !nodes(withRegistry.layerTree).some((n) => n.props
     && String(n.props.className || '').includes('sao-lv2-cap-hint')))
+const wsEntry = nodes(withRegistry.layerTree).find((n) => n.props
+  && String(n.props['aria-label'] || '') === '工作区'
+  && String(n.props.className || '').split(/\s+/).includes('sao-btn'))
+check('v49.4 一级「工作区」提示改成「点一下变浮动窗口」',
+  Boolean(wsEntry) && String(wsEntry.props.title || '').includes('点一下变浮动窗口'),
+  wsEntry ? String(wsEntry.props.title) : '没找到一级「工作区」按钮')
+let wsClickError = null
+const storageBefore = STORAGE_WRITES.length
+if (wsEntry && typeof wsEntry.props.onClick === 'function') {
+  try { wsEntry.props.onClick() } catch (error) { wsClickError = error }
+}
+check('v49.4 点一级「工作区」按钮会请求打开浮动窗口（写了窗口几何）',
+  STORAGE_WRITES.slice(storageBefore).some((call) => String(call.key || '').includes('win.v2')),
+  '错误=' + (wsClickError ? String(wsClickError && wsClickError.stack).slice(0, 300) : '无')
+  + ' 实际写入 ' + JSON.stringify(STORAGE_WRITES.slice(storageBefore).map((c) => c.key)))
 check('v47 工作区窗口是浅色面板 + 两栏（不再是深色窗框）',
   hasClass(withWsWin.layerTree, 'sao-wswin')
   && hasClass(withWsWin.layerTree, 'sao-wswin-body')
@@ -717,23 +780,25 @@ check('v47 右栏默认选中第 0 个工作区，并列出「新建会话」',
   Boolean(byTitle(withWsWin.layerTree, '在「刀剑神域主题ui」新建会话'))
   && nodes(withWsWin.layerTree).some((n) => n.props && n.props.title === '刀剑神域主题ui'
     && String(n.props.className || '').split(/\s+/).includes('selected')))
-check('v47 右栏列出真实会话（M0 视觉原型）', Boolean(byTitle(withWsWin.layerTree, 'M0 视觉原型（右键归档）')))
-check('v47 右栏列出 running 会话（素材管线梳理）', Boolean(byTitle(withWsWin.layerTree, '素材管线梳理（右键归档）')))
+check('v47 右栏列出真实会话（M0 视觉原型）', Boolean(byTitle(withWsWin.layerTree, 'M0 视觉原型（右键：重命名 / 归档）')))
+check('v47 右栏列出 running 会话（素材管线梳理）', Boolean(byTitle(withWsWin.layerTree, '素材管线梳理（右键：重命名 / 归档）')))
 check('v47 空白会话被过滤', !byTitle(withWsWin.layerTree, '空白会话'))
-check('v47 归档会话不在普通工作区里', !byTitle(withWsWin.layerTree, '已归档会话（右键归档）'))
+check('v47 归档会话不在普通工作区里', !byTitle(withWsWin.layerTree, '已归档会话（右键：重命名 / 归档）'))
 check('v47 running 会话有脉冲点', hasClass(withWsWin.layerTree, 'sao-item-run'))
 check('v47 窗口行沿用 .sao-item（和二级面板同一套行样式）',
   countClass(withWsWin.layerTree, 'sao-item') >= 5,
   '实际 ' + countClass(withWsWin.layerTree, 'sao-item'))
-const wsSessionButton = byTitle(withWsWin.layerTree, '素材管线梳理（右键归档）')
+const wsSessionButton = byTitle(withWsWin.layerTree, '素材管线梳理（右键：重命名 / 归档）')
 if (wsSessionButton && typeof wsSessionButton.props.onClick === 'function') wsSessionButton.props.onClick()
 check('v47 点会话调用 openSession(s2) 并关窗口', withWsWin.calls.openSession[0] === 's2',
   '实际 ' + JSON.stringify(withWsWin.calls.openSession))
+const wsMenuEvent = { prevented: false, clientX: 160, clientY: 220, preventDefault() { this.prevented = true }, stopPropagation() {} }
 if (wsSessionButton && typeof wsSessionButton.props.onContextMenu === 'function') {
-  wsSessionButton.props.onContextMenu({ preventDefault() {} })
+  wsSessionButton.props.onContextMenu(wsMenuEvent)
 }
-check('v47 右键会话调用 archiveSession(s2)', withWsWin.calls.archiveSession[0] === 's2',
-  '实际 ' + JSON.stringify(withWsWin.calls.archiveSession))
+check('v49.2 窗口右栏右键会话弹菜单（不直接归档）',
+  wsMenuEvent.prevented === true && withWsWin.calls.archiveSession.length === 0,
+  'prevented=' + wsMenuEvent.prevented + ' 归档=' + JSON.stringify(withWsWin.calls.archiveSession))
 
 // 6.6) 归档列表：窗口左栏「已归档会话」选中后，右栏列出可恢复的会话
 check('v47 归档面板渲染出「恢复：归档」', Boolean(byTitle(withWsArchived.layerTree, '恢复：归档')))
@@ -804,9 +869,9 @@ check('注册了 contextPressure 探针',
 check('设置页渲染出 .sao-set', hasClass(withSidebar.settingsTree, 'sao-set'))
 const segRows = nodes(withSidebar.settingsTree).filter(
   (n) => n.props && typeof n.type === 'function' && Array.isArray(n.props.options))
-check('设置页有 16 组分段选择（启动 4 + 壁纸 + 壁纸适配 + 浮窗 + 界面材质 + v43 形态 2 组 等）', segRows.length === 16, '实际 ' + segRows.length)
-check('设置页有素材目录 + 壁纸两个输入框',
-  countClass(withSidebar.settingsTree, 'sao-dir-input') === 2,
+check('v56 设置页回到 17 组分段选择（v53 16 组 + v54「记住窗口布局」；不再有独立「消息操作栏」）', segRows.length === 17, '实际 ' + segRows.length)
+check('v51 设置页不再有素材目录输入框（素材全部随包）',
+  countClass(withSidebar.settingsTree, 'sao-dir-input') === 0,
   '实际 ' + countClass(withSidebar.settingsTree, 'sao-dir-input'))
 
 // v37：Wallpaper Engine 壁纸库
@@ -845,7 +910,7 @@ check('设置页有素材目录 + 壁纸两个输入框',
   const videoEl = withWeVideo.videoEl
   check('v37 动态壁纸：body 里挂出 #sao-wall-video', Boolean(videoEl))
   if (videoEl) {
-    check('v37 视频 src 是 /we/media?id=…&kind=video',
+    check('v37 视频 src 是 /we/media?id=&kind=video',
       String(videoEl.getAttribute('data-src')).includes('/we/media?id=1001&kind=video'),
       String(videoEl.getAttribute('data-src')))
     check('v37 视频静音 + 循环 + 行内播放（浏览器才允许自动播）',
@@ -958,11 +1023,37 @@ check('设置页有素材目录 + 壁纸两个输入框',
   check('v39 网页壁纸卡片有「网页」角标', nodes(picker.tree).some(
     (n) => n.props && String(n.props.className || '').includes('sao-we-badge')
       && String(n.props.children) === '网页'))
-  /* 真渲染按钮：选中一张后应该可点（weId 非空）。*/
-  check('v39 设置页有「用 Wallpaper Engine 播放」按钮',
-    nodes(withWeVideo.settingsTree).some(
-      (n) => n.props && String(n.props.className || '').includes('sao-dir-btn')
-        && String(n.props.children).includes('播放这张')), '')
+
+  /* v49：去掉「真渲染 / 交给 WE」与旧的「壁纸文件」，换成本地壁纸独立设置 */
+  const settingsJson = JSON.stringify(withWeVideo.settingsTree)
+  check('v49 设置页不再有「用 Wallpaper Engine 播放」按钮', !settingsJson.includes('播放这张'))
+  check('v49 设置页不再有旧的「壁纸文件」行', !settingsJson.includes('壁纸文件'))
+  check('v49 设置页有「本地壁纸」行（非 Wallpaper Engine）',
+    settingsJson.includes('本地壁纸') && settingsJson.includes('非 Wallpaper Engine'))
+  const localWall = await renderChild(withWeVideo.settingsTree, 'LocalWallpaper')
+  check('v49 本地壁纸组件渲染无异常', localWall.error === null,
+    localWall.error ? String(localWall.error && localWall.error.message) : '')
+  if (localWall.tree) {
+    check('v49 本地壁纸是独立路径输入', nodes(localWall.tree).some(
+      (n) => n.props && String(n.props.placeholder || '').includes('图片绝对路径')))
+    const buttonLabels = nodes(localWall.tree)
+      .filter((n) => n.props && typeof n.props.children === 'string')
+      .map((n) => String(n.props.children))
+    check('v49 本地壁纸有应用 / 清除两个按钮',
+      buttonLabels.includes('应用') && buttonLabels.includes('清除'), JSON.stringify(buttonLabels))
+    check('v49 壁纸库选中时，本地壁纸不冒充「已加载」',
+      !buttonLabels.some((text) => text.startsWith('已加载')), JSON.stringify(buttonLabels))
+  }
+
+  const localEmpty = await renderChild(withNoWall.settingsTree, 'LocalWallpaper')
+  const emptyTexts = nodes(localEmpty.tree)
+    .filter((n) => n.props && typeof n.props.children === 'string')
+    .map((n) => String(n.props.children))
+  check('v49 没有任何壁纸时明说「未设置」',
+    emptyTexts.includes('未设置：填一张本机图片的绝对路径'), JSON.stringify(emptyTexts))
+  check('v51 设置页不再有素材目录与诊断（整块已删）',
+    !JSON.stringify(withNoWall.settingsTree).includes('素材目录')
+    && !JSON.stringify(withNoWall.settingsTree).includes('诊断'))
 }
 
 // v34：启动画面那一组（启动动画 / 语音 / 音量 / 预览）
@@ -1012,7 +1103,9 @@ check('隐身规则压到 [data-sao-hide] > *', styleText.includes('[data-sao-hi
 check('样式表含四方案 SCHEME_CSS', styleText.includes('data-sao-cv'))
 check('样式表含级联 .sao-lv2 / .sao-item', styleText.includes('.sao-lv2') && styleText.includes('.sao-item'))
 check('样式表含壁纸规则 html[data-sao-wall]', styleText.includes('html[data-sao-wall]'))
-check('样式表含毛玻璃 backdrop-filter', styleText.includes('backdrop-filter:blur(var(--sao-wall-blur'))
+// v52：壁纸虚化设置已删除，不再有 --sao-wall-blur
+check('v52 样式表不再有 --sao-wall-blur（壁纸虚化设置已删）',
+  !styleText.includes('--sao-wall-blur'))
 check('样式表含浮窗规则 html[data-sao-float]', styleText.includes('html[data-sao-float]'))
 check('会话列是 fixed 窗口（不是 margin 卡片）',
   /html\[data-sao-float\] \[data-sao-frame\]\{[^}]*position:fixed/.test(styleText))
@@ -1039,6 +1132,51 @@ check('v43.1 时钟退回横版：底板 316×80，表盘在左、文字在右�
   && !styleCode.includes('sao-clock-dig'))
 check('样式表含任务条 data-sao-quest', styleText.includes('data-sao-quest'))
 check('样式表含咏唱流光 saoChant', styleText.includes('@keyframes saoChant'))
+check('v55 咏唱条保留宿主动态用时（只藏鲸鱼 / 分隔线，不再藏最后一个 span）',
+  styleText.includes('html[data-sao-chant="replace"] [data-chat-running]')
+  && styleText.includes('html[data-sao-chant="replace"] [data-chat-running] > span:last-child{')
+  && !styleText.includes('html[data-sao-chant="replace"] [data-chat-running] > span:last-child{display:none}')
+  && styleText.includes('html[data-sao-chant="replace"] [data-chat-running] > span:last-child > span[aria-hidden="true"]{display:none}'))
+check('v56 咏唱条只显示用时：data-sao-run 覆盖 ::after（重复的「深度求索中」去掉）',
+  /html\[data-sao-chant="replace"\] \[data-chat-running\] > span:last-child > span:last-child\{\s*display:none\}/.test(styleText)
+  && /html\[data-sao-chant="replace"\] \[data-chat-running\] > span:last-child::after\{\s*content:attr\(data-sao-run\)/.test(styleText)
+  && readFileSync(clientPath, 'utf8').includes('function runClockText(raw)'))
+check('v56 收尾区无框：只有 DSH 0.5px 细线 + A / C 适配，不再有 RUNTIME / 按钮重绘',
+  styleText.includes('html[data-sao-ui] [data-turn-tail] [data-clock="end"]{')
+  && styleText.includes('border-top:0.5px solid var(--dsw-alias-border-l2)')
+  && !styleText.includes('content:"RUNTIME"')
+  && !styleText.includes('data-sao-msgbar')
+  && styleText.includes('html[data-sao-cv="c"] [data-chat-flow-kind="turn-tail"]')
+  && styleText.includes('html[data-sao-cv="a"] [data-chat-flow-kind="turn-tail"]::before{content:none;display:none}'))
+check('v56 取消独立的「消息操作栏」开关，设置仍只有 对话方案 / 深度思考显示 两轴',
+  !readFileSync(clientPath, 'utf8').includes('消息操作栏')
+  && !readFileSync(clientPath, 'utf8').includes('msgbar')
+  && !readFileSync(clientPath, 'utf8').includes('applyMsgbar'))
+check('v57 对话方案标签改成 原生 / 任务HUD / NPC对话框',
+  readFileSync(clientPath, 'utf8').includes("options: [['native', '原生'], ['a', '任务HUD'], ['c', 'NPC对话框']]"))
+check('v57 NPC对话框：同一回合的完成用时 / 输出内容 / 收尾栏拼成一张卡片',
+  styleText.includes('html[data-sao-cv="c"] [data-sao-cgroup]{')
+  && styleText.includes('html[data-sao-cv="c"] [data-sao-cgroup="start"]{')
+  && styleText.includes('html[data-sao-cv="c"] [data-sao-cgroup="mid"]{')
+  && styleText.includes('html[data-sao-cv="c"] [data-sao-cgroup="end"]{')
+  && readFileSync(clientPath, 'utf8').includes('function syncCgroups()')
+  && readFileSync(clientPath, 'utf8').includes('syncCgroups()'))
+check('v58 NPC对话框卡片内的操作栏 / 用量 / 时钟 / 完成用时 提高对比色',
+  styleText.includes('--sao-c-act-ink:#103d58')
+  && styleText.includes('--sao-c-act-ink:#d6efff')
+  && styleText.includes('html[data-sao-cv="c"] [data-turn-tail] [data-clock="end"] button,')
+  && styleText.includes('color:var(--sao-c-act-ink)')
+  && readFileSync(clientPath, 'utf8').includes('/* v58：NPC卡片是灰蓝半透明底'))
+check('v59 最后一个已完成助手回合的收尾操作栏常显：不再依赖 DSH 的 hover 显隐',
+  styleText.includes('html[data-sao-ui] [data-turn-tail]:not(:has(~ [data-turn-tail])) [data-clock="end"]{opacity:1 !important}')
+  && !styleText.includes('[data-clock="start"]{opacity:1'))
+check('v53 深度思考显示只有 咏唱条 / 原生 两挡（默认 replace）',
+  readFileSync(clientPath, 'utf8').includes("chant: 'replace'")
+  && readFileSync(clientPath, 'utf8').includes("options: [['replace', '咏唱条'], ['native', '原生']]")
+  && !readFileSync(clientPath, 'utf8').includes("'overlay'"))
+check('v53.3 THINK 只给咏唱条，A 方案思考过程行徽章改成 STEP',
+  (styleCode.match(/content:"THINK"/g) || []).length === 1
+  && styleCode.includes('content:"STEP"'))
 check('A 方案的技能卡徽章是 SKILL', styleText.includes('content:"SKILL"'))
 check('样式表含搜索框 .sao-search-input', styleText.includes('.sao-search-input'))
 check('样式表含搜索提示 .sao-search-note', styleText.includes('.sao-search-note'))
@@ -1084,7 +1222,7 @@ check('v31 全局面板自绘标题条 .sao-win-gbar',
 check('v31 收起态样式（右栏 / 原生设置）',
   styleText.includes('html[data-sao-rw-min] [data-sidebar-right-panel]')
   && styleText.includes('html[data-sao-nset-min] [data-sao-set-native]'))
-check('v31 窗口按钮不再吃 --latin（避免 — ▢ 变豆腐块）',
+check('v31 窗口按钮不再吃 --latin（避免 — ✕ 变豆腐块）',
   /\.sao-win-btn\{[^}]*font-family:"Segoe UI"/s.test(styleText))
 
 /* v40（时钟底板 / 右栏浮签）------------------------------------------- */
@@ -1125,9 +1263,15 @@ check('v41 血条两条底板同宽 358 / 62，数值列对齐 205·305',
   && /\.sao-hp-extra \.sao-mp-val\{[^}]*left:205px;width:92px;text-align:right/s.test(styleCode)
   && /\.sao-hp-extra \.sao-bal\{[^}]*left:305px/s.test(styleCode))
 check('v41 血条第二行渲染出余额位 .sao-bal', hasClass(withSidebar.layerTree, 'sao-bal'))
-check('v41 血条标签改成「上下文」，余额走 accountUi 快照',
-  clientText.includes("'上下文'") && clientText.includes("ctx.get('accountUi')")
+check('v41 血条标签改成「上下文」，余额走 Host 路由主动拉（v49.3）',
+  clientText.includes("'上下文'") && clientText.includes("'/sao-ui-assets/balance'")
+  && clientText.includes('BALANCE_POLL_MS') && clientText.includes('?refresh=1')
   && clientText.includes('formatMoney'))
+check('v49.3 血条余额 60s 轮询 + 点击强制刷新',
+  /fetchBalance\(false\)[\s\S]{0,200}?setInterval[\s\S]{0,80}?fetchBalance\(false\)/.test(clientText)
+  && /onClick: \(\) => \{ playUiSound\('tap'\); fetchBalance\(true\) \}/.test(clientText))
+check('v49.3 余额格有可点击样式（cursor:pointer）',
+  /\.sao-hp-extra \.sao-bal\{[^}]*cursor:pointer/s.test(styleCode))
 check('v42/v43 窗口切角画在 ::before 底板层，元素本身不带 clip-path / filter（否则点击/拖动会坏）',
   /\[data-sao-frame\]\{[^}]*clip-path/s.test(styleCode) === false
   && /\[data-sao-frame\]\{[^}]*[^-]filter:drop-shadow/s.test(styleCode) === false
@@ -1157,7 +1301,7 @@ check('v43.2 窗口内容也裁到切角里（否则宿主内层矩形填充会�
   && /\[data-sao-frame\]:has\(\[data-dockkit-float\]\) > \*/.test(styleCode))
 check('v43.2 关掉壁纸时窗口有可分辨的实面板（不再和宿主底色糊在一起）',
   /html:not\(\[data-sao-wall\]\) \[data-sao-frame\]::before,[\s\S]{0,200}?rgba\(9,23,39,\.97\)/s.test(styleCode))
-/* v43.3（磨砂的切角）-------------------------------------------------- */
+/* v43.3（磨砂的切角）------------------------------------------------- */
 check('v43.3 毛玻璃不在矩形元素上（切角处不会再留一块磨砂的直角）',
   !/\[data-sao-frame\]\{[^}]*backdrop-filter/s.test(styleCode)
   && !/\[data-sidebar-right-panel\]\{[^}]*backdrop-filter/s.test(styleCode)
@@ -1269,6 +1413,61 @@ check('v43.1 会话窗 / 设置窗的投影也挪到底板层（矩形投影会�
   && !/\[data-sao-frame\]\{[^}]*box-shadow:0 24px 46px/s.test(styleCode)
   && /\[data-sao-frame\]::before\{[^}]*filter:drop-shadow\(/s.test(styleCode)
   && /sao-win-shell > \.sao-win-plate\{[^}]*filter:drop-shadow\(/s.test(styleCode))
+
+/* v54：面板去重 / 图标区分 / 启动兜底 / 布局记忆 ------------------------- */
+check('v54 面板清单取 entriesOfSlot 生效项，不再把被覆盖的旧条目也画出来',
+  clientText.includes('slots.entriesOfSlot') && clientText.includes("entriesOfSlot('sidebar.panellist')")
+  && clientText.includes("else if (typeof slots.entries === 'function')"))
+check('v54 「插件」与「插件市场」不再共用同一个图标',
+  clientText.includes("'item/plugin.png'") && clientText.includes("'item/market.png'")
+  && clientText.includes("if (sid === 'dsh-market' || /插件市场|plugin\\s*market/i.test(s)) return 'item/market.png'")
+  && clientText.includes("if (sid === 'plugins' || /插件|plugin/i.test(s)) return 'item/plugin.png'"))
+check('v54 启动预览：客户端会用 /startup?script=1 兜底加载同一份脚本',
+  clientText.includes("ROUTE + '/startup?script=1'")
+  && clientText.includes('window.__saoStartupNoAuto = true')
+  && clientText.includes('startupReady ? \'播放一次\' : \'不可用\''))
+check('v54 动画等首屏闲下来再 startAuto（不再与 React 首屏抢主线程）',
+  clientText.includes('function queueStartupAuto()')
+  && clientText.includes('requestIdleCallback(run, { timeout: 350 })')
+  && clientText.includes('api.startAuto()'))
+check('v54 布局记忆：开启/最小化/主面板选择落到 localStorage，并能恢复',
+  clientText.includes("const LAYOUT_KEY = 'dsh-sao-ui.layout.v1'")
+  && clientText.includes('function readLayoutState()')
+  && clientText.includes('function saveLayoutState()')
+  && clientText.includes('function consumeStartupLayout()')
+  && clientText.includes('const layoutRestoreRef = React.useRef(false)'))
+check('v54 设置里有「记住窗口布局」开关（默认开）',
+  clientText.includes('layoutRestore: true')
+  && clientText.includes("'记住窗口布局'")
+  && clientText.includes("options: [['on', '开'], ['off', '关']]"))
+
+/* v54.1：亮色模式时钟指针被表盘面盖住 / 颜色太淡 ------------------------- */
+check('v54.1 时钟刻度、指针、轴心都在表盘面（z1）之上',
+  /\.sao-ui \.sao-clock::before\{[^}]*z-index:1/s.test(styleCode)
+  && /\.sao-ui \.sao-clock-ticks\{[^}]*z-index:2/s.test(styleCode)
+  && /\.sao-ui \.sao-hand\{[^}]*z-index:3/s.test(styleCode)
+  && /\.sao-ui \.sao-pivot\{[^}]*z-index:4/s.test(styleCode))
+check('v54.1/v54.3 亮色指针用蓝系深钢蓝并加粗（时针 3px / 分针 2px / 不透明）',
+  /\.sao-ui\[data-theme="light"\] \.sao-hand\{[^}]*background:#1c5f8a;opacity:1/s.test(styleCode)
+  && /\.sao-ui\[data-theme="light"\] \.sao-hand\.h\{[^}]*width:3px;height:16px;margin-left:-1\.5px/s.test(styleCode)
+  && /\.sao-ui\[data-theme="light"\] \.sao-hand\.m\{[^}]*width:2px;height:22px;margin-left:-1px;border-radius:2px;opacity:1/s.test(styleCode)
+  && /\.sao-ui\[data-theme="light"\] \.sao-pivot\{[^}]*background:#1c5f8a/s.test(styleCode)
+  && !styleCode.includes('background:#0d3a5c'))
+check('v54.2 12 根时钟刻度是独立 DOM（不再用 conic-gradient），四个整点带 major',
+  !styleCode.includes('repeating-conic-gradient(from -1deg')
+  && nodes(withSidebar.layerTree).filter((n) => n.props
+    && String(n.props.className || '').split(/\s+/).includes('sao-tick')).length === 12
+  && nodes(withSidebar.layerTree).filter((n) => n.props
+    && String(n.props.className || '').split(/\s+/).includes('sao-tick')
+    && String(n.props.className || '').split(/\s+/).includes('major')).length === 4)
+check('v54.2/v54.3 整点刻度加粗加长，亮色用 accent 蓝（不用近黑）',
+  /\.sao-ui \.sao-tick\{[^}]*width:1\.4px;height:5px/s.test(styleCode)
+  && /\.sao-ui \.sao-tick\.major\{[^}]*width:2\.4px;height:8px/s.test(styleCode)
+  && /\.sao-ui\[data-theme="light"\] \.sao-tick\.major\{[^}]*background:#2b7fb8;opacity:\.92/s.test(styleCode))
+check('v54.3 补充：亮色 sao 主菜单不再用近黑边框和内圈',
+  !styleCode.includes('border-color:rgba(60,70,80,.4')
+  && /html\[data-sao-menu="sao"\] body \.sao-ui\[data-theme="light"\] \.sao-main \.sao-skin,[\s\S]*?border-color:rgba\(43,127,184,\.50\);[\s\S]*?inset 0 0 0 3px rgba\(43,127,184,\.15\)/s.test(styleCode)
+  && /\.sao-ui\[data-theme="light"\] \.sao-main,\s*\n\s*\.sao-ui\[data-theme="light"\] \.sao-btn\{filter:drop-shadow\(0 5px 12px rgba\(24,62,90,\.20\)\)\}/s.test(styleCode))
 
 /* ---------------------------------------------------------------- *
  * 输出

@@ -40,20 +40,21 @@
 <body>
 <h1>SAO 音效试听 / 分配</h1>
 <div class="sub">
-  素材目录：<code>E:\SteamLibrary\steamapps\common\SAO Utils 2\Packages\com.gpbeta.theme.sao\Sounds\</code>
+  素材目录：<code>dsh-sao-ui\assets\audio\Sounds\</code>（v50 起随插件打包，35 个 wav）
+  或本机 <code>SAO Utils 2\Packages\com.gpbeta.theme.sao\Sounds\</code>
   （33 个文件，全是 PCM / 44.1 kHz / 立体声 / 16 bit，Windows 默认播放器直接能放）
 </div>
 <div class="bar">
   <span class="tip">音源</span>
-  <input type="text" id="base" value="http://127.0.0.1:60991/sao-ui-assets/asset?p=">
+  <input type="text" id="base" value="http://127.0.0.1:53574/sao-ui-assets/asset?src=bundled&p=">
   <button id="probe">测试连接</button>
   <button id="mode">改用 file:// 播放</button>
   <span class="tip" id="status"></span>
 </div>
 <div class="tip">
-  说明：默认走插件的本机路由（<code>http://127.0.0.1:端口/sao-ui-assets/asset?p=…</code>，
-  免鉴权、只监听回环）。端口每次重启 DSH 会变 —— 上面那串里的端口换成当前地址栏的端口即可，
-  或者点「改用 file:// 播放」直接读本地文件。
+  说明：默认走插件的本机路由（<code>http://127.0.0.1:端口/sao-ui-assets/asset?src=bundled&p=…</code>，
+  免鉴权、只监听回环，读的是插件包内的音频）。端口每次重启 DSH 会变 —— 上面那串里的端口
+  换成当前地址栏的端口即可，或者点「改用 file:// 播放」直接读本地文件。
 </div>
 
 <div class="grid">
@@ -125,10 +126,10 @@ const OTHER = [
   ['壁纸 startup/Popup.SAO.Welcome.wav', '壁纸启动', 2.00, WE + 'startup/Popup.SAO.Welcome.wav'],
 ]
 
-/* 插件 v36 现在的分配（动作 → 文件基名）。
-   注意：turnDone（对话跑完）用程序自带 Sounds/ProgramStart.wav、
-   needsChoice（需要你选择）用 Sounds/PopupPanel.wav —— 都在下面的「其他来源」里，
-   不在这些下拉框的可选项内（那两张表只列主题包）。 */
+/* 插件 v50 现在的分配（动作 → 文件基名）。
+   v50 起全部音频随包，turnDone（对话跑完）用 ProgramStart.wav、
+   needsChoice（需要你选择）用 PopupPanel.wav —— 都在下面的「其他来源」里，
+   不在这些下拉框的可选项内（那两张表只列主题包） */
 const CURRENT = {
   tap: 'Feedback.SAO.Click',
   tapSoft: 'Feedback.ALO.Click',
@@ -177,7 +178,8 @@ const baseEl = document.getElementById('base')
 const statusEl = document.getElementById('status')
 
 function urlFor(name) {
-  if (useFile) return 'file:///E:/SteamLibrary/steamapps/common/SAO%20Utils%202/Packages/com.gpbeta.theme.sao/Sounds/' + name + '.wav'
+  /* v50：音频随插件打包。file:// 模式读同目录上层的插件资源，HTTP 模式走 src=bundled。 */
+  if (useFile) return new URL('../dsh-sao-ui/assets/audio/Sounds/' + name + '.wav', location.href).href
   return baseEl.value + encodeURIComponent('Sounds/' + name + '.wav')
 }
 

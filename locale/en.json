@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SAO interface skin",
-    "description": "Takes over the left sidebar with a Sword Art Online style main button and cascade menu, plus a wallpaper layer and HUD; a Link Start opening sequence (own WebGL implementation, optional character voice) plays when the page opens. Menu entries are read live from the native sidebar, so panels registered by other plugins appear automatically. Every texture, font and voice clip is read at runtime from the local SAO Utils theme directory; none are shipped with the plugin.",
+    "description": "Takes over the left sidebar with a Sword Art Online style main button and cascade menu, plus a wallpaper layer and HUD; a Link Start opening sequence (own WebGL implementation, optional character voice) plays when the page opens. Menu entries are read live from the native sidebar, so panels registered by other plugins appear automatically. The 12 textures, 35 audio clips and the SAOUI font all ship inside the plugin; no external asset directory is read.",
     "detail": "docs/DETAIL.md"
   }
 }

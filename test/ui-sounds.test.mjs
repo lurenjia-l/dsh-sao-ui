@@ -1,11 +1,12 @@
 // 音效表一致性测试（静态解析 client.js，纯 Node）。
 //
 // 这张表是"动作 → 文件"的唯一事实来源（SOUND_FILES / SOUND_TRIM / UI_SOUND）。
-// 它散在 5000 行的 client.js 里，靠人眼是保不住一致的，所以这里做四件事：
+// 它散在 8600 行的 client.js 里，靠人眼是保不住的，所以这里做五件事：
 //   1. 每一处 playUiSound('x') 的 x 都在 UI_SOUND 里；
-//   2. UI_SOUND 每个值都是 SOUND_FILES 的键；
-//   3. SOUND_FILES 每个路径都通过 lib/whitelist.js 的白名单（否则运行时 403）；
-//   4. NEEDED_ASSETS 覆盖全部音效路径（否则 /state 不报可用、客户端拿不到 URL）。
+//   2. UI_SOUND 每个值都是 SOUND_FILES / EXTRA_SOUNDS 的键；
+//   3. SOUND_FILES 每个路径都在随包清单 AUDIO_FILES 里（否则运行时 404）；
+//   4. EXTRA_SOUNDS 也是随包文件，src 必须是 bundled；
+//   5. 每个音效键都有 SOUND_TRIM（响度不齐会很明显）。
 //
 // 运行：node test/ui-sounds.test.mjs
 import assert from 'node:assert/strict'
@@ -13,7 +14,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
-import { classify, NEEDED_ASSETS } from '../lib/whitelist.js'
+import { classify } from '../lib/whitelist.js'
+import { AUDIO_FILES } from '../lib/audio-manifest.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const clientPath = resolve(here, '..', 'client.js')
@@ -55,10 +57,10 @@ const soundFiles = pairs('SOUND_FILES')
 const soundTrim = pairs('SOUND_TRIM')
 const uiSound = pairs('UI_SOUND')
 
-/** 第二素材根（程序自带 Sounds）的表：`key: ['src', 'path']` */
-const external = (() => {
-  const start = source.indexOf('const EXTERNAL_SOUNDS = {')
-  assert.notEqual(start, -1, '找不到 EXTERNAL_SOUNDS')
+/** 额外随包音效：`key: ['bundled', 'Sounds/…']` */
+const extra = (() => {
+  const start = source.indexOf('const EXTRA_SOUNDS = {')
+  assert.notEqual(start, -1, '找不到 EXTRA_SOUNDS')
   const open = source.indexOf('{', start)
   let depth = 0
   let end = -1
@@ -77,13 +79,14 @@ const external = (() => {
   return out
 })()
 
-const externalKeys = new Set(external.map(([k]) => k))
+const extraKeys = new Set(extra.map(([k]) => k))
+const bundled = new Set(AUDIO_FILES)
 
-t('三张表 + 外部表都解析到了', () => {
+t('三张表 + 额外表都解析到了', () => {
   assert.equal(soundFiles.length >= 18, true, 'SOUND_FILES ' + soundFiles.length)
   assert.equal(soundTrim.length >= 18, true, 'SOUND_TRIM ' + soundTrim.length)
   assert.equal(uiSound.length >= 17, true, 'UI_SOUND ' + uiSound.length)
-  assert.equal(external.length >= 1, true, 'EXTERNAL_SOUNDS ' + external.length)
+  assert.equal(extra.length >= 2, true, 'EXTRA_SOUNDS ' + extra.length)
 })
 
 t('SOUND_FILES 没有重复键（v35 之前 panel 键被音效覆盖过）', () => {
@@ -91,35 +94,36 @@ t('SOUND_FILES 没有重复键（v35 之前 panel 键被音效覆盖过）', () 
   assert.equal(new Set(keys).size, keys.length, '重复：' + keys.join(','))
 })
 
-t('每条音效路径都在白名单里（否则运行时 403）', () => {
+t('每条音效路径都在随包清单里（否则运行时 404）', () => {
   for (const [key, raw] of soundFiles) {
     const path = raw.replace(/^'|'$/g, '')
-    const cls = classify(path)
+    const cls = classify(path, 'bundled')
     assert.equal(cls.ok, true, key + ' → ' + path + ' 被拒：' + cls.reason)
     assert.equal(cls.kind, 'sound')
+    assert.equal(bundled.has(path), true, key + ' → ' + path + ' 不在 AUDIO_FILES')
   }
 })
 
-t('UI_SOUND 的每个值都在 SOUND_FILES 或 EXTERNAL_SOUNDS 里', () => {
+t('UI_SOUND 的每个值都在 SOUND_FILES 或 EXTRA_SOUNDS 里', () => {
   const keys = new Set(soundFiles.map(([k]) => k))
   for (const [action, raw] of uiSound) {
     const key = raw.replace(/^'|'$/g, '')
-    assert.equal(keys.has(key) || externalKeys.has(key), true,
-      action + ' → ' + key + ' 既不在 SOUND_FILES 也不在 EXTERNAL_SOUNDS')
+    assert.equal(keys.has(key) || extraKeys.has(key), true,
+      action + ' → ' + key + ' 既不在 SOUND_FILES 也不在 EXTRA_SOUNDS')
   }
 })
 
-t('外部音效路径也要过白名单（src=app 那一套规则）', () => {
-  for (const [key, src, path] of external) {
-    assert.equal(src, 'app', key + ' 的 src 只支持 app')
-    const cls = classify(path, 'app')
-    assert.equal(cls.ok, true, key + ' → ' + path + ' 被拒：' + cls.reason)
+t('额外音效：src 必须是 bundled，路径必须在随包清单里', () => {
+  for (const [key, src, path] of extra) {
+    assert.equal(src, 'bundled', key + ' 的 src 只支持 bundled')
+    assert.equal(classify(path, 'bundled').ok, true, key + ' → ' + path + ' 被拒')
+    assert.equal(bundled.has(path), true, key + ' → ' + path + ' 不在 AUDIO_FILES')
   }
 })
 
-t('主题包音效路径不能出现在外部表里（避免两个根混用）', () => {
+t('主题音效路径不能出现在额外表里（避免两张表混用）', () => {
   const themePaths = new Set(soundFiles.map(([, v]) => v.replace(/^'|'$/g, '')))
-  for (const [key, , path] of external) {
+  for (const [key, , path] of extra) {
     assert.equal(themePaths.has(path), false, key + ' 同时出现在两张表里：' + path)
   }
 })
@@ -142,12 +146,8 @@ t('不再有旧的 playSfx( 调用', () => {
   assert.equal(/playSfx\(/.test(source), false)
 })
 
-t('NEEDED_ASSETS 覆盖全部音效路径（/state 才会报可用）', () => {
-  const needed = new Set(NEEDED_ASSETS)
-  for (const [key, raw] of soundFiles) {
-    const path = raw.replace(/^'|'$/g, '')
-    assert.equal(needed.has(path), true, key + ' → ' + path + ' 不在 NEEDED_ASSETS')
-  }
+t('素材 URL 显式带 src=bundled（v51 贴图与音频都随包）', () => {
+  assert.match(source, /new URLSearchParams\(\{ p: rel, src: 'bundled' \}\)/u)
 })
 
 t('普通点击带音色随机与音高抖动（避免"点哪儿都一样"）', () => {
