@@ -197,4 +197,4 @@ npm run verify:client       # 桩 React/DOM 里把 client.js 真加载一遍（9
 | 1.0.0（开发阶段提交） | SAO 主钮 + 级联菜单接管左栏、HUD、壁纸层、浮窗模式、窗口收起与还原。 |
 
 
-*素材版权归各自原作者，本项目为非官方、非商业粉丝项目；完整清单见 [`assets/NOTICE.md`](assets/NOTICE.md)，插件代码以 MIT 发布（[LICENSE](LICENSE)）。
+*素材版权归各自原作者，本项目为非官方、非商业粉丝项目；完整清单见 [`assets/NOTICE.md`](assets/NOTICE.md)。
