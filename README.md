@@ -14,6 +14,23 @@
 > 本项目是非官方、非商业的粉丝项目，与 GPBeta、DeepSeek、Aniplex 等权利方均无隶属或背书关系。
 > 唯一随包的第三方代码是 `vendor/webwallgl/`（MIT，随包一份 LICENSE）。
 
+## 效果截图
+
+主界面（v0.1.3，默认亮色主题）：SAO 主钮与级联菜单、工作区 / 会话浮窗、文件 / 任务 / Git / 侧边对话面板、
+壁纸底图、左下 HUD 与右侧栏同屏。
+
+![dsh-sao-ui 主界面：SAO 主钮、级联菜单、浮动窗口、壁纸与 HUD](screenshots/01-interface-overview.jpg)
+
+| 设置：启动动画与语音 | 设置：明暗主题与壁纸库 |
+| --- | --- |
+| ![启动动画 / 启动语音 / 加载音效 / 对话方案](screenshots/02-settings-launch.jpg) | ![明暗主题 / 壁纸适配 / Wallpaper Engine 壁纸库](screenshots/03-settings-wallpaper.jpg) |
+
+| 设置：主菜单形态与浮窗切角 | HUD：上下文 / 缓存命中率 / 余额 |
+| --- | --- |
+| ![界面材质 / 主菜单形态 / 浮窗切角 / 窗口布局记忆](screenshots/04-settings-appearance.jpg) | ![HUD：上下文、LV、缓存命中率与余额](screenshots/05-hud.jpg) |
+
+> 截图均为实机运行效果。`screenshots.json` 是插件市场详情页使用的截图清单（按顺序展示，第一张为主封面）。
+
 ## 亮点
 
 | 能力 | 说明 |
@@ -151,6 +168,8 @@ dsh-sao-ui/
 ├── vendor/webwallgl/       # 第三方 MIT 引擎副本（含 LICENSE 与来源说明）
 ├── locale/{zh,en}.json     # 插件详情页文案
 ├── icon.png / icon.svg     # 插件头像（亚丝娜），版权见 assets/NOTICE.md
+├── screenshots.json        # 插件市场截图清单（第一张为主封面）
+├── screenshots/            # 5 张实机效果截图（README 与插件市场共用）
 ├── docs/
 │   ├── DETAIL.md           # 完整功能、用法、设置项与已知限制
 │   ├── WALLPAPER-COMPAT.md # 壁纸兼容（v48）的来龙去脉与边界
