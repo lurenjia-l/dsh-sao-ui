@@ -17,7 +17,7 @@ function t(name, fn) {
 }
 
 t('v59 版本 / 包版本', () => {
-  assert.equal(pkg.version, '0.1.1')
+  assert.equal(pkg.version, '0.1.2')
   assert.match(client, /const CLIENT_VERSION = 'v59'/u)
 })
 

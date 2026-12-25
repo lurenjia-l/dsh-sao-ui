@@ -790,10 +790,17 @@ export function apply(ctx, config = {}) {
     try { api.close() } catch { /* 已经关了 */ }
   })
 
+  /* v0.1.2：接入 DSH 0.2.3+ 的 WebRoute 准入。auth:'required' 会由宿主在路由匹配阶段
+     校验 Host/Origin 与登录凭据（未准入的请求到不了 resource）；未声明引擎范围的旧宿主
+     会忽略 auth，所以 package.json 的 engines.dsh 限定 >=0.2.3，双保险。 */
   ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: ROUTE_PREFIX,
-    resource: (request) => api.handle(request),
+    auth: 'required',
+    resource: (request, peer) => {
+      if (!peer) return new Response('Forbidden', { status: 403, headers: { 'cache-control': 'no-store' } })
+      return api.handle(request)
+    },
   }))
 
   /* 首帧之前把启动画面注入 <head>。关掉启动时什么都不注入，页面照常打开。 */

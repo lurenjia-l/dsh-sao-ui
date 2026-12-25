@@ -836,10 +836,10 @@ const captionTopPx = captionEl ? Number(String(captionEl.props.style.top).replac
 check('v45 编辑面板顶点按视口高度钳位（数字 px，不是可能被截断的 calc）',
   Number.isFinite(captionTopPx) && captionTopPx >= 12 && captionTopPx <= 1000 - 360 - 12,
   'top=' + captionTopPx)
-check('v45 关于卡能渲染：版本 / 运行环境 / 宿主 + 关闭按钮',
+check('v45 关于卡能渲染：运行环境 / 宿主 + 关闭按钮（v0.1.2 起不再显示皮肤版本）',
   hasClass(withAbout.layerTree, 'sao-about-scrim')
   && hasClass(withAbout.layerTree, 'sao-about')
-  && countClass(withAbout.layerTree, 'sao-about-row') >= 3
+  && countClass(withAbout.layerTree, 'sao-about-row') >= 2
   && countClass(withAbout.layerTree, 'sao-about-close') === 1,
   '行数 ' + countClass(withAbout.layerTree, 'sao-about-row'))
 

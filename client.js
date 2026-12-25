@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
      * 常量
      * ================================================================ */
     const ROUTE = '/sao-ui-assets'
-    /** 客户端版本标记：右上角标题条与诊断里都会带上，用来确认页面跑的是哪一版。 */
+    /** 客户端版本标记：只写入诊断快照，不再显示在界面上。 */
     const CLIENT_VERSION = 'v59'
     const STYLE_ID = 'dsh-sao-ui-style'
     const HIDE_ATTR = 'data-sao-hide'
@@ -676,7 +676,7 @@ window.__ModuleLoader__.load({
       /* v53：紫色「咏唱条」怎么用 —— replace=替换宿主的「深度求索中」行（默认）/ native=原生不动 */
       chant: 'replace',
       naming: 'dsh',    // dsh|game
-      theme: 'dark',    // dark|light
+      theme: 'light',   // dark|light（默认亮色）
       danger: 'auto',   // auto|off（危险态总开关；auto = 按剩余上下文渐显）
       sound: true,
       wallpaper: '',    // 本地图片壁纸的绝对路径；留空 = 不设置（与壁纸库互斥）
@@ -7948,7 +7948,7 @@ html[data-sao-ui] [data-turn-tail]:not(:has(~ [data-turn-tail])) [data-clock="en
 
       /* 右栏窗口：位置/尺寸来自 --sao-rw-*；顶部自绘标题条（左上角还原按钮） */
       if (prefs.float !== false && rightOpen && !rightFullscreen) {
-        const rightTitle = (prefs.naming === 'game' ? '情报面板' : 'RIGHTBAR') + ' · ' + CLIENT_VERSION
+        const rightTitle = prefs.naming === 'game' ? '情报面板' : 'RIGHTBAR'
         children.push(h('div', { className: 'sao-win sao-win-right', key: 'rwin' },
           h('div', {
             className: 'sao-win-rbar',
@@ -8023,7 +8023,7 @@ html[data-sao-ui] [data-turn-tail]:not(:has(~ [data-turn-tail])) [data-clock="en
         h('span', { className: 'sao-win-grip' }),
         h('span', { className: 'sao-win-dot' }),
         h('span', { className: 'sao-win-title' }, 'SAO SYSTEM'),
-        h('span', { className: 'sao-win-sub' }, (prefs.naming === 'game' ? '系统 ／ 选项' : '设置 ／ 外观与皮肤') + ' · ' + CLIENT_VERSION),
+        h('span', { className: 'sao-win-sub' }, prefs.naming === 'game' ? '系统 ／ 选项' : '设置 ／ 外观与皮肤'),
         h('span', { className: 'sao-win-sp' }),
         h('button', {
           type: 'button',
@@ -8359,7 +8359,6 @@ html[data-sao-ui] [data-turn-tail]:not(:has(~ [data-turn-tail])) [data-clock="en
         h('div', { className: 'sao-about-cap' }, h('b', null, 'SAO UI'),
           h('span', null, '／ SAO Utils 2 界面皮肤')),
         h('div', { className: 'sao-about-body' },
-          aboutRow('皮肤版本', CLIENT_VERSION),
           aboutRow('运行环境', aboutEnv || '读取中…'),
           engine ? aboutRow('渲染内核', engine) : null,
           aboutRow('宿主', 'DeepSeek Harness')),
