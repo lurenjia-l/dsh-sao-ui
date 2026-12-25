@@ -3634,8 +3634,17 @@ window.__ModuleLoader__.load({
             running: Boolean(row.running),
             active: id === currentSessionId,
             blank: Boolean(row.blank),
+            updatedAt: Number(row.updatedAt) || 0,
           })
         }
+        /* 与 DSH 原生工作区默认排序一致（dsh-client-ui-workspace：orderBy 默认 updated →
+           orderByRecency）：最近更新的会话排最前；正在运行的会话不断有新活动时间，自然浮到最前；
+           当前空白会话仍排第一（pinCurrentBlank）；时间相同按 id 升序决胜。 */
+        sessions.sort((a, b) => {
+          if (a.blank !== b.blank) return a.blank ? -1 : 1
+          if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt
+          return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+        })
         return {
           id: ws.workspaceId,
           title: ws.title || ws.path || String(ws.workspaceId),
