@@ -196,12 +196,5 @@ npm run verify:client       # 桩 React/DOM 里把 client.js 真加载一遍（9
 | 1.4.0（开发阶段提交） | Link Start 启动画面、按动作分开的点击音效、两个事件音、Wallpaper Engine 壁纸库、壁纸适配与真实分辨率、网页类壁纸真渲染。 |
 | 1.0.0（开发阶段提交） | SAO 主钮 + 级联菜单接管左栏、HUD、壁纸层、浮窗模式、窗口收起与还原。 |
 
-## 素材来自：
 
-- **SAO Utils 2: Progressive**（GPBeta）—— SAO 主题包的贴图、音效与启动语音，程序自带的 `ProgramStart.wav` / `PopupPanel.wav`，以及 SAOUI 字体（源自 The SAO Font Project）。
-- **亚丝娜插画** —— 插件头像 `icon.png` / `icon.svg`。
-- **WebWallGL**（oneincase，MIT）—— Scene 壁纸渲染引擎。
-- **DeepSeek Harness** —— 宿主。
-- **《Sword Art Online》** © 川原砾 / abec / Aniplex。
-
-素材版权归各自原作者，本项目为非官方、非商业粉丝项目；完整清单见 [`assets/NOTICE.md`](assets/NOTICE.md)，插件代码以 MIT 发布（[LICENSE](LICENSE)）。
+*素材版权归各自原作者，本项目为非官方、非商业粉丝项目；完整清单见 [`assets/NOTICE.md`](assets/NOTICE.md)，插件代码以 MIT 发布（[LICENSE](LICENSE)）。
