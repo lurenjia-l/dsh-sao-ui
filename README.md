@@ -10,7 +10,9 @@
 `package.json` 的 `engines.dsh` 限定为 `>=0.2.3`。
 
 > 本项目是非官方、非商业的粉丝项目，与 GPBeta、DeepSeek、Aniplex 等权利方均无隶属或背书关系；
-> 素材来源与版权见文末「素材来自：」。
+> 素材来源与版权见 [`assets/NOTICE.md`](assets/NOTICE.md)。
+>
+> **联网与密钥**：HUD 的余额槽会读取 DSH 凭据里的 `DEEPSEEK_API_KEY`，仅用于向 DeepSeek 官方余额接口 `https://api.deepseek.com/user/balance` 查询余额，密钥只发送到该接口；未配置密钥时改用 DSH 账号服务。除此之外，插件自身的素材与壁纸请求只走本机回环。
 
 ## 效果截图
 
